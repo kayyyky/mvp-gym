@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { expect, it } from 'vitest'
 import { createDatabase } from '../src/db/database.js'
 import { categories, findExercises } from '../src/features/workouts/exerciseCatalog.js'
-import { createRoutine, saveWorkoutSet, startWorkoutSession, updateRoutine } from '../src/features/workouts/workoutService.js'
+import { createRoutine, routineForWeekday, saveWorkoutSet, startWorkoutSession, updateRoutine } from '../src/features/workouts/workoutService.js'
 import { buildBackup, parseBackup } from '../src/services/backupService.js'
 
 it('carrega os 323 IDs e 22 categorias, com busca por nome sem acentos', () => {
@@ -11,6 +11,24 @@ it('carrega os 323 IDs e 22 categorias, com busca por nome sem acentos', () => {
   expect(new Set(all.map(({ id }) => id)).size).toBe(323)
   expect(categories.reduce((sum, { count }) => sum + count, 0)).toBe(323)
   expect(findExercises('peito', 'FLEXAO')[0].categoryId).toBe('peito')
+})
+
+it('compartilha a mesma ficha entre dias e preserva a ficha já ocupada', async () => {
+  const database = createDatabase(`shared-weekdays-${crypto.randomUUID()}`)
+  try {
+    const shared = await createRoutine({ name: 'Push', weekday: 1, weekdays: [1, 4] }, database)
+    const separate = await createRoutine({ name: 'Pull', weekday: 2 }, database)
+    expect(routineForWeekday(await database.routines.toArray(), 4)?.id).toBe(shared.id)
+    await expect(updateRoutine(shared.id, { weekdays: [1, 2, 4] }, database)).rejects.toThrow('Terça-feira')
+    await updateRoutine(shared.id, { name: 'Push atualizado', weekdays: [4, 0] }, database)
+    const routines = await database.routines.toArray()
+    expect(routineForWeekday(routines, 1)).toBeUndefined()
+    expect(routineForWeekday(routines, 2)?.id).toBe(separate.id)
+    expect(routineForWeekday(routines, 4)).toMatchObject({ id: shared.id, name: 'Push atualizado' })
+    expect(routineForWeekday(routines, 7)?.id).toBe(shared.id)
+  } finally {
+    await database.delete()
+  }
 })
 
 it('salva dias independentes, rejeita dia duplicado e mantém a sessão e o backup válidos', async () => {

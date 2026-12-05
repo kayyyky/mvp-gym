@@ -145,6 +145,22 @@ export function routineForWeekday(routines, weekday) {
     ?? routines.find((routine) => !routine.archived && routine.weekdays?.includes(weekday % 7));
 }
 
+function primaryWeekday(days, previous) {
+  if (days.length === 0) throw new Error('Selecione pelo menos um dia da semana.');
+  if (days.includes(previous % 7)) return previous;
+  return days.find((day) => day !== 0) ?? 7;
+}
+
+async function ensureDaysAvailable(days, database, currentId) {
+  if (days.length === 0) return;
+  const others = (await database.routines.toArray()).filter((routine) => routine.id !== currentId);
+  const occupied = days.filter((day) => routineForWeekday(others, day || 7));
+  if (occupied.length > 0) {
+    const labels = occupied.map((day) => WEEK_DAYS[(day || 7) - 1]);
+    throw new Error(`Já existe ficha em: ${labels.join(', ')}.`);
+  }
+}
+
 async function ensureExercisesExist(exercises, database) {
   const customIds = [...new Set(exercises.map(({ exerciseId }) => exerciseId).filter((id) => !getCatalogExercise(id)))];
   if ((await database.exercises.bulkGet(customIds)).some((exercise) => !exercise)) {
@@ -261,11 +277,13 @@ export async function deleteExercise(id, database = db) {
 // --- F2-02: Routines ---
 
 export async function createRoutine(
-  { name, weekday, weekdays = [], exercises = [] },
+  { name, weekday, weekdays, exercises = [] },
   database = db,
 ) {
   if (weekday !== undefined && (!Number.isInteger(weekday) || weekday < 1 || weekday > 7)) throw new Error('Dia da semana inválido.');
-  const trimmedName = String(name ?? '').trim() || (weekday ? WEEK_DAYS[weekday - 1] : '');
+  const days = normalizeWeekdays(weekdays ?? (weekday ? [weekday % 7] : []));
+  const primary = weekday ? primaryWeekday(days, weekday) : undefined;
+  const trimmedName = String(name ?? '').trim() || (primary ? WEEK_DAYS[primary - 1] : '');
   if (!trimmedName) {
     throw new Error('Informe o nome da ficha.');
   }
@@ -273,16 +291,14 @@ export async function createRoutine(
   const routine = {
     id: crypto.randomUUID(),
     name: trimmedName,
-    weekdays: weekday ? [weekday % 7] : normalizeWeekdays(weekdays),
-    ...(weekday ? { weekday } : {}),
+    weekdays: days,
+    ...(primary ? { weekday: primary } : {}),
     archived: false,
     exercises: normalizeRoutineExercises(exercises),
   };
 
   return database.transaction('rw', [database.routines, database.exercises], async () => {
-    if (weekday && routineForWeekday(await database.routines.toArray(), weekday)) {
-      throw new Error('Já existe uma ficha para este dia. Abra a ficha para editar.');
-    }
+    await ensureDaysAvailable(days, database);
     await ensureExercisesExist(routine.exercises, database);
     await database.routines.add(routine);
     return routine;
@@ -296,8 +312,11 @@ export async function updateRoutine(id, patch, database = db) {
       throw new Error('Ficha não encontrada.');
     }
 
-    const nextName =
-      patch.name !== undefined ? String(patch.name).trim() || (existing.weekday ? WEEK_DAYS[existing.weekday - 1] : '') : existing.name;
+    const days = patch.weekdays !== undefined ? normalizeWeekdays(patch.weekdays) : existing.weekdays;
+    const primary = existing.weekday ? primaryWeekday(days, existing.weekday) : undefined;
+    const nextName = patch.name !== undefined
+      ? String(patch.name).trim() || (primary ? WEEK_DAYS[primary - 1] : '')
+      : existing.name;
     if (!nextName) {
       throw new Error('Informe o nome da ficha.');
     }
@@ -305,16 +324,15 @@ export async function updateRoutine(id, patch, database = db) {
     const updated = {
       ...existing,
       name: nextName,
-      weekdays:
-        patch.weekdays !== undefined && !existing.weekday
-          ? normalizeWeekdays(patch.weekdays)
-          : existing.weekdays,
+      weekdays: days,
+      ...(primary ? { weekday: primary } : {}),
       exercises:
         patch.exercises !== undefined
           ? normalizeRoutineExercises(patch.exercises)
           : existing.exercises,
     };
 
+    if (!existing.archived) await ensureDaysAvailable(days.filter((day) => !existing.weekdays.includes(day)), database, id);
     if (patch.exercises !== undefined) await ensureExercisesExist(updated.exercises, database);
     await database.routines.put(updated);
     return updated;
@@ -327,10 +345,7 @@ export async function setRoutineArchived(id, archived, database = db) {
     if (!existing) {
       throw new Error('Ficha não encontrada.');
     }
-    if (!archived && existing.weekday) {
-      const otherRoutines = (await database.routines.toArray()).filter((routine) => routine.id !== id);
-      if (routineForWeekday(otherRoutines, existing.weekday)) throw new Error('Já existe uma ficha ativa para este dia.');
-    }
+    if (!archived && existing.archived) await ensureDaysAvailable(existing.weekdays, database, id);
     const updated = { ...existing, archived: Boolean(archived) };
     await database.routines.put(updated);
     return updated;

@@ -25,7 +25,6 @@ import {
   parseDecimalInput,
   setRoutineArchived,
   updateRoutine,
-  WEEKDAY_OPTIONS,
   WEEK_DAYS,
 } from './workoutService.js';
 
@@ -54,7 +53,7 @@ function RoutineForm({ isNew, routineId, existingRoutine, allExercises, weekday 
 
   const [name, setName] = useState(() => (isNew ? '' : existingRoutine?.name || ''));
   const [weekdays, setWeekdays] = useState(() =>
-    isNew ? [] : existingRoutine?.weekdays || [],
+    isNew ? (weekday ? [weekday % 7] : []) : existingRoutine?.weekdays || [],
   );
   const [items, setItems] = useState(() =>
     isNew ? [] : mapRoutineExercisesToForm(existingRoutine?.exercises || []),
@@ -155,12 +154,8 @@ function RoutineForm({ isNew, routineId, existingRoutine, allExercises, weekday 
         })),
       };
 
-      if (isNew) {
-        await createRoutine(payload);
-      } else {
-        await updateRoutine(routineId, payload);
-      }
-      navigate(weekday ? `/treinos?dia=${weekday}` : '/treinos');
+      const routine = isNew ? await createRoutine(payload) : await updateRoutine(routineId, payload);
+      navigate(routine.weekday ? `/treinos?dia=${routine.weekday}` : '/treinos');
     } catch (err) {
       setErrorMessage(err?.message || 'Não foi possível salvar a ficha.');
     } finally {
@@ -229,32 +224,32 @@ function RoutineForm({ isNew, routineId, existingRoutine, allExercises, weekday 
             onChange={(e) => setName(e.target.value)}
             required={!weekday}
           />
-          {!weekday && (
           <div className="grid gap-2">
-            <span className="text-sm font-medium text-text">Dias planejados</span>
-            <div className="grid grid-cols-7 gap-1.5">
-              {WEEKDAY_OPTIONS.map((day) => {
-                const active = weekdays.includes(day.value);
+            <span className="text-sm font-medium text-text">Usar esta ficha nos dias</span>
+            <div role="group" aria-label="Dias da ficha" className="grid grid-cols-7 gap-1">
+              {WEEK_DAYS.map((day, index) => {
+                const value = (index + 1) % 7;
+                const active = weekdays.includes(value);
                 return (
                   <button
-                    key={day.value}
+                    key={day}
                     type="button"
                     aria-pressed={active}
-                    aria-label={day.label}
-                    onClick={() => toggleWeekday(day.value)}
-                    className={`flex min-h-[44px] items-center justify-center rounded-control border text-sm font-semibold transition-colors ${
+                    aria-label={day}
+                    disabled={Boolean(weekday && active && weekdays.length === 1)}
+                    onClick={() => toggleWeekday(value)}
+                    className={`flex min-h-[44px] items-center justify-center rounded-control border text-xs font-semibold transition-colors ${
                       active
                         ? 'border-primary bg-primary text-on-primary'
                         : 'border-border bg-surface-elevated text-muted hover:text-text'
                     }`}
                   >
-                    {day.short}
+                    {day.slice(0, 3)}
                   </button>
                 );
               })}
             </div>
           </div>
-          )}
         </Card>
 
         <section className="grid gap-3" aria-labelledby="routine-exercises-heading">
