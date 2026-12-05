@@ -15,7 +15,16 @@ export async function initializeSettings(database = db) {
       proteinGoal: null,
       carbsGoal: null,
       fatGoal: null,
+      waterGoalMl: null,
       weightGoal: null,
+      sex: null,
+      ageYears: null,
+      heightCm: null,
+      currentWeightKg: null,
+      activityLevel: null,
+      goalType: null,
+      tmbKcal: null,
+      tdeeKcal: null,
       updatedAt: new Date().toISOString(),
     };
 

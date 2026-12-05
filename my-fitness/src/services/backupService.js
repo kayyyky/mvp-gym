@@ -3,6 +3,7 @@ import { db } from '../db/database.js'
 import { initializeSettings, SETTINGS_ID } from '../db/seed.js'
 import { meals, units } from '../features/nutrition/nutritionService.js'
 import { goalLabels } from '../features/settings/settingsService.js'
+import { ACTIVITY_LEVELS, GOAL_OBJECTIVES, SEX_OPTIONS } from '../utils/tmb.js'
 import { isLocalDate } from '../utils/date.js'
 import { getCatalogExercise } from '../features/workouts/exerciseCatalog.js'
 import { CARDIO_TYPES, TRACKING_MODES, trackingFields } from '../features/workouts/tracking.js'
@@ -36,7 +37,16 @@ const validate = {
   cardioEntries: (row) => isLocalDate(row.date) && timestamp(row.createdAt) && Object.hasOwn(CARDIO_TYPES, row.kind)
     && positive(row.minutes) && positive(row.speedKmh) && nonnegative(row.distanceKm)
     && optional(positive)(row.weightKg) && optional(nonnegative)(row.activeCalories),
-  settings: (row) => row.id === SETTINGS_ID && timestamp(row.updatedAt) && Object.keys(goalLabels).every((key) => row[key] === null || positive(row[key])),
+  settings: (row) => row.id === SETTINGS_ID && timestamp(row.updatedAt)
+    && Object.keys(goalLabels).every((key) => optional(positive)(row[key]))
+    && optional((value) => Object.hasOwn(SEX_OPTIONS, value))(row.sex)
+    && optional((value) => Object.hasOwn(ACTIVITY_LEVELS, value))(row.activityLevel)
+    && optional((value) => Object.hasOwn(GOAL_OBJECTIVES, value))(row.goalType)
+    && optional(positiveInt)(row.ageYears)
+    && optional(positive)(row.heightCm)
+    && optional(positive)(row.currentWeightKg)
+    && optional(positive)(row.tmbKcal)
+    && optional(positive)(row.tdeeKcal),
 }
 
 const tableNames = Object.keys(validate)

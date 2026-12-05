@@ -1,4 +1,6 @@
+import { Droplets } from 'lucide-react'
 import Card from '../../components/ui/Card.jsx'
+import { GOAL_OBJECTIVES } from '../../utils/tmb.js'
 import { formatNumber } from '../../utils/validation.js'
 
 const macros = [
@@ -11,9 +13,19 @@ export default function NutritionSummary({ title, totals, goals }) {
   const calorieGoal = goals?.calorieGoal
   const hasGoal = calorieGoal > 0
   const progress = hasGoal ? Math.min(100, (totals.calories / calorieGoal) * 100) : 0
+  const objectiveLabel = goals?.goalType ? GOAL_OBJECTIVES[goals.goalType]?.label : null
+  const waterGoalMl = goals?.waterGoalMl
+
   return (
     <Card className="space-y-4">
-      <h2 className="font-semibold">{title}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-semibold">{title}</h2>
+        {objectiveLabel && (
+          <span className="rounded-full border border-primary/40 bg-primary-soft px-2.5 py-0.5 text-xs font-medium text-primary">
+            {objectiveLabel}
+          </span>
+        )}
+      </div>
       <div className="flex items-center gap-4">
         {hasGoal && (
           <div className="relative grid size-16 shrink-0 place-items-center text-xs font-semibold tabular-nums text-primary">
@@ -37,6 +49,12 @@ export default function NutritionSummary({ title, totals, goals }) {
           </div>
         ))}
       </dl>
+      {waterGoalMl > 0 && (
+        <p className="flex items-center gap-1.5 border-t border-border pt-3 text-sm text-muted tabular-nums">
+          <Droplets size={16} strokeWidth={1.85} className="shrink-0 text-primary" aria-hidden="true" />
+          <span>Meta de água: <strong className="text-text">{formatNumber(waterGoalMl / 1000)} L</strong> ({formatNumber(waterGoalMl)} ml)</span>
+        </p>
+      )}
     </Card>
   )
 }
