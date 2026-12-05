@@ -1,16 +1,35 @@
-# React + Vite
+# My Fitness
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Diário pessoal de treino, alimentação e peso. Os registros ficam no IndexedDB do navegador. O aplicativo roda sem cadastro e funciona offline depois que o cache inicial estiver pronto.
 
-Currently, two official plugins are available:
+## Desenvolvimento
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Use Node.js 26 e execute na pasta `my-fitness`.
 
-## React Compiler
+```sh
+npm ci
+npm run dev
+npm run lint
+npm test
+npm run build
+npm run preview
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+No PowerShell, use `npm.cmd` se a política local bloquear `npm.ps1`. O servidor de desenvolvimento abre na raiz. Para conferir o service worker, use a URL com `/my-fitness/` informada pelo preview de produção.
 
-## Expanding the Oxlint configuration
+## Instalação no iPhone
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+1. Abra a URL HTTPS publicada no Safari.
+2. Use **Compartilhar → Adicionar à Tela de Início** e ative **Abrir como App da Web** se a opção aparecer.
+3. Abra o app pelo ícone com internet e espere a confirmação de que está pronto para uso offline.
+4. Crie um registro de teste, ative o modo avião e reabra pelo ícone. Confira a leitura e tente salvar outro registro.
+
+## Dados e backups
+
+- Calorias e macros são preenchidos manualmente para a porção registrada.
+- O banco é local a cada origem e instalação. Mudar de endereço, limpar dados do navegador ou perder o aparelho pode tornar os registros inacessíveis.
+- Em **Ajustes**, exporte o JSON e guarde-o em um local privado. Ao restaurar, o app valida o arquivo e substitui todos os registros em uma operação.
+
+## GitHub Pages
+
+Configure **Settings → Pages → GitHub Actions** no repositório público `my-fitness`. O workflow da branch `main` executa lint, testes e build com o lockfile e publica apenas `my-fitness/dist`.
