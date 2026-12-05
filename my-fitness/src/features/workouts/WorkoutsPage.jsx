@@ -200,39 +200,121 @@ export default function WorkoutsPage() {
         <h1 className="text-2xl font-semibold tracking-tight">Treinos</h1>
         <Link
           to={weeklyRoute}
-          className="inline-flex items-center justify-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="royal-gold inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           {weeklyRoutine ? 'Editar ficha' : 'Montar treino'}
         </Link>
       </header>
 
-      <Card className="space-y-3">
-        <h2 className="font-semibold">Ficha semanal</h2>
-        <div role="group" aria-label="Dia da semana" className="grid grid-cols-7 gap-1">
-          {WEEK_DAYS.map((day, index) => (
-            <button key={day} type="button" aria-label={day} aria-pressed={selectedWeekday === index + 1} onClick={() => setSelectedWeekday(index + 1)} className="rounded-control bg-surface-elevated text-xs aria-pressed:bg-primary aria-pressed:text-on-primary">
-              {day.slice(0, 3)}
-            </button>
-          ))}
+      <section
+        aria-labelledby="weekly-schedule-heading"
+        className="royal-glass grid gap-3.5 rounded-[26px] p-4"
+        style={{
+          backgroundImage:
+            'radial-gradient(ellipse at 90% 0%, color-mix(in srgb, var(--color-ambient-purple, #5F308B) 28%, transparent) 0%, transparent 58%)',
+        }}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <h2 id="weekly-schedule-heading" className="text-base font-semibold tracking-tight text-text">
+            Ficha semanal
+          </h2>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-surface/80 px-2.5 py-1 text-xs font-medium text-muted">
+            <Dumbbell className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+            {weeklyRoutine ? 'Com ficha' : 'Dia livre'}
+          </span>
         </div>
-        <p>{weeklyRoutine?.name ?? 'Dia livre'}</p>
-        {weeklyRoutine?.exercises.length > 0 && <Button disabled={Boolean(activeSession || startingRoutineId)} onClick={() => handleStartRoutine(weeklyRoutine.id)}>Iniciar treino</Button>}
-      </Card>
+
+        <div role="group" aria-label="Dia da semana" className="grid grid-cols-7 gap-1.5">
+          {WEEK_DAYS.map((day, index) => {
+            const weekdayNumber = index + 1;
+            const isSelected = selectedWeekday === weekdayNumber;
+            const dayRoutine = routineForWeekday(routines || [], weekdayNumber);
+            const hasRoutine = Boolean(dayRoutine);
+
+            return (
+              <button
+                key={day}
+                type="button"
+                aria-label={`${day}: ${hasRoutine ? `ficha ${dayRoutine.name}` : 'dia livre'}`}
+                aria-pressed={isSelected}
+                onClick={() => setSelectedWeekday(weekdayNumber)}
+                className={`royal-choice flex min-h-[56px] flex-col items-center justify-center gap-1.5 rounded-full border px-1 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                  isSelected
+                    ? 'border-primary bg-primary/20 text-text'
+                    : hasRoutine
+                      ? 'border-border bg-surface/85 text-text hover:border-primary/50'
+                      : 'border-border/70 bg-surface-elevated/70 text-muted hover:text-text'
+                }`}
+                style={
+                  isSelected
+                    ? {
+                        boxShadow:
+                          'inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 0 0 1px color-mix(in srgb, var(--color-primary, #E7C77D) 55%, transparent)',
+                        backgroundImage:
+                          'linear-gradient(180deg, color-mix(in srgb, var(--color-ambient-purple, #5F308B) 55%, transparent), color-mix(in srgb, var(--color-primary, #E7C77D) 22%, transparent))',
+                      }
+                    : undefined
+                }
+              >
+                <span>{day.slice(0, 3)}</span>
+                <span
+                  aria-hidden="true"
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    hasRoutine
+                      ? 'bg-primary'
+                      : isSelected
+                        ? 'border border-text/70'
+                        : 'border border-muted/50'
+                  }`}
+                />
+                <span className="sr-only">{hasRoutine ? 'Com ficha' : 'Dia livre'}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/80 bg-surface/90 p-3.5">
+          <div className="min-w-0">
+            <p className="text-xs font-medium uppercase tracking-wider text-muted">
+              {WEEK_DAYS[selectedWeekday - 1]}
+            </p>
+            <p className="truncate text-base font-semibold text-text">
+              {weeklyRoutine?.name ?? 'Dia livre'}
+            </p>
+            {weeklyRoutine && (
+              <p className="text-xs text-muted tabular-nums">
+                {(weeklyRoutine.exercises || []).length}{' '}
+                {(weeklyRoutine.exercises || []).length === 1 ? 'exercício' : 'exercícios'}
+              </p>
+            )}
+          </div>
+          {weeklyRoutine?.exercises.length > 0 && (
+            <Button
+              className="royal-gold rounded-full"
+              disabled={Boolean(activeSession || startingRoutineId)}
+              onClick={() => handleStartRoutine(weeklyRoutine.id)}
+            >
+              <Play className="h-4 w-4" aria-hidden="true" />
+              Iniciar treino
+            </Button>
+          )}
+        </div>
+      </section>
 
       {errorMessage && (
         <div
           role="alert"
-          className="rounded-control border border-danger/60 bg-danger/10 px-3 py-2 text-sm text-danger"
+          className="rounded-2xl border border-danger/60 bg-danger/10 px-3 py-2 text-sm text-danger"
         >
           {errorMessage}
         </div>
       )}
 
       {activeSession && (
-        <Card className="grid gap-3 border-warning/50">
+        <Card className="grid gap-3 border-primary/50">
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wider text-warning">
+            <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wider text-primary">
               <span aria-hidden="true">●</span> Treino em andamento
             </span>
             <span className="text-xs text-muted tabular-nums">
@@ -241,14 +323,14 @@ export default function WorkoutsPage() {
           </div>
           <div>
             <p className="text-base font-semibold text-text">{activeSession.routineName}</p>
-            <p className="text-sm text-muted">
+            <p className="text-sm text-muted tabular-nums">
               Iniciado às {formatTimePtBr(activeSession.startedAt)} ·{' '}
               {(activeSession.exercises || []).length} exercícios
             </p>
           </div>
           <Link
             to={`/treinos/sessao/${activeSession.id}`}
-            className="inline-flex items-center justify-center gap-2 rounded-control bg-primary px-4 py-2 font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="royal-gold inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-4 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <Play className="h-4 w-4" aria-hidden="true" />
             Retomar sessão
@@ -268,7 +350,7 @@ export default function WorkoutsPage() {
             <button
               type="button"
               onClick={() => setShowArchivedRoutines((prev) => !prev)}
-              className="text-xs font-medium text-primary hover:text-primary-hover px-2"
+              className="rounded-full px-2.5 text-xs font-medium text-primary hover:text-primary-hover"
             >
               {showArchivedRoutines
                 ? 'Ocultar arquivadas'
@@ -288,7 +370,7 @@ export default function WorkoutsPage() {
             </p>
             <Link
               to={weeklyRoute}
-              className="inline-flex items-center justify-center gap-2 rounded-control bg-primary px-4 py-2 font-semibold text-on-primary hover:bg-primary-hover"
+              className="royal-gold inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-4 py-2 font-semibold"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               Criar primeira ficha
@@ -308,14 +390,14 @@ export default function WorkoutsPage() {
                         </span>
                       )}
                     </div>
-                    <p className="text-sm text-muted">
+                    <p className="text-sm text-muted tabular-nums">
                       {formatWeekdays(routine.weekdays)} · {(routine.exercises || []).length}{' '}
                       {(routine.exercises || []).length === 1 ? 'exercício' : 'exercícios'}
                     </p>
                   </div>
                   <Button
                     tone="secondary"
-                    className="px-2.5 text-xs"
+                    className="rounded-full px-2.5 text-xs"
                     onClick={() => handleToggleArchiveRoutine(routine)}
                     aria-label={routine.archived ? `Restaurar ${routine.name}` : `Arquivar ${routine.name}`}
                   >
@@ -330,6 +412,7 @@ export default function WorkoutsPage() {
                 <div className="grid grid-cols-2 gap-2">
                   <Button
                     tone="primary"
+                    className="royal-gold rounded-full"
                     disabled={
                       Boolean(activeSession) ||
                       routine.archived ||
@@ -343,7 +426,7 @@ export default function WorkoutsPage() {
                   </Button>
                   <Link
                     to={`/treinos/fichas/${routine.id}`}
-                    className="inline-flex items-center justify-center gap-2 rounded-control border border-border bg-surface-elevated px-4 py-2 font-semibold text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-border bg-surface-elevated px-4 py-2 font-semibold text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   >
                     <Edit3 className="h-4 w-4" aria-hidden="true" />
                     Editar
@@ -369,7 +452,7 @@ export default function WorkoutsPage() {
             </div>
             <Button
               tone="secondary"
-              className="px-3 text-xs"
+              className="rounded-full px-3 text-xs"
               onClick={() => setShowExercisesCatalog((prev) => !prev)}
             >
               {showExercisesCatalog ? 'Fechar' : 'Gerenciar'}
@@ -405,7 +488,7 @@ export default function WorkoutsPage() {
                     onChange={(e) => setNewExEquipment(e.target.value)}
                   />
                 </div>
-                <Button type="submit" tone="primary">
+                <Button type="submit" tone="primary" className="royal-gold rounded-full">
                   <Plus className="h-4 w-4" aria-hidden="true" />
                   Adicionar exercício
                 </Button>
@@ -595,7 +678,7 @@ export default function WorkoutsPage() {
                     </div>
                     <Button
                       tone="secondary"
-                      className="px-3 text-xs"
+                      className="rounded-full px-3 text-xs"
                       onClick={() =>
                         setExpandedSessionId(isExpanded ? null : session.id)
                       }
@@ -616,7 +699,7 @@ export default function WorkoutsPage() {
                           return (
                             <div
                               key={ex.sessionExerciseId}
-                              className="rounded-control border border-border bg-surface-elevated p-3 grid gap-1.5"
+                              className="grid gap-1.5 rounded-2xl border border-border bg-surface-elevated p-3"
                             >
                               <p className="text-sm font-semibold text-text">{ex.name}</p>
                               {exSets.length === 0 ? (
@@ -641,14 +724,14 @@ export default function WorkoutsPage() {
                       <div className="flex flex-wrap gap-2">
                         <Link
                           to={`/treinos/sessao/${session.id}`}
-                          className="inline-flex flex-1 items-center justify-center gap-2 rounded-control border border-border bg-surface-elevated px-3 py-2 text-xs font-semibold text-text"
+                          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full border border-border bg-surface-elevated px-3 py-2 text-xs font-semibold text-text"
                         >
                           <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
                           Editar séries
                         </Link>
                         <Button
                           tone="danger"
-                          className="px-3 text-xs"
+                          className="rounded-full px-3 text-xs"
                           onClick={() => setConfirmDeleteSessionId(session.id)}
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />

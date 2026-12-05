@@ -80,48 +80,79 @@ function SetRow({
     }
   }
 
+  const isSavedAndClean = Boolean(savedSet && !isDirty);
+
   return (
-    <div className="grid gap-2 rounded-control border border-border p-2">
-      <span className="text-sm font-semibold text-muted">Série {setNumber}</span>
-      <div className="grid grid-cols-2 gap-2">
+    <div
+      className={`grid gap-3 rounded-2xl border p-3 transition-colors ${
+        isSavedAndClean
+          ? 'border-success/55 bg-surface-elevated/90'
+          : 'border-border bg-surface-elevated'
+      }`}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs font-semibold text-text tabular-nums">
+            Série {setNumber}
+          </span>
+          <span
+            className={`text-xs font-medium ${
+              isSavedAndClean ? 'text-success' : 'text-muted'
+            }`}
+          >
+            {isSavedAndClean ? 'Concluída' : savedSet ? 'Alterada' : 'Pendente'}
+          </span>
+        </div>
+
+        {(savedSet || canRemoveUnsaved) && !disabled ? (
+          <Button
+            tone="danger"
+            className="h-11 w-11 shrink-0 rounded-full p-0"
+            onClick={handleDeleteSet}
+            aria-label={`Remover série ${setNumber}`}
+          >
+            <Trash2 className="h-4 w-4" aria-hidden="true" />
+          </Button>
+        ) : (
+          <span className="h-11 w-11 shrink-0" aria-hidden="true" />
+        )}
+      </div>
+
+      <div className="grid grid-cols-2 gap-2.5">
         {[
           ['weightKg', 'Carga (kg)', 'decimal', true],
           ['reps', 'Repetições', 'numeric', fields.reps],
           ['durationSeconds', 'Duração (s)', 'numeric', fields.duration],
           ['distanceMeters', 'Distância (m)', 'decimal', fields.distance],
-        ].filter(([, , , enabled]) => enabled).map(([key, label, inputMode]) => (
-          <Input key={key} label={label} inputMode={inputMode} disabled={disabled || saving}
-            value={values[key]} onChange={(event) => setValues({ ...values, [key]: event.target.value })} />
-        ))}
+        ]
+          .filter(([, , , enabled]) => enabled)
+          .map(([key, label, inputMode]) => (
+            <Input
+              key={key}
+              label={label}
+              inputMode={inputMode}
+              disabled={disabled || saving}
+              className="bg-surface tabular-nums"
+              value={values[key]}
+              onChange={(event) => setValues({ ...values, [key]: event.target.value })}
+            />
+          ))}
       </div>
+
       <Button
-        tone={savedSet && !isDirty ? 'secondary' : 'primary'}
+        tone={isSavedAndClean ? 'secondary' : 'primary'}
         disabled={disabled || saving}
         onClick={handleSaveSet}
-        className={`px-3 text-sm ${
-          savedSet && !isDirty ? 'border-success/60 text-success' : ''
+        className={`w-full rounded-full px-4 text-sm ${
+          isSavedAndClean ? 'border-success/60 text-success' : 'royal-gold'
         }`}
         aria-label={
-          savedSet && !isDirty
-            ? `Série ${setNumber} salva`
-            : `Salvar série ${setNumber}`
+          isSavedAndClean ? `Série ${setNumber} salva` : `Salvar série ${setNumber}`
         }
       >
         <Check className="h-4 w-4" aria-hidden="true" />
+        {isSavedAndClean ? 'Série concluída' : savedSet ? 'Atualizar série' : 'Concluir série'}
       </Button>
-
-      {(savedSet || canRemoveUnsaved) && !disabled ? (
-        <Button
-          tone="danger"
-          className="px-2.5"
-          onClick={handleDeleteSet}
-          aria-label={`Remover série ${setNumber}`}
-        >
-          <Trash2 className="h-4 w-4" aria-hidden="true" />
-        </Button>
-      ) : (
-        <span className="w-10" aria-hidden="true" />
-      )}
     </div>
   );
 }
@@ -249,11 +280,11 @@ export default function SessionPage() {
   return (
     <div className="grid gap-4">
       <header className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex min-w-0 items-center gap-2.5">
           <Link
             to="/treinos"
             aria-label="Voltar para Treinos"
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control border border-border bg-surface text-text"
+            className="royal-button-glass inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text"
           >
             <ArrowLeft className="h-5 w-5" aria-hidden="true" />
           </Link>
@@ -268,12 +299,12 @@ export default function SessionPage() {
         </div>
 
         <span
-          className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${
+          className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold ${
             isActive
-              ? 'bg-warning/15 text-warning'
+              ? 'border-primary/40 bg-primary/15 text-primary'
               : session.status === 'completed'
-                ? 'bg-success/15 text-success'
-                : 'bg-danger/15 text-danger'
+                ? 'border-success/40 bg-success/15 text-success'
+                : 'border-danger/40 bg-danger/15 text-danger'
           }`}
         >
           {isActive
@@ -287,7 +318,7 @@ export default function SessionPage() {
       {errorMessage && (
         <div
           role="alert"
-          className="rounded-control border border-danger/60 bg-danger/10 px-3 py-2 text-sm text-danger"
+          className="rounded-2xl border border-danger/60 bg-danger/10 px-3 py-2 text-sm text-danger"
         >
           {errorMessage}
         </div>
@@ -296,7 +327,7 @@ export default function SessionPage() {
       {statusFeedback && (
         <div
           role="status"
-          className="rounded-control border border-success/50 bg-success/10 px-3 py-2 text-xs text-success"
+          className="rounded-2xl border border-success/50 bg-success/10 px-3 py-2 text-xs text-success"
         >
           {statusFeedback}
         </div>
@@ -326,11 +357,19 @@ export default function SessionPage() {
                     setCurrentIndex(idx);
                     setStatusFeedback('');
                   }}
-                  className={`shrink-0 rounded-control border px-3 text-xs font-semibold tabular-nums ${
+                  className={`royal-choice shrink-0 rounded-full border px-3.5 text-xs font-semibold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                     selected
-                      ? 'border-primary bg-primary text-on-primary'
-                      : 'border-border bg-surface text-muted'
+                      ? 'border-primary bg-primary/20 text-text'
+                      : 'border-border bg-surface text-muted hover:text-text'
                   }`}
+                  style={
+                    selected
+                      ? {
+                          backgroundImage:
+                            'linear-gradient(180deg, color-mix(in srgb, var(--color-ambient-purple, #5F308B) 55%, transparent), color-mix(in srgb, var(--color-primary, #E7C77D) 22%, transparent))',
+                        }
+                      : undefined
+                  }
                 >
                   {idx + 1}. {ex.name} ({exCompletedCount}/{ex.targetSets})
                 </button>
@@ -341,16 +380,16 @@ export default function SessionPage() {
           {currentExercise && (
             <Card className="grid gap-4">
               <div className="grid gap-1">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted tabular-nums">
+                <p className="text-xs font-semibold uppercase tracking-wider text-primary tabular-nums">
                   Exercício {safeIndex + 1} de {exercises.length}
                 </p>
                 <h2 className="text-xl font-semibold text-text">{currentExercise.name}</h2>
-                <p className="text-sm text-muted">
+                <p className="text-sm text-muted tabular-nums">
                   Meta: {currentExercise.targetSets} séries · {summarizeSet({ reps: currentExercise.targetReps, durationSeconds: currentExercise.targetDurationSeconds, distanceMeters: currentExercise.targetDistanceMeters, weightKg: currentExercise.referenceWeightKg })}
                 </p>
               </div>
 
-              <div className="grid gap-2">
+              <div className="grid gap-2.5">
                 {Array.from({ length: totalRows }, (_, i) => {
                   const setNumber = i + 1;
                   const savedSet = savedSetByNumber.get(setNumber);
@@ -372,7 +411,7 @@ export default function SessionPage() {
               </div>
 
               {!isCancelled && (
-                <Button tone="secondary" onClick={handleAddSetRow}>
+                <Button tone="secondary" className="rounded-full" onClick={handleAddSetRow}>
                   <Plus className="h-4 w-4" aria-hidden="true" />
                   Adicionar série
                 </Button>
@@ -384,6 +423,7 @@ export default function SessionPage() {
             <div className="grid grid-cols-2 gap-2">
               <Button
                 tone="secondary"
+                className="rounded-full"
                 disabled={safeIndex === 0}
                 onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
               >
@@ -392,6 +432,7 @@ export default function SessionPage() {
               </Button>
               <Button
                 tone="secondary"
+                className="rounded-full"
                 disabled={safeIndex >= exercises.length - 1}
                 onClick={() => setCurrentIndex((i) => Math.min(exercises.length - 1, i + 1))}
               >
@@ -419,6 +460,7 @@ export default function SessionPage() {
                 <div className="grid grid-cols-2 gap-2">
                   <Button
                     tone="primary"
+                    className="royal-gold rounded-full"
                     disabled={submitting}
                     onClick={handleFinishSession}
                   >
@@ -426,6 +468,7 @@ export default function SessionPage() {
                   </Button>
                   <Button
                     tone="secondary"
+                    className="rounded-full"
                     disabled={submitting}
                     onClick={() => setConfirmAction(null)}
                   >
@@ -441,6 +484,7 @@ export default function SessionPage() {
                 <div className="grid grid-cols-2 gap-2">
                   <Button
                     tone="danger"
+                    className="rounded-full"
                     disabled={submitting}
                     onClick={handleCancelSession}
                   >
@@ -448,6 +492,7 @@ export default function SessionPage() {
                   </Button>
                   <Button
                     tone="secondary"
+                    className="rounded-full"
                     disabled={submitting}
                     onClick={() => setConfirmAction(null)}
                   >
@@ -457,10 +502,18 @@ export default function SessionPage() {
               </div>
             ) : (
               <>
-                <Button tone="primary" onClick={() => setConfirmAction('finish')}>
+                <Button
+                  tone="primary"
+                  className="royal-gold rounded-full"
+                  onClick={() => setConfirmAction('finish')}
+                >
                   Finalizar treino
                 </Button>
-                <Button tone="danger" onClick={() => setConfirmAction('cancel')}>
+                <Button
+                  tone="danger"
+                  className="rounded-full"
+                  onClick={() => setConfirmAction('cancel')}
+                >
                   Cancelar sessão
                 </Button>
               </>

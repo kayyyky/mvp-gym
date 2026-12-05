@@ -1,0 +1,28 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { afterEach, expect, it, vi } from 'vitest'
+import NutritionSummary from '../src/features/nutrition/NutritionSummary.jsx'
+import { loadTransparencyPreference, readTransparencyPreference, setTransparencyPreference } from '../src/features/settings/transparencyPreference.js'
+
+afterEach(() => vi.unstubAllGlobals())
+
+it('reaplica a preferência de transparência ao iniciar', () => {
+  const documentElement = { dataset: {} }
+  const values = new Map()
+  vi.stubGlobal('document', { documentElement })
+  vi.stubGlobal('localStorage', { getItem: (key) => values.get(key), setItem: (key, value) => values.set(key, value) })
+
+  setTransparencyPreference(true)
+  delete documentElement.dataset.reduceTransparency
+  loadTransparencyPreference()
+
+  expect(readTransparencyPreference()).toBe(true)
+  setTransparencyPreference(false)
+  expect(readTransparencyPreference()).toBe(false)
+})
+
+it('mostra a meta calórica para leitor de tela e informa o excesso', () => {
+  const totals = { calories: 2100, proteinG: 60, carbsG: 170, fatG: 50, incomplete: {} }
+  const html = renderToStaticMarkup(<NutritionSummary title="Alimentação" totals={totals} goals={{ calorieGoal: 2000 }} />)
+  expect(html).toMatch(/<progress[^>]*aria-label="Progresso da meta calórica"[^>]*value="2000"[^>]*max="2000"/)
+  expect(html).toContain('100 kcal acima da meta')
+})

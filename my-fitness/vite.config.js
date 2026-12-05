@@ -26,8 +26,8 @@ export default defineConfig(({ command, isPreview }) => {
           start_url: base,
           scope: base,
           display: 'standalone',
-          background_color: '#101015',
-          theme_color: '#101015',
+          background_color: '#10091b',
+          theme_color: '#10091b',
           icons: [
             { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
             { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },

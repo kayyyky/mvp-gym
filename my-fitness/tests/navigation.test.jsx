@@ -4,6 +4,14 @@ import { describe, expect, it } from 'vitest'
 import { AppRoutes } from '../src/app/AppRouter.jsx'
 
 describe('navegação principal', () => {
+  it('mostra quatro abas e mantém Ajustes acessível fora da barra', () => {
+    const html = renderToStaticMarkup(<MemoryRouter><AppRoutes /></MemoryRouter>)
+    const nav = html.match(/<nav\b[^>]*aria-label="Navegação principal"[^>]*>(.*?)<\/nav>/s)[1]
+    expect(nav.match(/<a\b/g)).toHaveLength(4)
+    expect(nav).not.toContain('href="/ajustes"')
+    expect(html).toMatch(/<a\b[^>]*aria-label="Ajustes"[^>]*href="\/ajustes"/)
+  })
+
   it.each([
     ['/', 'Início'],
     ['/treinos', 'Treinos'],

@@ -1,4 +1,5 @@
-import { ChartLine, Dumbbell, House, Settings, Utensils } from 'lucide-react'
+import { ChartLine, Dumbbell, House, Utensils } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 
 const tabs = [
@@ -6,22 +7,41 @@ const tabs = [
   { to: '/treinos', label: 'Treinos', icon: Dumbbell },
   { to: '/dieta', label: 'Dieta', icon: Utensils },
   { to: '/evolucao', label: 'Evolução', icon: ChartLine },
-  { to: '/ajustes', label: 'Ajustes', icon: Settings },
 ]
 
 export default function BottomNav() {
+  const [keyboardOpen, setKeyboardOpen] = useState(false)
+
+  useEffect(() => {
+    const viewport = window.visualViewport
+    if (!viewport) return
+    const refresh = () => {
+      const focused = document.activeElement?.matches('input, textarea, [contenteditable=true]')
+      setKeyboardOpen(Boolean(focused && viewport.scale === 1 && window.innerHeight - viewport.height > 140))
+    }
+    viewport.addEventListener('resize', refresh)
+    document.addEventListener('focusin', refresh)
+    document.addEventListener('focusout', refresh)
+    return () => {
+      viewport.removeEventListener('resize', refresh)
+      document.removeEventListener('focusin', refresh)
+      document.removeEventListener('focusout', refresh)
+    }
+  }, [])
+
   return (
     <nav
       aria-label="Navegação principal"
-      className="fixed inset-x-0 bottom-0 z-10 mx-auto max-w-md border-t border-border bg-surface px-2 pb-[var(--safe-bottom)]"
+      hidden={keyboardOpen}
+      className="royal-glass royal-floating-nav"
     >
-      <ul className="grid h-[var(--bottom-nav-height)] grid-cols-5 items-center">
+      <ul className="grid grid-cols-4 items-center gap-1">
         {tabs.map(({ to, label, icon: Icon }) => (
           <li key={to}>
             <NavLink
               to={to}
               end={to === '/'}
-              className="flex min-h-12 flex-col items-center justify-center gap-1 rounded-control text-xs font-medium text-muted aria-[current=page]:bg-primary-soft aria-[current=page]:text-primary"
+              className="royal-tab flex min-h-14 min-w-11 flex-col items-center justify-center gap-1 rounded-full text-xs font-medium aria-[current=page]:font-semibold"
             >
               <Icon size={20} aria-hidden="true" />
               {label}

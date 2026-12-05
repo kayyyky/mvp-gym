@@ -1,6 +1,6 @@
 const tones = {
-  primary: 'bg-primary text-on-primary hover:bg-primary-hover',
-  secondary: 'border border-border bg-surface-elevated text-text',
+  primary: 'royal-gold min-h-12',
+  secondary: 'royal-button-glass text-text',
   danger: 'border border-danger text-danger',
 }
 
@@ -8,7 +8,7 @@ export default function Button({ type = 'button', tone = 'primary', className = 
   return (
     <button
       type={type}
-      className={`inline-flex items-center justify-center gap-2 rounded-control px-4 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50 ${tones[tone]} ${className}`}
+      className={`inline-flex min-w-11 items-center justify-center gap-2 rounded-full px-4 py-2 font-semibold disabled:opacity-50 ${tones[tone]} ${className}`}
       {...props}
     />
   )

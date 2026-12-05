@@ -1,8 +1,10 @@
 import { RotateCcw, Timer } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import Button from '../../components/ui/Button.jsx';
-import Card from '../../components/ui/Card.jsx';
 import { calculateRemainingSeconds } from './workoutService.js';
+
+const ARC_RADIUS = 36;
+const ARC_CIRCUMFERENCE = 2 * Math.PI * ARC_RADIUS;
 
 function formatClock(totalSeconds) {
   const mins = Math.floor(totalSeconds / 60);
@@ -10,42 +12,72 @@ function formatClock(totalSeconds) {
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
-function readStoredEndTime(storageKey) {
-  if (typeof window === 'undefined' || !storageKey) return null;
+function readStoredTimer(storageKey, fallbackSeconds) {
+  const fallback = { endTimeMs: null, totalSeconds: fallbackSeconds };
+  if (typeof window === 'undefined' || !storageKey) return fallback;
   try {
     const raw = window.sessionStorage.getItem(storageKey);
-    if (!raw) return null;
+    if (!raw) return fallback;
+    if (raw.startsWith('{')) {
+      const parsed = JSON.parse(raw);
+      const endTimeMs = Number(parsed?.endTimeMs);
+      const totalSeconds = Number(parsed?.totalSeconds);
+      if (Number.isFinite(endTimeMs) && endTimeMs > Date.now()) {
+        return {
+          endTimeMs,
+          totalSeconds:
+            Number.isFinite(totalSeconds) && totalSeconds > 0
+              ? totalSeconds
+              : fallbackSeconds,
+        };
+      }
+      return fallback;
+    }
     const parsed = Number(raw);
-    return Number.isFinite(parsed) && parsed > Date.now() ? parsed : null;
+    return Number.isFinite(parsed) && parsed > Date.now()
+      ? { endTimeMs: parsed, totalSeconds: fallbackSeconds }
+      : fallback;
   } catch {
-    return null;
+    return fallback;
   }
 }
 
 export default function RestTimer({ sessionId, defaultSeconds }) {
+  const safeDefault = Number.isInteger(defaultSeconds) && defaultSeconds > 0 ? defaultSeconds : 90;
   const storageKey = sessionId ? `my-fitness:rest-timer:${sessionId}` : null;
-  const [endTimeMs, setEndTimeMs] = useState(() => readStoredEndTime(storageKey));
+  const [timerState, setTimerState] = useState(() => readStoredTimer(storageKey, safeDefault));
   const [nowMs, setNowMs] = useState(() => Date.now());
 
+  const { endTimeMs, totalSeconds } = timerState;
   const remaining = endTimeMs ? calculateRemainingSeconds(endTimeMs, nowMs) : 0;
   const isRunning = endTimeMs !== null && remaining > 0;
   const isFinished = endTimeMs !== null && remaining === 0;
 
+  const progress = isRunning
+    ? Math.max(0, Math.min(1, remaining / Math.max(1, totalSeconds)))
+    : isFinished
+      ? 0
+      : 1;
+  const dashOffset = ARC_CIRCUMFERENCE * (1 - progress);
+
   useEffect(() => {
-    if (!endTimeMs) return undefined;
+    if (!isRunning) return undefined;
     const interval = setInterval(() => {
       setNowMs(Date.now());
     }, 250);
     return () => clearInterval(interval);
-  }, [endTimeMs]);
+  }, [isRunning]);
 
-  function persistEndTime(nextEndTime) {
-    setEndTimeMs(nextEndTime);
+  function persistTimer(nextEndTime, nextTotalSeconds) {
+    setTimerState({ endTimeMs: nextEndTime, totalSeconds: nextTotalSeconds });
     setNowMs(Date.now());
     if (typeof window === 'undefined' || !storageKey) return;
     try {
       if (nextEndTime) {
-        window.sessionStorage.setItem(storageKey, String(nextEndTime));
+        window.sessionStorage.setItem(
+          storageKey,
+          JSON.stringify({ endTimeMs: nextEndTime, totalSeconds: nextTotalSeconds }),
+        );
       } else {
         window.sessionStorage.removeItem(storageKey);
       }
@@ -56,61 +88,132 @@ export default function RestTimer({ sessionId, defaultSeconds }) {
 
   function startTimer(seconds) {
     if (!seconds || seconds <= 0) return;
-    persistEndTime(Date.now() + seconds * 1000);
+    persistTimer(Date.now() + seconds * 1000, seconds);
   }
 
   function addSeconds(extraSeconds) {
-    const base = endTimeMs && endTimeMs > Date.now() ? endTimeMs : Date.now();
-    persistEndTime(base + extraSeconds * 1000);
+    const now = Date.now();
+    const base = endTimeMs && endTimeMs > now ? endTimeMs : now;
+    const nextEnd = base + extraSeconds * 1000;
+    const nextRemaining = calculateRemainingSeconds(nextEnd, now);
+    const nextTotal = base > now ? Math.max(totalSeconds + extraSeconds, nextRemaining) : nextRemaining;
+    persistTimer(nextEnd, nextTotal);
   }
 
   function resetTimer() {
-    persistEndTime(null);
+    persistTimer(null, safeDefault);
   }
 
-  const presets = [...new Set([defaultSeconds, 60, 90, 120].filter((s) => Number.isInteger(s) && s > 0))].sort(
-    (a, b) => a - b,
-  );
+  const presets = [
+    ...new Set([defaultSeconds, 60, 90, 120].filter((s) => Number.isInteger(s) && s > 0)),
+  ].sort((a, b) => a - b);
 
   return (
-    <Card className="grid gap-3">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <Timer className="h-4 w-4 text-primary" aria-hidden="true" />
-          <h2 className="text-[13px] font-semibold uppercase tracking-wider text-muted">
-            Descanso
-          </h2>
+    <section
+      aria-label="Cronômetro de descanso"
+      className="royal-glass grid gap-4 rounded-[28px] p-4"
+      style={{
+        backgroundImage:
+          'radial-gradient(ellipse at 90% 10%, color-mix(in srgb, var(--color-ambient-purple, #5F308B) 28%, transparent) 0%, transparent 55%)',
+      }}
+    >
+      <div className="flex items-center justify-between gap-4">
+        <div className="grid gap-1">
+          <div className="flex items-center gap-2">
+            <Timer className="h-4 w-4 text-primary" aria-hidden="true" />
+            <h2 className="text-[13px] font-semibold uppercase tracking-wider text-muted">
+              Descanso
+            </h2>
+          </div>
+          <p className="text-sm font-medium text-text" aria-live="polite">
+            {isFinished
+              ? 'Descanso concluído'
+              : isRunning
+                ? 'Em andamento'
+                : 'Escolha um tempo'}
+          </p>
+          <span
+            className={`text-xs font-semibold tabular-nums ${
+              isFinished ? 'text-success' : isRunning ? 'text-primary' : 'text-muted'
+            }`}
+            role="timer"
+          >
+            {isFinished ? 'Concluído ✓' : formatClock(remaining)}
+          </span>
         </div>
-        <span
-          className={`font-bold tabular-nums text-lg ${
-            isFinished ? 'text-success' : isRunning ? 'text-primary' : 'text-muted'
-          }`}
-          aria-live="polite"
-        >
-          {isFinished ? 'Concluído ✓' : formatClock(remaining)}
-        </span>
+
+        <div className="relative flex h-[84px] w-[84px] shrink-0 items-center justify-center rounded-full bg-surface/75">
+          <svg
+            viewBox="0 0 88 88"
+            className="h-full w-full -rotate-90"
+            aria-hidden="true"
+          >
+            <circle
+              cx="44"
+              cy="44"
+              r={ARC_RADIUS}
+              fill="none"
+              stroke="rgba(255, 255, 255, 0.14)"
+              strokeWidth="5"
+            />
+            <circle
+              cx="44"
+              cy="44"
+              r={ARC_RADIUS}
+              fill="none"
+              stroke={
+                isFinished
+                  ? 'var(--color-success, #80D8AD)'
+                  : 'var(--color-primary, #E7C77D)'
+              }
+              strokeWidth="5"
+              strokeLinecap="round"
+              strokeDasharray={ARC_CIRCUMFERENCE}
+              strokeDashoffset={dashOffset}
+              className="transition-[stroke-dashoffset] duration-200 motion-reduce:transition-none"
+            />
+          </svg>
+          <span
+            aria-hidden="true"
+            className={`absolute text-base font-bold tabular-nums ${
+              isFinished ? 'text-success' : isRunning ? 'text-text' : 'text-muted'
+            }`}
+          >
+            {isFinished ? '00:00' : formatClock(remaining)}
+          </span>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-2">
-        {presets.map((seconds) => (
-          <Button
-            key={seconds}
-            tone="secondary"
-            className="px-3 text-sm"
-            onClick={() => startTimer(seconds)}
-          >
-            {seconds}s
-          </Button>
-        ))}
+        {presets.map((seconds) => {
+          const active = isRunning && totalSeconds === seconds;
+          return (
+            <Button
+              key={seconds}
+              tone="secondary"
+              aria-pressed={active}
+              className={`royal-choice rounded-full px-3.5 text-sm tabular-nums ${
+                active ? 'border-primary text-primary' : ''
+              }`}
+              onClick={() => startTimer(seconds)}
+            >
+              {seconds}s
+            </Button>
+          );
+        })}
 
         {endTimeMs !== null && (
           <>
-            <Button tone="secondary" className="px-3 text-sm" onClick={() => addSeconds(15)}>
+            <Button
+              tone="secondary"
+              className="rounded-full px-3.5 text-sm tabular-nums"
+              onClick={() => addSeconds(15)}
+            >
               +15s
             </Button>
             <Button
               tone="secondary"
-              className="px-3 text-sm"
+              className="rounded-full px-3.5 text-sm"
               onClick={resetTimer}
               aria-label="Zerar cronômetro"
             >
@@ -120,6 +223,6 @@ export default function RestTimer({ sessionId, defaultSeconds }) {
           </>
         )}
       </div>
-    </Card>
+    </section>
   );
 }

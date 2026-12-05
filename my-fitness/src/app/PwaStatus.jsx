@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import Button from '../components/ui/Button.jsx'
+import Card from '../components/ui/Card.jsx'
 
 export default function PwaStatus() {
   const [updating, setUpdating] = useState(false)
@@ -34,10 +35,11 @@ export default function PwaStatus() {
   }
 
   return (
-    <aside
+    <Card
+      glass
       role="status"
       aria-live="polite"
-      className="fixed inset-x-4 bottom-[calc(var(--bottom-nav-height)_+_var(--safe-bottom)_+_1rem)] z-50 mx-auto max-w-md rounded-card border border-border bg-surface-elevated p-4 shadow-lg"
+      className="fixed inset-x-4 bottom-[calc(var(--bottom-nav-height)_+_var(--bottom-nav-inset)_+_var(--safe-bottom)_+_1rem)] z-40 mx-auto max-w-md"
     >
       <p className="text-sm font-medium text-text">
         {needRefresh
@@ -64,6 +66,6 @@ export default function PwaStatus() {
           {needRefresh ? 'Depois' : 'Fechar'}
         </Button>
       </div>
-    </aside>
+    </Card>
   )
 }

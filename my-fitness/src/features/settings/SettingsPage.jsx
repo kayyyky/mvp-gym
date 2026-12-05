@@ -8,11 +8,13 @@ import { SETTINGS_ID } from '../../db/seed.js'
 import { APP_VERSION } from '../../services/backupService.js'
 import BackupPanel from './BackupPanel.jsx'
 import { goalLabels, saveSettings } from './settingsService.js'
+import { readTransparencyPreference, setTransparencyPreference } from './transparencyPreference.js'
 
 export default function SettingsPage() {
   const current = useLiveQuery(() => db.settings.get(SETTINGS_ID))
   const [message, setMessage] = useState(null)
   const [saving, setSaving] = useState(false)
+  const [reduceTransparency, setReduceTransparency] = useState(readTransparencyPreference)
 
   async function submit(event) {
     event.preventDefault()
@@ -44,6 +46,16 @@ export default function SettingsPage() {
           </form>
         )}
         {message && <p role={message.error ? 'alert' : 'status'} className={message.error ? 'text-danger' : 'text-success'}>{message.text}</p>}
+      </Card>
+      <Card className="space-y-2">
+        <h2 className="font-semibold">Aparência</h2>
+        <label className="flex min-h-11 items-center justify-between gap-3 rounded-control text-text">
+          <span>Reduzir transparência</span>
+          <input type="checkbox" role="switch" className="size-5 shrink-0 accent-primary" checked={reduceTransparency} onChange={(event) => {
+            setTransparencyPreference(event.target.checked)
+            setReduceTransparency(event.target.checked)
+          }} />
+        </label>
       </Card>
       <BackupPanel />
       <p className="text-sm text-muted">My Fitness · versão {APP_VERSION}</p>
