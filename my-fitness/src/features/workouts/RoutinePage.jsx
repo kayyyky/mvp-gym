@@ -10,11 +10,14 @@ import {
   X,
 } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Button from '../../components/ui/Button.jsx';
 import Card from '../../components/ui/Card.jsx';
 import Input from '../../components/ui/Input.jsx';
 import { db } from '../../db/database.js';
+import ExercisePicker from './ExercisePicker.jsx';
+import { getCatalogExercise } from './exerciseCatalog.js';
+import { TRACKING_MODES, trackingFields } from './tracking.js';
 import {
   createExercise,
   createRoutine,
@@ -23,6 +26,7 @@ import {
   setRoutineArchived,
   updateRoutine,
   WEEKDAY_OPTIONS,
+  WEEK_DAYS,
 } from './workoutService.js';
 
 function mapRoutineExercisesToForm(exercises = []) {
@@ -31,6 +35,9 @@ function mapRoutineExercisesToForm(exercises = []) {
     exerciseId: item.exerciseId,
     targetSets: String(item.targetSets ?? 3),
     targetReps: String(item.targetReps ?? '10'),
+    trackingMode: item.trackingMode ?? 'reps-load',
+    targetDurationSeconds: String(item.targetDurationSeconds ?? ''),
+    targetDistanceMeters: String(item.targetDistanceMeters ?? ''),
     referenceWeightKg:
       item.referenceWeightKg === null || item.referenceWeightKg === undefined
         ? ''
@@ -42,7 +49,7 @@ function mapRoutineExercisesToForm(exercises = []) {
   }));
 }
 
-function RoutineForm({ isNew, routineId, existingRoutine, allExercises }) {
+function RoutineForm({ isNew, routineId, existingRoutine, allExercises, weekday }) {
   const navigate = useNavigate();
 
   const [name, setName] = useState(() => (isNew ? '' : existingRoutine?.name || ''));
@@ -52,7 +59,7 @@ function RoutineForm({ isNew, routineId, existingRoutine, allExercises }) {
   const [items, setItems] = useState(() =>
     isNew ? [] : mapRoutineExercisesToForm(existingRoutine?.exercises || []),
   );
-  const [selectedExerciseId, setSelectedExerciseId] = useState('');
+  const [showPicker, setShowPicker] = useState(false);
   const [showQuickCreate, setShowQuickCreate] = useState(false);
   const [quickExName, setQuickExName] = useState('');
   const [quickExMuscle, setQuickExMuscle] = useState('');
@@ -65,10 +72,6 @@ function RoutineForm({ isNew, routineId, existingRoutine, allExercises }) {
   for (const ex of allExercises || []) {
     exerciseMap.set(ex.id, ex);
   }
-  const activeExercises = (allExercises || [])
-    .filter((ex) => !ex.archived)
-    .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
-
   function toggleWeekday(dayValue) {
     setWeekdays((prev) =>
       prev.includes(dayValue)
@@ -77,22 +80,18 @@ function RoutineForm({ isNew, routineId, existingRoutine, allExercises }) {
     );
   }
 
-  function addExerciseToRoutine(exerciseId) {
-    if (!exerciseId) return;
-    setItems((prev) => [
-      ...prev,
-      {
-        id: crypto.randomUUID(),
-        exerciseId,
-        targetSets: '3',
-        targetReps: '10',
-        referenceWeightKg: '',
-        restSeconds: '90',
-      },
-    ]);
-    setSelectedExerciseId('');
+  function addExercises(ids) {
+    const added = ids.map((exerciseId) => {
+      const exercise = getCatalogExercise(exerciseId)
+      return {
+        id: crypto.randomUUID(), exerciseId, targetSets: '3', targetReps: '10',
+        trackingMode: exercise?.categoryId === 'cardio' ? 'duration' : 'reps-load',
+        targetDurationSeconds: '', targetDistanceMeters: '', referenceWeightKg: '', restSeconds: '90',
+      }
+    })
+    setItems((previous) => [...previous, ...added])
+    setShowPicker(false)
   }
-
   function updateItem(itemId, field, value) {
     setItems((prev) =>
       prev.map((item) => (item.id === itemId ? { ...item, [field]: value } : item)),
@@ -123,7 +122,7 @@ function RoutineForm({ isNew, routineId, existingRoutine, allExercises }) {
         muscleGroup: quickExMuscle,
         equipment: quickExEquipment,
       });
-      addExerciseToRoutine(created.id);
+      addExercises([created.id]);
       setQuickExName('');
       setQuickExMuscle('');
       setQuickExEquipment('');
@@ -135,17 +134,22 @@ function RoutineForm({ isNew, routineId, existingRoutine, allExercises }) {
 
   async function handleSave(event) {
     event.preventDefault();
+    if (showPicker || saving) return;
     setErrorMessage('');
     setSaving(true);
     try {
       const payload = {
         name,
         weekdays,
+        weekday,
         exercises: items.map((item) => ({
           id: item.id,
           exerciseId: item.exerciseId,
           targetSets: Number(item.targetSets),
           targetReps: item.targetReps,
+          trackingMode: item.trackingMode,
+          targetDurationSeconds: item.targetDurationSeconds,
+          targetDistanceMeters: item.targetDistanceMeters,
           referenceWeightKg: parseDecimalInput(item.referenceWeightKg),
           restSeconds: item.restSeconds === '' ? null : Number(item.restSeconds),
         })),
@@ -156,7 +160,7 @@ function RoutineForm({ isNew, routineId, existingRoutine, allExercises }) {
       } else {
         await updateRoutine(routineId, payload);
       }
-      navigate('/treinos');
+      navigate(weekday ? `/treinos?dia=${weekday}` : '/treinos');
     } catch (err) {
       setErrorMessage(err?.message || 'Não foi possível salvar a ficha.');
     } finally {
@@ -199,11 +203,11 @@ function RoutineForm({ isNew, routineId, existingRoutine, allExercises }) {
             <ArrowLeft className="h-5 w-5" aria-hidden="true" />
           </Link>
           <h1 className="text-2xl font-semibold tracking-tight">
-            {isNew ? 'Nova ficha' : 'Editar ficha'}
+            {weekday ? WEEK_DAYS[weekday - 1] : isNew ? 'Nova ficha' : 'Editar ficha'}
           </h1>
         </div>
-        <Button type="submit" form="routine-form" tone="primary" disabled={saving}>
-          {saving ? 'Salvando...' : 'Salvar'}
+        <Button type="submit" form="routine-form" tone="primary" disabled={saving || showPicker}>
+          {saving ? 'Salvando...' : 'Salvar treino'}
         </Button>
       </header>
 
@@ -219,13 +223,13 @@ function RoutineForm({ isNew, routineId, existingRoutine, allExercises }) {
       <form id="routine-form" onSubmit={handleSave} className="grid gap-4">
         <Card className="grid gap-4">
           <Input
-            label="Nome da ficha"
+            label={weekday ? 'Nome da ficha (opcional)' : 'Nome da ficha'}
             placeholder="Ex.: Push, Pull, Legs..."
             value={name}
             onChange={(e) => setName(e.target.value)}
-            required
+            required={!weekday}
           />
-
+          {!weekday && (
           <div className="grid gap-2">
             <span className="text-sm font-medium text-text">Dias planejados</span>
             <div className="grid grid-cols-7 gap-1.5">
@@ -250,6 +254,7 @@ function RoutineForm({ isNew, routineId, existingRoutine, allExercises }) {
               })}
             </div>
           </div>
+          )}
         </Card>
 
         <section className="grid gap-3" aria-labelledby="routine-exercises-heading">
@@ -271,34 +276,12 @@ function RoutineForm({ isNew, routineId, existingRoutine, allExercises }) {
           </div>
 
           <Card className="grid gap-3">
-            <div className="flex gap-2">
-              <label className="sr-only" htmlFor="select-exercise">
-                Selecionar exercício do catálogo
-              </label>
-              <select
-                id="select-exercise"
-                value={selectedExerciseId}
-                onChange={(e) => setSelectedExerciseId(e.target.value)}
-                className="min-w-0 flex-1 rounded-control border border-border bg-surface-elevated px-3 text-base text-text focus-visible:outline-2 focus-visible:outline-primary"
-              >
-                <option value="">Selecionar exercício do catálogo...</option>
-                {activeExercises.map((ex) => (
-                  <option key={ex.id} value={ex.id}>
-                    {ex.name}
-                    {ex.muscleGroup ? ` (${ex.muscleGroup})` : ''}
-                  </option>
-                ))}
-              </select>
-              <Button
-                tone="primary"
-                disabled={!selectedExerciseId}
-                onClick={() => addExerciseToRoutine(selectedExerciseId)}
-              >
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                Incluir
-              </Button>
-            </div>
-
+            <Button onClick={() => setShowPicker(true)} disabled={showPicker}>
+              <Plus className="h-4 w-4" aria-hidden="true" /> Adicionar exercício
+            </Button>
+            {showPicker && (
+              <ExercisePicker custom={allExercises || []} items={items} onConfirm={addExercises} onCancel={() => setShowPicker(false)} />
+            )}
             {showQuickCreate && (
               <div className="grid gap-2 border-t border-border pt-3">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted">
@@ -353,7 +336,8 @@ function RoutineForm({ isNew, routineId, existingRoutine, allExercises }) {
           ) : (
             <div className="grid gap-3">
               {items.map((item, index) => {
-                const catalogEx = exerciseMap.get(item.exerciseId);
+                const catalogEx = getCatalogExercise(item.exerciseId) ?? exerciseMap.get(item.exerciseId);
+                const fields = trackingFields(item.trackingMode);
                 return (
                   <Card key={item.id} className="grid gap-3">
                     <div className="flex items-start justify-between gap-2">
@@ -403,13 +387,15 @@ function RoutineForm({ isNew, routineId, existingRoutine, allExercises }) {
                         onChange={(e) => updateItem(item.id, 'targetSets', e.target.value)}
                         required
                       />
-                      <Input
-                        label="Reps (meta)"
-                        placeholder="Ex.: 8-10"
-                        value={item.targetReps}
-                        onChange={(e) => updateItem(item.id, 'targetReps', e.target.value)}
-                        required
-                      />
+                      <label className="col-span-2 grid gap-1 text-sm font-medium">
+                        Modo de registro
+                        <select className="rounded-control border border-border bg-surface-elevated px-3" value={item.trackingMode} onChange={(event) => updateItem(item.id, 'trackingMode', event.target.value)}>
+                          {Object.entries(TRACKING_MODES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                        </select>
+                      </label>
+                      {fields.reps && <Input label="Reps (meta)" placeholder="Ex.: 8-10" value={item.targetReps} onChange={(event) => updateItem(item.id, 'targetReps', event.target.value)} required />}
+                      {fields.duration && <Input label="Duração (s)" inputMode="numeric" value={item.targetDurationSeconds} onChange={(event) => updateItem(item.id, 'targetDurationSeconds', event.target.value)} required />}
+                      {fields.distance && <Input label="Distância (m)" inputMode="decimal" value={item.targetDistanceMeters} onChange={(event) => updateItem(item.id, 'targetDistanceMeters', event.target.value)} required />}
                       <Input
                         label="Carga ref (kg)"
                         inputMode="decimal"
@@ -482,12 +468,15 @@ function RoutineForm({ isNew, routineId, existingRoutine, allExercises }) {
 
 export default function RoutinePage() {
   const { id } = useParams();
+  const [params] = useSearchParams();
+  const day = Number(params.get('dia'));
   const isNew = !id || id === 'novo' || id === 'nova';
 
   const existingRoutine = useLiveQuery(
-    () => (isNew ? null : db.routines.get(id)),
+    async () => (isNew ? null : (await db.routines.get(id)) ?? null),
     [id, isNew],
   );
+  const weeklyDay = isNew && Number.isInteger(day) && day >= 1 && day <= 7 ? day : existingRoutine?.weekday;
   const allExercises = useLiveQuery(() => db.exercises.toArray(), []);
 
   if (!isNew && existingRoutine === undefined) {
@@ -526,11 +515,12 @@ export default function RoutinePage() {
 
   return (
     <RoutineForm
-      key={isNew ? 'novo' : existingRoutine.id}
+      key={isNew ? (weeklyDay ?? 'novo') : existingRoutine.id}
       isNew={isNew}
       routineId={id}
       existingRoutine={existingRoutine}
       allExercises={allExercises}
+      weekday={weeklyDay}
     />
   );
 }

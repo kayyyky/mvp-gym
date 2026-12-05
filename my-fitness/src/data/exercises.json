@@ -1,0 +1,4604 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "1.1",
+  "categories": [
+    {
+      "id": "peito",
+      "name": "Peito",
+      "order": 0,
+      "count": 29
+    },
+    {
+      "id": "costas",
+      "name": "Costas",
+      "order": 1,
+      "count": 31
+    },
+    {
+      "id": "ombro",
+      "name": "Ombro",
+      "order": 2,
+      "count": 25
+    },
+    {
+      "id": "trapezio",
+      "name": "Trapézio",
+      "order": 3,
+      "count": 6
+    },
+    {
+      "id": "biceps",
+      "name": "Bíceps",
+      "order": 4,
+      "count": 24
+    },
+    {
+      "id": "triceps",
+      "name": "Tríceps",
+      "order": 5,
+      "count": 20
+    },
+    {
+      "id": "antebraco",
+      "name": "Antebraço",
+      "order": 6,
+      "count": 14
+    },
+    {
+      "id": "quadriceps",
+      "name": "Quadríceps",
+      "order": 7,
+      "count": 33
+    },
+    {
+      "id": "posterior-coxa",
+      "name": "Posterior de coxa",
+      "order": 8,
+      "count": 22
+    },
+    {
+      "id": "gluteos",
+      "name": "Glúteos",
+      "order": 9,
+      "count": 13
+    },
+    {
+      "id": "abdutores",
+      "name": "Abdutores",
+      "order": 10,
+      "count": 8
+    },
+    {
+      "id": "adutores",
+      "name": "Adutores",
+      "order": 11,
+      "count": 6
+    },
+    {
+      "id": "panturrilha",
+      "name": "Panturrilha",
+      "order": 12,
+      "count": 10
+    },
+    {
+      "id": "abdomen",
+      "name": "Abdômen",
+      "order": 13,
+      "count": 33
+    },
+    {
+      "id": "lombar",
+      "name": "Lombar",
+      "order": 14,
+      "count": 3
+    },
+    {
+      "id": "cardio",
+      "name": "Cardio",
+      "order": 15,
+      "count": 12
+    },
+    {
+      "id": "corpo-inteiro",
+      "name": "Corpo inteiro",
+      "order": 16,
+      "count": 19
+    },
+    {
+      "id": "manguito-rotador",
+      "name": "Manguito rotador",
+      "order": 17,
+      "count": 5
+    },
+    {
+      "id": "escapula",
+      "name": "Escápula",
+      "order": 18,
+      "count": 1
+    },
+    {
+      "id": "flexores-quadril",
+      "name": "Flexores do quadril",
+      "order": 19,
+      "count": 2
+    },
+    {
+      "id": "tornozelo",
+      "name": "Tornozelo e perna inferior",
+      "order": 20,
+      "count": 4
+    },
+    {
+      "id": "pescoco",
+      "name": "Pescoço",
+      "order": 21,
+      "count": 3
+    }
+  ],
+  "exercises": [
+    {
+      "id": "supino-reto-com-barra",
+      "name": "Supino reto com barra",
+      "categoryId": "peito",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Peitoral maior"
+      ],
+      "secondaryMuscles": [
+        "Tríceps braquial",
+        "deltoide anterior"
+      ]
+    },
+    {
+      "id": "supino-reto-com-halteres",
+      "name": "Supino reto com halteres",
+      "categoryId": "peito",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Peitoral maior"
+      ],
+      "secondaryMuscles": [
+        "Tríceps braquial",
+        "deltoide anterior"
+      ]
+    },
+    {
+      "id": "supino-reto-no-smith",
+      "name": "Supino reto no Smith",
+      "categoryId": "peito",
+      "equipment": "Smith",
+      "primaryMuscles": [
+        "Peitoral maior"
+      ],
+      "secondaryMuscles": [
+        "Tríceps braquial",
+        "deltoide anterior"
+      ]
+    },
+    {
+      "id": "supino-reto-na-maquina",
+      "name": "Supino reto na máquina",
+      "categoryId": "peito",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Peitoral maior"
+      ],
+      "secondaryMuscles": [
+        "Tríceps braquial",
+        "deltoide anterior"
+      ]
+    },
+    {
+      "id": "supino-inclinado-com-barra",
+      "name": "Supino inclinado com barra",
+      "categoryId": "peito",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Peitoral maior (ênfase clavicular)"
+      ],
+      "secondaryMuscles": [
+        "Deltoide anterior",
+        "tríceps braquial"
+      ]
+    },
+    {
+      "id": "supino-inclinado-com-halteres",
+      "name": "Supino inclinado com halteres",
+      "categoryId": "peito",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Peitoral maior (ênfase clavicular)"
+      ],
+      "secondaryMuscles": [
+        "Deltoide anterior",
+        "tríceps braquial"
+      ]
+    },
+    {
+      "id": "supino-inclinado-no-smith",
+      "name": "Supino inclinado no Smith",
+      "categoryId": "peito",
+      "equipment": "Smith",
+      "primaryMuscles": [
+        "Peitoral maior (ênfase clavicular)"
+      ],
+      "secondaryMuscles": [
+        "Deltoide anterior",
+        "tríceps braquial"
+      ]
+    },
+    {
+      "id": "supino-inclinado-na-maquina",
+      "name": "Supino inclinado na máquina",
+      "categoryId": "peito",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Peitoral maior (ênfase clavicular)"
+      ],
+      "secondaryMuscles": [
+        "Deltoide anterior",
+        "tríceps braquial"
+      ]
+    },
+    {
+      "id": "supino-declinado-com-barra",
+      "name": "Supino declinado com barra",
+      "categoryId": "peito",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Peitoral maior (ênfase esternocostal)"
+      ],
+      "secondaryMuscles": [
+        "Tríceps braquial",
+        "deltoide anterior"
+      ]
+    },
+    {
+      "id": "supino-declinado-com-halteres",
+      "name": "Supino declinado com halteres",
+      "categoryId": "peito",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Peitoral maior (ênfase esternocostal)"
+      ],
+      "secondaryMuscles": [
+        "Tríceps braquial",
+        "deltoide anterior"
+      ]
+    },
+    {
+      "id": "supino-declinado-na-maquina",
+      "name": "Supino declinado na máquina",
+      "categoryId": "peito",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Peitoral maior (ênfase esternocostal)"
+      ],
+      "secondaryMuscles": [
+        "Tríceps braquial",
+        "deltoide anterior"
+      ]
+    },
+    {
+      "id": "supino-unilateral-com-halter",
+      "name": "Supino unilateral com halter",
+      "categoryId": "peito",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Peitoral maior"
+      ],
+      "secondaryMuscles": [
+        "Tríceps braquial",
+        "deltoide anterior",
+        "core"
+      ]
+    },
+    {
+      "id": "supino-no-chao-com-halteres",
+      "name": "Supino no chão com halteres",
+      "categoryId": "peito",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Peitoral maior",
+        "tríceps braquial"
+      ],
+      "secondaryMuscles": [
+        "Deltoide anterior"
+      ]
+    },
+    {
+      "id": "crucifixo-reto",
+      "name": "Crucifixo reto",
+      "categoryId": "peito",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Peitoral maior"
+      ],
+      "secondaryMuscles": [
+        "Deltoide anterior"
+      ]
+    },
+    {
+      "id": "crucifixo-inclinado",
+      "name": "Crucifixo inclinado",
+      "categoryId": "peito",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Peitoral maior (ênfase clavicular)"
+      ],
+      "secondaryMuscles": [
+        "Deltoide anterior"
+      ]
+    },
+    {
+      "id": "crucifixo-declinado",
+      "name": "Crucifixo declinado",
+      "categoryId": "peito",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Peitoral maior (ênfase esternocostal)"
+      ],
+      "secondaryMuscles": [
+        "Deltoide anterior"
+      ]
+    },
+    {
+      "id": "crucifixo-na-maquina-peck-deck",
+      "name": "Crucifixo na máquina (peck deck)",
+      "categoryId": "peito",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Peitoral maior"
+      ],
+      "secondaryMuscles": [
+        "Deltoide anterior"
+      ]
+    },
+    {
+      "id": "crossover-na-polia-media",
+      "name": "Crossover na polia média",
+      "categoryId": "peito",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Peitoral maior"
+      ],
+      "secondaryMuscles": [
+        "Deltoide anterior"
+      ]
+    },
+    {
+      "id": "crossover-de-baixo-para-cima",
+      "name": "Crossover de baixo para cima",
+      "categoryId": "peito",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Peitoral maior (ênfase clavicular)"
+      ],
+      "secondaryMuscles": [
+        "Deltoide anterior"
+      ]
+    },
+    {
+      "id": "crossover-de-cima-para-baixo",
+      "name": "Crossover de cima para baixo",
+      "categoryId": "peito",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Peitoral maior (ênfase esternocostal)"
+      ],
+      "secondaryMuscles": [
+        "Deltoide anterior"
+      ]
+    },
+    {
+      "id": "crucifixo-unilateral-na-polia",
+      "name": "Crucifixo unilateral na polia",
+      "categoryId": "peito",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Peitoral maior"
+      ],
+      "secondaryMuscles": [
+        "Deltoide anterior",
+        "core"
+      ]
+    },
+    {
+      "id": "flexao-de-bracos-tradicional",
+      "name": "Flexão de braços tradicional",
+      "categoryId": "peito",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Peitoral maior"
+      ],
+      "secondaryMuscles": [
+        "Tríceps braquial",
+        "deltoide anterior",
+        "serrátil anterior",
+        "core"
+      ]
+    },
+    {
+      "id": "flexao-com-joelhos-apoiados",
+      "name": "Flexão com joelhos apoiados",
+      "categoryId": "peito",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Peitoral maior"
+      ],
+      "secondaryMuscles": [
+        "Tríceps braquial",
+        "deltoide anterior"
+      ]
+    },
+    {
+      "id": "flexao-com-maos-elevadas",
+      "name": "Flexão com mãos elevadas",
+      "categoryId": "peito",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Peitoral maior"
+      ],
+      "secondaryMuscles": [
+        "Tríceps braquial",
+        "deltoide anterior",
+        "core"
+      ]
+    },
+    {
+      "id": "flexao-com-pes-elevados",
+      "name": "Flexão com pés elevados",
+      "categoryId": "peito",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Peitoral maior",
+        "deltoide anterior"
+      ],
+      "secondaryMuscles": [
+        "Tríceps braquial",
+        "serrátil anterior",
+        "core"
+      ]
+    },
+    {
+      "id": "flexao-arqueiro",
+      "name": "Flexão arqueiro",
+      "categoryId": "peito",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Peitoral maior"
+      ],
+      "secondaryMuscles": [
+        "Tríceps braquial",
+        "deltoide anterior",
+        "core"
+      ]
+    },
+    {
+      "id": "flexao-com-elastico",
+      "name": "Flexão com elástico",
+      "categoryId": "peito",
+      "equipment": "Elástico",
+      "primaryMuscles": [
+        "Peitoral maior"
+      ],
+      "secondaryMuscles": [
+        "Tríceps braquial",
+        "deltoide anterior",
+        "core"
+      ]
+    },
+    {
+      "id": "paralelas-com-tronco-inclinado",
+      "name": "Paralelas com tronco inclinado",
+      "categoryId": "peito",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Peitoral maior",
+        "tríceps braquial"
+      ],
+      "secondaryMuscles": [
+        "Deltoide anterior"
+      ]
+    },
+    {
+      "id": "paralelas-assistidas-com-tronco-inclinado",
+      "name": "Paralelas assistidas com tronco inclinado",
+      "categoryId": "peito",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Peitoral maior",
+        "tríceps braquial"
+      ],
+      "secondaryMuscles": [
+        "Deltoide anterior"
+      ]
+    },
+    {
+      "id": "puxada-frontal-pronada",
+      "name": "Puxada frontal pronada",
+      "categoryId": "costas",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Latíssimo do dorso",
+        "redondo maior"
+      ],
+      "secondaryMuscles": [
+        "Bíceps braquial",
+        "braquial",
+        "trapézio inferior"
+      ]
+    },
+    {
+      "id": "puxada-frontal-supinada",
+      "name": "Puxada frontal supinada",
+      "categoryId": "costas",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Latíssimo do dorso"
+      ],
+      "secondaryMuscles": [
+        "Bíceps braquial",
+        "braquial",
+        "redondo maior"
+      ]
+    },
+    {
+      "id": "puxada-frontal-neutra",
+      "name": "Puxada frontal neutra",
+      "categoryId": "costas",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Latíssimo do dorso",
+        "redondo maior"
+      ],
+      "secondaryMuscles": [
+        "Bíceps braquial",
+        "braquial"
+      ]
+    },
+    {
+      "id": "puxada-com-triangulo",
+      "name": "Puxada com triângulo",
+      "categoryId": "costas",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Latíssimo do dorso"
+      ],
+      "secondaryMuscles": [
+        "Bíceps braquial",
+        "braquial",
+        "redondo maior"
+      ]
+    },
+    {
+      "id": "puxada-unilateral",
+      "name": "Puxada unilateral",
+      "categoryId": "costas",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Latíssimo do dorso"
+      ],
+      "secondaryMuscles": [
+        "Bíceps braquial",
+        "braquial",
+        "redondo maior"
+      ]
+    },
+    {
+      "id": "puxada-na-maquina-articulada",
+      "name": "Puxada na máquina articulada",
+      "categoryId": "costas",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Latíssimo do dorso",
+        "redondo maior"
+      ],
+      "secondaryMuscles": [
+        "Bíceps braquial",
+        "braquial"
+      ]
+    },
+    {
+      "id": "barra-fixa-pronada",
+      "name": "Barra fixa pronada",
+      "categoryId": "costas",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Latíssimo do dorso",
+        "redondo maior"
+      ],
+      "secondaryMuscles": [
+        "Bíceps braquial",
+        "braquial",
+        "trapézio inferior",
+        "romboides"
+      ]
+    },
+    {
+      "id": "barra-fixa-supinada-chin-up",
+      "name": "Barra fixa supinada (chin-up)",
+      "categoryId": "costas",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Latíssimo do dorso",
+        "bíceps braquial"
+      ],
+      "secondaryMuscles": [
+        "Braquial",
+        "redondo maior"
+      ]
+    },
+    {
+      "id": "barra-fixa-neutra",
+      "name": "Barra fixa neutra",
+      "categoryId": "costas",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Latíssimo do dorso"
+      ],
+      "secondaryMuscles": [
+        "Bíceps braquial",
+        "braquial",
+        "braquiorradial"
+      ]
+    },
+    {
+      "id": "barra-fixa-assistida",
+      "name": "Barra fixa assistida",
+      "categoryId": "costas",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Latíssimo do dorso"
+      ],
+      "secondaryMuscles": [
+        "Bíceps braquial",
+        "braquial",
+        "redondo maior"
+      ]
+    },
+    {
+      "id": "barra-fixa-com-elastico",
+      "name": "Barra fixa com elástico",
+      "categoryId": "costas",
+      "equipment": "Elástico",
+      "primaryMuscles": [
+        "Latíssimo do dorso"
+      ],
+      "secondaryMuscles": [
+        "Bíceps braquial",
+        "braquial",
+        "redondo maior"
+      ]
+    },
+    {
+      "id": "remada-curvada-pronada",
+      "name": "Remada curvada pronada",
+      "categoryId": "costas",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Latíssimo do dorso",
+        "trapézio médio",
+        "romboides"
+      ],
+      "secondaryMuscles": [
+        "Deltoide posterior",
+        "bíceps braquial",
+        "eretores da coluna"
+      ]
+    },
+    {
+      "id": "remada-curvada-supinada",
+      "name": "Remada curvada supinada",
+      "categoryId": "costas",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Latíssimo do dorso",
+        "romboides"
+      ],
+      "secondaryMuscles": [
+        "Bíceps braquial",
+        "trapézio médio",
+        "eretores da coluna"
+      ]
+    },
+    {
+      "id": "remada-pendlay",
+      "name": "Remada Pendlay",
+      "categoryId": "costas",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Latíssimo do dorso",
+        "trapézio médio",
+        "romboides"
+      ],
+      "secondaryMuscles": [
+        "Deltoide posterior",
+        "bíceps braquial",
+        "eretores da coluna"
+      ]
+    },
+    {
+      "id": "remada-cavalinho-t-bar",
+      "name": "Remada cavalinho (T-bar)",
+      "categoryId": "costas",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Latíssimo do dorso",
+        "trapézio médio",
+        "romboides"
+      ],
+      "secondaryMuscles": [
+        "Bíceps braquial",
+        "deltoide posterior",
+        "eretores da coluna"
+      ]
+    },
+    {
+      "id": "remada-cavalinho-com-apoio-peitoral",
+      "name": "Remada cavalinho com apoio peitoral",
+      "categoryId": "costas",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Latíssimo do dorso",
+        "trapézio médio",
+        "romboides"
+      ],
+      "secondaryMuscles": [
+        "Bíceps braquial",
+        "deltoide posterior"
+      ]
+    },
+    {
+      "id": "remada-unilateral-serrote",
+      "name": "Remada unilateral (serrote)",
+      "categoryId": "costas",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Latíssimo do dorso",
+        "redondo maior"
+      ],
+      "secondaryMuscles": [
+        "Romboides",
+        "trapézio médio",
+        "bíceps braquial",
+        "deltoide posterior"
+      ]
+    },
+    {
+      "id": "remada-bilateral-com-halteres",
+      "name": "Remada bilateral com halteres",
+      "categoryId": "costas",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Latíssimo do dorso",
+        "trapézio médio",
+        "romboides"
+      ],
+      "secondaryMuscles": [
+        "Bíceps braquial",
+        "deltoide posterior",
+        "eretores da coluna"
+      ]
+    },
+    {
+      "id": "remada-com-halteres-no-banco-inclinado",
+      "name": "Remada com halteres no banco inclinado",
+      "categoryId": "costas",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Latíssimo do dorso",
+        "romboides",
+        "trapézio médio"
+      ],
+      "secondaryMuscles": [
+        "Deltoide posterior",
+        "bíceps braquial"
+      ]
+    },
+    {
+      "id": "remada-baixa-com-triangulo",
+      "name": "Remada baixa com triângulo",
+      "categoryId": "costas",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Latíssimo do dorso",
+        "romboides",
+        "trapézio médio"
+      ],
+      "secondaryMuscles": [
+        "Bíceps braquial",
+        "braquial",
+        "deltoide posterior"
+      ]
+    },
+    {
+      "id": "remada-baixa-pegada-aberta",
+      "name": "Remada baixa pegada aberta",
+      "categoryId": "costas",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Trapézio médio",
+        "romboides",
+        "deltoide posterior"
+      ],
+      "secondaryMuscles": [
+        "Latíssimo do dorso",
+        "bíceps braquial"
+      ]
+    },
+    {
+      "id": "remada-baixa-unilateral",
+      "name": "Remada baixa unilateral",
+      "categoryId": "costas",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Latíssimo do dorso",
+        "romboides"
+      ],
+      "secondaryMuscles": [
+        "Trapézio médio",
+        "bíceps braquial",
+        "deltoide posterior"
+      ]
+    },
+    {
+      "id": "remada-alta-horizontal-na-maquina",
+      "name": "Remada alta horizontal na máquina",
+      "categoryId": "costas",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Trapézio médio",
+        "romboides",
+        "deltoide posterior"
+      ],
+      "secondaryMuscles": [
+        "Latíssimo do dorso",
+        "bíceps braquial"
+      ]
+    },
+    {
+      "id": "remada-articulada-pegada-neutra",
+      "name": "Remada articulada pegada neutra",
+      "categoryId": "costas",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Latíssimo do dorso",
+        "romboides",
+        "trapézio médio"
+      ],
+      "secondaryMuscles": [
+        "Bíceps braquial",
+        "deltoide posterior"
+      ]
+    },
+    {
+      "id": "remada-invertida-australiana",
+      "name": "Remada invertida (australiana)",
+      "categoryId": "costas",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Romboides",
+        "trapézio médio",
+        "latíssimo do dorso"
+      ],
+      "secondaryMuscles": [
+        "Bíceps braquial",
+        "deltoide posterior",
+        "core"
+      ]
+    },
+    {
+      "id": "remada-com-elastico",
+      "name": "Remada com elástico",
+      "categoryId": "costas",
+      "equipment": "Elástico",
+      "primaryMuscles": [
+        "Latíssimo do dorso",
+        "romboides",
+        "trapézio médio"
+      ],
+      "secondaryMuscles": [
+        "Bíceps braquial",
+        "deltoide posterior"
+      ]
+    },
+    {
+      "id": "remada-meadows",
+      "name": "Remada Meadows",
+      "categoryId": "costas",
+      "equipment": "Barra (landmine)",
+      "primaryMuscles": [
+        "Latíssimo do dorso",
+        "trapézio médio",
+        "romboides"
+      ],
+      "secondaryMuscles": [
+        "Deltoide posterior",
+        "flexores do cotovelo",
+        "core"
+      ]
+    },
+    {
+      "id": "pulldown-bracos-estendidos",
+      "name": "Pulldown braços estendidos",
+      "categoryId": "costas",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Latíssimo do dorso",
+        "redondo maior"
+      ],
+      "secondaryMuscles": [
+        "Tríceps braquial (cabeça longa)",
+        "deltoide posterior"
+      ]
+    },
+    {
+      "id": "pullover-na-maquina",
+      "name": "Pullover na máquina",
+      "categoryId": "costas",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Latíssimo do dorso",
+        "redondo maior"
+      ],
+      "secondaryMuscles": [
+        "Peitoral maior",
+        "tríceps braquial (cabeça longa)"
+      ]
+    },
+    {
+      "id": "pullover-com-halter",
+      "name": "Pullover com halter",
+      "categoryId": "costas",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Peitoral maior",
+        "latíssimo do dorso"
+      ],
+      "secondaryMuscles": [
+        "Redondo maior",
+        "tríceps braquial (cabeça longa)"
+      ]
+    },
+    {
+      "id": "depressao-escapular-na-barra-fixa",
+      "name": "Depressão escapular na barra fixa",
+      "categoryId": "costas",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Trapézio inferior",
+        "latíssimo do dorso"
+      ],
+      "secondaryMuscles": [
+        "Redondo maior",
+        "estabilizadores escapulares"
+      ]
+    },
+    {
+      "id": "desenvolvimento-militar-em-pe",
+      "name": "Desenvolvimento militar em pé",
+      "categoryId": "ombro",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Deltoide anterior",
+        "deltoide lateral"
+      ],
+      "secondaryMuscles": [
+        "Tríceps braquial",
+        "trapézio superior",
+        "serrátil anterior",
+        "core"
+      ]
+    },
+    {
+      "id": "desenvolvimento-sentado-com-barra",
+      "name": "Desenvolvimento sentado com barra",
+      "categoryId": "ombro",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Deltoide anterior",
+        "deltoide lateral"
+      ],
+      "secondaryMuscles": [
+        "Tríceps braquial",
+        "trapézio superior",
+        "serrátil anterior"
+      ]
+    },
+    {
+      "id": "desenvolvimento-sentado-com-halteres",
+      "name": "Desenvolvimento sentado com halteres",
+      "categoryId": "ombro",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Deltoide anterior",
+        "deltoide lateral"
+      ],
+      "secondaryMuscles": [
+        "Tríceps braquial",
+        "trapézio superior",
+        "serrátil anterior"
+      ]
+    },
+    {
+      "id": "desenvolvimento-em-pe-com-halteres",
+      "name": "Desenvolvimento em pé com halteres",
+      "categoryId": "ombro",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Deltoide anterior",
+        "deltoide lateral"
+      ],
+      "secondaryMuscles": [
+        "Tríceps braquial",
+        "trapézio superior",
+        "core"
+      ]
+    },
+    {
+      "id": "desenvolvimento-na-maquina",
+      "name": "Desenvolvimento na máquina",
+      "categoryId": "ombro",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Deltoide anterior",
+        "deltoide lateral"
+      ],
+      "secondaryMuscles": [
+        "Tríceps braquial",
+        "trapézio superior"
+      ]
+    },
+    {
+      "id": "desenvolvimento-no-smith",
+      "name": "Desenvolvimento no Smith",
+      "categoryId": "ombro",
+      "equipment": "Smith",
+      "primaryMuscles": [
+        "Deltoide anterior",
+        "deltoide lateral"
+      ],
+      "secondaryMuscles": [
+        "Tríceps braquial",
+        "trapézio superior"
+      ]
+    },
+    {
+      "id": "desenvolvimento-arnold",
+      "name": "Desenvolvimento Arnold",
+      "categoryId": "ombro",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Deltoide anterior",
+        "deltoide lateral"
+      ],
+      "secondaryMuscles": [
+        "Tríceps braquial",
+        "trapézio superior"
+      ]
+    },
+    {
+      "id": "desenvolvimento-unilateral-na-landmine",
+      "name": "Desenvolvimento unilateral na landmine",
+      "categoryId": "ombro",
+      "equipment": "Barra (landmine)",
+      "primaryMuscles": [
+        "Deltoide anterior",
+        "peitoral maior (ênfase clavicular)"
+      ],
+      "secondaryMuscles": [
+        "Tríceps braquial",
+        "serrátil anterior",
+        "core"
+      ]
+    },
+    {
+      "id": "elevacao-lateral-com-halteres",
+      "name": "Elevação lateral com halteres",
+      "categoryId": "ombro",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Deltoide lateral"
+      ],
+      "secondaryMuscles": [
+        "Supraespinal",
+        "trapézio superior"
+      ]
+    },
+    {
+      "id": "elevacao-lateral-sentado",
+      "name": "Elevação lateral sentado",
+      "categoryId": "ombro",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Deltoide lateral"
+      ],
+      "secondaryMuscles": [
+        "Supraespinal",
+        "trapézio superior"
+      ]
+    },
+    {
+      "id": "elevacao-lateral-unilateral-na-polia",
+      "name": "Elevação lateral unilateral na polia",
+      "categoryId": "ombro",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Deltoide lateral"
+      ],
+      "secondaryMuscles": [
+        "Supraespinal",
+        "trapézio superior"
+      ]
+    },
+    {
+      "id": "elevacao-lateral-na-maquina",
+      "name": "Elevação lateral na máquina",
+      "categoryId": "ombro",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Deltoide lateral"
+      ],
+      "secondaryMuscles": [
+        "Supraespinal",
+        "trapézio superior"
+      ]
+    },
+    {
+      "id": "elevacao-lateral-com-elastico",
+      "name": "Elevação lateral com elástico",
+      "categoryId": "ombro",
+      "equipment": "Elástico",
+      "primaryMuscles": [
+        "Deltoide lateral"
+      ],
+      "secondaryMuscles": [
+        "Supraespinal",
+        "trapézio superior"
+      ]
+    },
+    {
+      "id": "elevacao-frontal-com-halteres",
+      "name": "Elevação frontal com halteres",
+      "categoryId": "ombro",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Deltoide anterior"
+      ],
+      "secondaryMuscles": [
+        "Peitoral maior (porção clavicular)",
+        "serrátil anterior"
+      ]
+    },
+    {
+      "id": "elevacao-frontal-com-barra",
+      "name": "Elevação frontal com barra",
+      "categoryId": "ombro",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Deltoide anterior"
+      ],
+      "secondaryMuscles": [
+        "Peitoral maior (porção clavicular)",
+        "serrátil anterior"
+      ]
+    },
+    {
+      "id": "elevacao-frontal-com-anilha",
+      "name": "Elevação frontal com anilha",
+      "categoryId": "ombro",
+      "equipment": "Anilha",
+      "primaryMuscles": [
+        "Deltoide anterior"
+      ],
+      "secondaryMuscles": [
+        "Peitoral maior (porção clavicular)",
+        "serrátil anterior"
+      ]
+    },
+    {
+      "id": "elevacao-frontal-na-polia",
+      "name": "Elevação frontal na polia",
+      "categoryId": "ombro",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Deltoide anterior"
+      ],
+      "secondaryMuscles": [
+        "Peitoral maior (porção clavicular)",
+        "serrátil anterior"
+      ]
+    },
+    {
+      "id": "crucifixo-inverso-com-halteres",
+      "name": "Crucifixo inverso com halteres",
+      "categoryId": "ombro",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Deltoide posterior"
+      ],
+      "secondaryMuscles": [
+        "Trapézio médio",
+        "romboides"
+      ]
+    },
+    {
+      "id": "crucifixo-inverso-na-maquina",
+      "name": "Crucifixo inverso na máquina",
+      "categoryId": "ombro",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Deltoide posterior"
+      ],
+      "secondaryMuscles": [
+        "Trapézio médio",
+        "romboides"
+      ]
+    },
+    {
+      "id": "crucifixo-inverso-na-polia",
+      "name": "Crucifixo inverso na polia",
+      "categoryId": "ombro",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Deltoide posterior"
+      ],
+      "secondaryMuscles": [
+        "Trapézio médio",
+        "romboides"
+      ]
+    },
+    {
+      "id": "crucifixo-inverso-no-banco-inclinado",
+      "name": "Crucifixo inverso no banco inclinado",
+      "categoryId": "ombro",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Deltoide posterior"
+      ],
+      "secondaryMuscles": [
+        "Trapézio médio",
+        "romboides"
+      ]
+    },
+    {
+      "id": "face-pull",
+      "name": "Face pull",
+      "categoryId": "ombro",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Deltoide posterior",
+        "trapézio médio",
+        "romboides"
+      ],
+      "secondaryMuscles": [
+        "Infraespinal",
+        "redondo menor"
+      ]
+    },
+    {
+      "id": "remada-para-deltoide-posterior",
+      "name": "Remada para deltoide posterior",
+      "categoryId": "ombro",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Deltoide posterior",
+        "trapézio médio",
+        "romboides"
+      ],
+      "secondaryMuscles": [
+        "Bíceps braquial"
+      ]
+    },
+    {
+      "id": "remada-vertical-upright-row",
+      "name": "Remada vertical (upright row)",
+      "categoryId": "ombro",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Deltoide lateral",
+        "trapézio superior"
+      ],
+      "secondaryMuscles": [
+        "Bíceps braquial",
+        "braquial"
+      ]
+    },
+    {
+      "id": "remada-vertical-na-polia",
+      "name": "Remada vertical na polia",
+      "categoryId": "ombro",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Deltoide lateral",
+        "trapézio superior"
+      ],
+      "secondaryMuscles": [
+        "Bíceps braquial",
+        "braquial"
+      ]
+    },
+    {
+      "id": "encolhimento-com-barra",
+      "name": "Encolhimento com barra",
+      "categoryId": "trapezio",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Trapézio superior"
+      ],
+      "secondaryMuscles": [
+        "Levantador da escápula",
+        "flexores dos dedos"
+      ]
+    },
+    {
+      "id": "encolhimento-com-halteres",
+      "name": "Encolhimento com halteres",
+      "categoryId": "trapezio",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Trapézio superior"
+      ],
+      "secondaryMuscles": [
+        "Levantador da escápula",
+        "flexores dos dedos"
+      ]
+    },
+    {
+      "id": "encolhimento-no-smith",
+      "name": "Encolhimento no Smith",
+      "categoryId": "trapezio",
+      "equipment": "Smith",
+      "primaryMuscles": [
+        "Trapézio superior"
+      ],
+      "secondaryMuscles": [
+        "Levantador da escápula"
+      ]
+    },
+    {
+      "id": "encolhimento-na-maquina",
+      "name": "Encolhimento na máquina",
+      "categoryId": "trapezio",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Trapézio superior"
+      ],
+      "secondaryMuscles": [
+        "Levantador da escápula"
+      ]
+    },
+    {
+      "id": "elevacao-em-y-no-banco-inclinado",
+      "name": "Elevação em Y no banco inclinado",
+      "categoryId": "trapezio",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Trapézio inferior"
+      ],
+      "secondaryMuscles": [
+        "Trapézio médio",
+        "deltoide posterior",
+        "manguito rotador"
+      ]
+    },
+    {
+      "id": "elevacao-em-y-na-polia",
+      "name": "Elevação em Y na polia",
+      "categoryId": "trapezio",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Trapézio inferior",
+        "deltoide"
+      ],
+      "secondaryMuscles": [
+        "Serrátil anterior",
+        "manguito rotador"
+      ]
+    },
+    {
+      "id": "rosca-direta-com-barra-reta",
+      "name": "Rosca direta com barra reta",
+      "categoryId": "biceps",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Bíceps braquial",
+        "braquial"
+      ],
+      "secondaryMuscles": [
+        "Braquiorradial",
+        "flexores do punho (estabilização)"
+      ]
+    },
+    {
+      "id": "rosca-direta-com-barra-w",
+      "name": "Rosca direta com barra W",
+      "categoryId": "biceps",
+      "equipment": "Barra W",
+      "primaryMuscles": [
+        "Bíceps braquial",
+        "braquial"
+      ],
+      "secondaryMuscles": [
+        "Braquiorradial"
+      ]
+    },
+    {
+      "id": "rosca-alternada-com-halteres",
+      "name": "Rosca alternada com halteres",
+      "categoryId": "biceps",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Bíceps braquial",
+        "braquial"
+      ],
+      "secondaryMuscles": [
+        "Braquiorradial"
+      ]
+    },
+    {
+      "id": "rosca-simultanea-com-halteres",
+      "name": "Rosca simultânea com halteres",
+      "categoryId": "biceps",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Bíceps braquial",
+        "braquial"
+      ],
+      "secondaryMuscles": [
+        "Braquiorradial"
+      ]
+    },
+    {
+      "id": "rosca-inclinada-com-halteres",
+      "name": "Rosca inclinada com halteres",
+      "categoryId": "biceps",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Bíceps braquial"
+      ],
+      "secondaryMuscles": [
+        "Braquial",
+        "braquiorradial"
+      ]
+    },
+    {
+      "id": "rosca-scott-com-barra-w",
+      "name": "Rosca Scott com barra W",
+      "categoryId": "biceps",
+      "equipment": "Barra W",
+      "primaryMuscles": [
+        "Bíceps braquial",
+        "braquial"
+      ],
+      "secondaryMuscles": [
+        "Braquiorradial"
+      ]
+    },
+    {
+      "id": "rosca-scott-unilateral-com-halter",
+      "name": "Rosca Scott unilateral com halter",
+      "categoryId": "biceps",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Bíceps braquial",
+        "braquial"
+      ],
+      "secondaryMuscles": [
+        "Braquiorradial"
+      ]
+    },
+    {
+      "id": "rosca-scott-na-maquina",
+      "name": "Rosca Scott na máquina",
+      "categoryId": "biceps",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Bíceps braquial",
+        "braquial"
+      ],
+      "secondaryMuscles": [
+        "Braquiorradial"
+      ]
+    },
+    {
+      "id": "rosca-scott-na-polia",
+      "name": "Rosca Scott na polia",
+      "categoryId": "biceps",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Bíceps braquial",
+        "braquial"
+      ],
+      "secondaryMuscles": [
+        "Braquiorradial"
+      ]
+    },
+    {
+      "id": "rosca-concentrada",
+      "name": "Rosca concentrada",
+      "categoryId": "biceps",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Bíceps braquial"
+      ],
+      "secondaryMuscles": [
+        "Braquial",
+        "braquiorradial"
+      ]
+    },
+    {
+      "id": "rosca-spider",
+      "name": "Rosca spider",
+      "categoryId": "biceps",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Bíceps braquial",
+        "braquial"
+      ],
+      "secondaryMuscles": [
+        "Braquiorradial"
+      ]
+    },
+    {
+      "id": "rosca-direta-na-polia-baixa",
+      "name": "Rosca direta na polia baixa",
+      "categoryId": "biceps",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Bíceps braquial",
+        "braquial"
+      ],
+      "secondaryMuscles": [
+        "Braquiorradial"
+      ]
+    },
+    {
+      "id": "rosca-unilateral-na-polia-baixa",
+      "name": "Rosca unilateral na polia baixa",
+      "categoryId": "biceps",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Bíceps braquial",
+        "braquial"
+      ],
+      "secondaryMuscles": [
+        "Braquiorradial"
+      ]
+    },
+    {
+      "id": "rosca-bayesian",
+      "name": "Rosca Bayesian",
+      "categoryId": "biceps",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Bíceps braquial"
+      ],
+      "secondaryMuscles": [
+        "Braquial",
+        "braquiorradial"
+      ]
+    },
+    {
+      "id": "rosca-na-polia-alta-duplo-biceps",
+      "name": "Rosca na polia alta (duplo bíceps)",
+      "categoryId": "biceps",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Bíceps braquial"
+      ],
+      "secondaryMuscles": [
+        "Braquial",
+        "braquiorradial"
+      ]
+    },
+    {
+      "id": "rosca-martelo-alternada",
+      "name": "Rosca martelo alternada",
+      "categoryId": "biceps",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Braquial",
+        "braquiorradial",
+        "bíceps braquial"
+      ],
+      "secondaryMuscles": [
+        "Flexores dos dedos"
+      ]
+    },
+    {
+      "id": "rosca-martelo-simultanea",
+      "name": "Rosca martelo simultânea",
+      "categoryId": "biceps",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Braquial",
+        "braquiorradial",
+        "bíceps braquial"
+      ],
+      "secondaryMuscles": [
+        "Flexores dos dedos"
+      ]
+    },
+    {
+      "id": "rosca-martelo-cruzada",
+      "name": "Rosca martelo cruzada",
+      "categoryId": "biceps",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Braquial",
+        "braquiorradial",
+        "bíceps braquial"
+      ],
+      "secondaryMuscles": [
+        "Flexores dos dedos"
+      ]
+    },
+    {
+      "id": "rosca-martelo-com-corda",
+      "name": "Rosca martelo com corda",
+      "categoryId": "biceps",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Braquial",
+        "braquiorradial",
+        "bíceps braquial"
+      ],
+      "secondaryMuscles": [
+        "Flexores dos dedos"
+      ]
+    },
+    {
+      "id": "rosca-inversa-com-barra",
+      "name": "Rosca inversa com barra",
+      "categoryId": "biceps",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Braquiorradial",
+        "braquial"
+      ],
+      "secondaryMuscles": [
+        "Bíceps braquial",
+        "extensores do punho (estabilização)"
+      ]
+    },
+    {
+      "id": "rosca-inversa-na-polia",
+      "name": "Rosca inversa na polia",
+      "categoryId": "biceps",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Braquiorradial",
+        "braquial"
+      ],
+      "secondaryMuscles": [
+        "Bíceps braquial",
+        "extensores do punho (estabilização)"
+      ]
+    },
+    {
+      "id": "rosca-zottman",
+      "name": "Rosca Zottman",
+      "categoryId": "biceps",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Bíceps braquial",
+        "braquial",
+        "braquiorradial"
+      ],
+      "secondaryMuscles": [
+        "Extensores do punho"
+      ]
+    },
+    {
+      "id": "rosca-drag",
+      "name": "Rosca drag",
+      "categoryId": "biceps",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Bíceps braquial",
+        "braquial"
+      ],
+      "secondaryMuscles": [
+        "Braquiorradial",
+        "deltoide posterior"
+      ]
+    },
+    {
+      "id": "rosca-com-elastico",
+      "name": "Rosca com elástico",
+      "categoryId": "biceps",
+      "equipment": "Elástico",
+      "primaryMuscles": [
+        "Bíceps braquial",
+        "braquial"
+      ],
+      "secondaryMuscles": [
+        "Braquiorradial"
+      ]
+    },
+    {
+      "id": "triceps-na-polia-com-barra-reta",
+      "name": "Tríceps na polia com barra reta",
+      "categoryId": "triceps",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Tríceps braquial"
+      ],
+      "secondaryMuscles": [
+        "Ancôneo"
+      ]
+    },
+    {
+      "id": "triceps-na-polia-com-corda",
+      "name": "Tríceps na polia com corda",
+      "categoryId": "triceps",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Tríceps braquial"
+      ],
+      "secondaryMuscles": [
+        "Ancôneo"
+      ]
+    },
+    {
+      "id": "triceps-na-polia-com-barra-v",
+      "name": "Tríceps na polia com barra V",
+      "categoryId": "triceps",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Tríceps braquial"
+      ],
+      "secondaryMuscles": [
+        "Ancôneo"
+      ]
+    },
+    {
+      "id": "triceps-unilateral-na-polia",
+      "name": "Tríceps unilateral na polia",
+      "categoryId": "triceps",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Tríceps braquial"
+      ],
+      "secondaryMuscles": [
+        "Ancôneo"
+      ]
+    },
+    {
+      "id": "triceps-unilateral-cruzado-na-polia",
+      "name": "Tríceps unilateral cruzado na polia",
+      "categoryId": "triceps",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Tríceps braquial"
+      ],
+      "secondaryMuscles": [
+        "Ancôneo"
+      ]
+    },
+    {
+      "id": "triceps-testa-com-barra-w",
+      "name": "Tríceps testa com barra W",
+      "categoryId": "triceps",
+      "equipment": "Barra W",
+      "primaryMuscles": [
+        "Tríceps braquial"
+      ],
+      "secondaryMuscles": [
+        "Ancôneo"
+      ]
+    },
+    {
+      "id": "triceps-testa-com-halteres",
+      "name": "Tríceps testa com halteres",
+      "categoryId": "triceps",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Tríceps braquial"
+      ],
+      "secondaryMuscles": [
+        "Ancôneo"
+      ]
+    },
+    {
+      "id": "triceps-testa-na-polia",
+      "name": "Tríceps testa na polia",
+      "categoryId": "triceps",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Tríceps braquial"
+      ],
+      "secondaryMuscles": [
+        "Ancôneo"
+      ]
+    },
+    {
+      "id": "triceps-frances-bilateral-com-halter",
+      "name": "Tríceps francês bilateral com halter",
+      "categoryId": "triceps",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Tríceps braquial (cabeça longa em posição alongada)"
+      ],
+      "secondaryMuscles": [
+        "Ancôneo"
+      ]
+    },
+    {
+      "id": "triceps-frances-unilateral-com-halter",
+      "name": "Tríceps francês unilateral com halter",
+      "categoryId": "triceps",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Tríceps braquial (cabeça longa em posição alongada)"
+      ],
+      "secondaryMuscles": [
+        "Ancôneo"
+      ]
+    },
+    {
+      "id": "triceps-frances-com-barra-w",
+      "name": "Tríceps francês com barra W",
+      "categoryId": "triceps",
+      "equipment": "Barra W",
+      "primaryMuscles": [
+        "Tríceps braquial (cabeça longa em posição alongada)"
+      ],
+      "secondaryMuscles": [
+        "Ancôneo"
+      ]
+    },
+    {
+      "id": "triceps-frances-com-corda-na-polia",
+      "name": "Tríceps francês com corda na polia",
+      "categoryId": "triceps",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Tríceps braquial (cabeça longa em posição alongada)"
+      ],
+      "secondaryMuscles": [
+        "Ancôneo"
+      ]
+    },
+    {
+      "id": "triceps-coice-com-halter",
+      "name": "Tríceps coice com halter",
+      "categoryId": "triceps",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Tríceps braquial"
+      ],
+      "secondaryMuscles": [
+        "Ancôneo",
+        "deltoide posterior (estabilização)"
+      ]
+    },
+    {
+      "id": "triceps-coice-na-polia",
+      "name": "Tríceps coice na polia",
+      "categoryId": "triceps",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Tríceps braquial"
+      ],
+      "secondaryMuscles": [
+        "Ancôneo"
+      ]
+    },
+    {
+      "id": "supino-fechado-com-barra",
+      "name": "Supino fechado com barra",
+      "categoryId": "triceps",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Tríceps braquial",
+        "peitoral maior"
+      ],
+      "secondaryMuscles": [
+        "Deltoide anterior"
+      ]
+    },
+    {
+      "id": "flexao-diamante",
+      "name": "Flexão diamante",
+      "categoryId": "triceps",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Tríceps braquial",
+        "peitoral maior"
+      ],
+      "secondaryMuscles": [
+        "Deltoide anterior",
+        "core"
+      ]
+    },
+    {
+      "id": "paralelas-com-tronco-vertical",
+      "name": "Paralelas com tronco vertical",
+      "categoryId": "triceps",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Tríceps braquial",
+        "peitoral maior"
+      ],
+      "secondaryMuscles": [
+        "Deltoide anterior"
+      ]
+    },
+    {
+      "id": "paralelas-assistidas-com-tronco-vertical",
+      "name": "Paralelas assistidas com tronco vertical",
+      "categoryId": "triceps",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Tríceps braquial",
+        "peitoral maior"
+      ],
+      "secondaryMuscles": [
+        "Deltoide anterior"
+      ]
+    },
+    {
+      "id": "extensao-de-triceps-na-maquina",
+      "name": "Extensão de tríceps na máquina",
+      "categoryId": "triceps",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Tríceps braquial"
+      ],
+      "secondaryMuscles": [
+        "Ancôneo"
+      ]
+    },
+    {
+      "id": "triceps-na-polia-com-elastico",
+      "name": "Tríceps na polia com elástico",
+      "categoryId": "triceps",
+      "equipment": "Elástico",
+      "primaryMuscles": [
+        "Tríceps braquial"
+      ],
+      "secondaryMuscles": [
+        "Ancôneo"
+      ]
+    },
+    {
+      "id": "rosca-de-punho-supinada",
+      "name": "Rosca de punho supinada",
+      "categoryId": "antebraco",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Flexores do punho"
+      ],
+      "secondaryMuscles": [
+        "Flexores dos dedos"
+      ]
+    },
+    {
+      "id": "rosca-de-punho-supinada-com-halter",
+      "name": "Rosca de punho supinada com halter",
+      "categoryId": "antebraco",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Flexores do punho"
+      ],
+      "secondaryMuscles": [
+        "Flexores dos dedos"
+      ]
+    },
+    {
+      "id": "rosca-de-punho-por-tras-do-corpo",
+      "name": "Rosca de punho por trás do corpo",
+      "categoryId": "antebraco",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Flexores do punho"
+      ],
+      "secondaryMuscles": [
+        "Flexores dos dedos"
+      ]
+    },
+    {
+      "id": "extensao-de-punho-pronada",
+      "name": "Extensão de punho pronada",
+      "categoryId": "antebraco",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Extensores do punho"
+      ],
+      "secondaryMuscles": [
+        "Extensores dos dedos"
+      ]
+    },
+    {
+      "id": "extensao-de-punho-com-halter",
+      "name": "Extensão de punho com halter",
+      "categoryId": "antebraco",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Extensores do punho"
+      ],
+      "secondaryMuscles": [
+        "Extensores dos dedos"
+      ]
+    },
+    {
+      "id": "pronacao-do-antebraco-com-halter",
+      "name": "Pronação do antebraço com halter",
+      "categoryId": "antebraco",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Pronador redondo",
+        "pronador quadrado"
+      ],
+      "secondaryMuscles": [
+        "Estabilizadores do punho"
+      ]
+    },
+    {
+      "id": "supinacao-do-antebraco-com-halter",
+      "name": "Supinação do antebraço com halter",
+      "categoryId": "antebraco",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Supinador",
+        "bíceps braquial"
+      ],
+      "secondaryMuscles": [
+        "Estabilizadores do punho"
+      ]
+    },
+    {
+      "id": "desvio-radial-do-punho",
+      "name": "Desvio radial do punho",
+      "categoryId": "antebraco",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Flexor radial do carpo",
+        "extensores radiais do carpo"
+      ],
+      "secondaryMuscles": [
+        "Estabilizadores do punho"
+      ]
+    },
+    {
+      "id": "desvio-ulnar-do-punho",
+      "name": "Desvio ulnar do punho",
+      "categoryId": "antebraco",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Flexor ulnar do carpo",
+        "extensor ulnar do carpo"
+      ],
+      "secondaryMuscles": [
+        "Estabilizadores do punho"
+      ]
+    },
+    {
+      "id": "hand-gripper",
+      "name": "Hand gripper",
+      "categoryId": "antebraco",
+      "equipment": "Gripper",
+      "primaryMuscles": [
+        "Flexores dos dedos",
+        "músculos intrínsecos da mão"
+      ],
+      "secondaryMuscles": [
+        "Flexores do punho"
+      ]
+    },
+    {
+      "id": "pinca-com-anilhas",
+      "name": "Pinça com anilhas",
+      "categoryId": "antebraco",
+      "equipment": "Anilha",
+      "primaryMuscles": [
+        "Flexores dos dedos",
+        "músculos do polegar"
+      ],
+      "secondaryMuscles": [
+        "Estabilizadores do punho"
+      ]
+    },
+    {
+      "id": "suspensao-passiva-na-barra-dead-hang",
+      "name": "Suspensão passiva na barra (dead hang)",
+      "categoryId": "antebraco",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Flexores dos dedos (isometria)"
+      ],
+      "secondaryMuscles": [
+        "Estabilizadores do punho",
+        "ombros (suporte)"
+      ]
+    },
+    {
+      "id": "sustentacao-estatica-de-halteres",
+      "name": "Sustentação estática de halteres",
+      "categoryId": "antebraco",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Flexores dos dedos (isometria)"
+      ],
+      "secondaryMuscles": [
+        "Trapézio superior",
+        "estabilizadores do punho"
+      ]
+    },
+    {
+      "id": "wrist-roller",
+      "name": "Wrist roller",
+      "categoryId": "antebraco",
+      "equipment": "Acessório",
+      "primaryMuscles": [
+        "Flexores e extensores do punho"
+      ],
+      "secondaryMuscles": [
+        "Flexores dos dedos"
+      ]
+    },
+    {
+      "id": "agachamento-livre-com-barra-alta",
+      "name": "Agachamento livre com barra alta",
+      "categoryId": "quadriceps",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Adutor magno",
+        "eretores da coluna",
+        "core"
+      ]
+    },
+    {
+      "id": "agachamento-livre-com-barra-baixa",
+      "name": "Agachamento livre com barra baixa",
+      "categoryId": "quadriceps",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo",
+        "adutor magno"
+      ],
+      "secondaryMuscles": [
+        "Eretores da coluna",
+        "core"
+      ]
+    },
+    {
+      "id": "agachamento-frontal",
+      "name": "Agachamento frontal",
+      "categoryId": "quadriceps",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Adutor magno",
+        "eretores da coluna",
+        "core"
+      ]
+    },
+    {
+      "id": "agachamento-goblet",
+      "name": "Agachamento goblet",
+      "categoryId": "quadriceps",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Adutor magno",
+        "core"
+      ]
+    },
+    {
+      "id": "agachamento-com-kettlebell",
+      "name": "Agachamento com kettlebell",
+      "categoryId": "quadriceps",
+      "equipment": "Kettlebell",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Adutor magno",
+        "core"
+      ]
+    },
+    {
+      "id": "agachamento-no-smith",
+      "name": "Agachamento no Smith",
+      "categoryId": "quadriceps",
+      "equipment": "Smith",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Adutor magno",
+        "core"
+      ]
+    },
+    {
+      "id": "agachamento-hack",
+      "name": "Agachamento hack",
+      "categoryId": "quadriceps",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Adutor magno"
+      ]
+    },
+    {
+      "id": "agachamento-pendular",
+      "name": "Agachamento pendular",
+      "categoryId": "quadriceps",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Adutor magno"
+      ]
+    },
+    {
+      "id": "agachamento-belt-squat",
+      "name": "Agachamento belt squat",
+      "categoryId": "quadriceps",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Adutor magno"
+      ]
+    },
+    {
+      "id": "agachamento-zercher",
+      "name": "Agachamento Zercher",
+      "categoryId": "quadriceps",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Adutor magno",
+        "eretores da coluna",
+        "core"
+      ]
+    },
+    {
+      "id": "agachamento-sumo-com-halter",
+      "name": "Agachamento sumô com halter",
+      "categoryId": "quadriceps",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo",
+        "adutor magno"
+      ],
+      "secondaryMuscles": [
+        "Outros adutores",
+        "core"
+      ]
+    },
+    {
+      "id": "agachamento-com-peso-corporal",
+      "name": "Agachamento com peso corporal",
+      "categoryId": "quadriceps",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Adutor magno",
+        "core"
+      ]
+    },
+    {
+      "id": "agachamento-unilateral-no-banco",
+      "name": "Agachamento unilateral no banco",
+      "categoryId": "quadriceps",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Glúteo médio",
+        "adutores",
+        "core"
+      ]
+    },
+    {
+      "id": "pistol-squat",
+      "name": "Pistol squat",
+      "categoryId": "quadriceps",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Glúteo médio",
+        "adutores",
+        "core"
+      ]
+    },
+    {
+      "id": "agachamento-espanhol",
+      "name": "Agachamento espanhol",
+      "categoryId": "quadriceps",
+      "equipment": "Elástico",
+      "primaryMuscles": [
+        "Quadríceps"
+      ],
+      "secondaryMuscles": [
+        "Glúteo máximo",
+        "core"
+      ]
+    },
+    {
+      "id": "agachamento-isometrico-na-parede",
+      "name": "Agachamento isométrico na parede",
+      "categoryId": "quadriceps",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Quadríceps (isometria)"
+      ],
+      "secondaryMuscles": [
+        "Glúteo máximo"
+      ]
+    },
+    {
+      "id": "leg-press-45-graus",
+      "name": "Leg press 45 graus",
+      "categoryId": "quadriceps",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Adutor magno"
+      ]
+    },
+    {
+      "id": "leg-press-horizontal",
+      "name": "Leg press horizontal",
+      "categoryId": "quadriceps",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Adutor magno"
+      ]
+    },
+    {
+      "id": "leg-press-vertical",
+      "name": "Leg press vertical",
+      "categoryId": "quadriceps",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Adutor magno"
+      ]
+    },
+    {
+      "id": "leg-press-unilateral",
+      "name": "Leg press unilateral",
+      "categoryId": "quadriceps",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Adutor magno"
+      ]
+    },
+    {
+      "id": "cadeira-extensora",
+      "name": "Cadeira extensora",
+      "categoryId": "quadriceps",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Quadríceps"
+      ],
+      "secondaryMuscles": []
+    },
+    {
+      "id": "cadeira-extensora-unilateral",
+      "name": "Cadeira extensora unilateral",
+      "categoryId": "quadriceps",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Quadríceps"
+      ],
+      "secondaryMuscles": []
+    },
+    {
+      "id": "sissy-squat",
+      "name": "Sissy squat",
+      "categoryId": "quadriceps",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Quadríceps"
+      ],
+      "secondaryMuscles": [
+        "Core (estabilização)"
+      ]
+    },
+    {
+      "id": "reverse-nordic-curl",
+      "name": "Reverse Nordic curl",
+      "categoryId": "quadriceps",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Quadríceps"
+      ],
+      "secondaryMuscles": [
+        "Core",
+        "glúteo máximo (estabilização)"
+      ]
+    },
+    {
+      "id": "afundo-estatico-com-halteres",
+      "name": "Afundo estático com halteres",
+      "categoryId": "quadriceps",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Glúteo médio",
+        "adutores",
+        "core"
+      ]
+    },
+    {
+      "id": "afundo-a-frente",
+      "name": "Afundo à frente",
+      "categoryId": "quadriceps",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Glúteo médio",
+        "adutores",
+        "core"
+      ]
+    },
+    {
+      "id": "afundo-reverso",
+      "name": "Afundo reverso",
+      "categoryId": "quadriceps",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Glúteo médio",
+        "adutores",
+        "core"
+      ]
+    },
+    {
+      "id": "passada-caminhando",
+      "name": "Passada caminhando",
+      "categoryId": "quadriceps",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Glúteo médio",
+        "adutores",
+        "core"
+      ]
+    },
+    {
+      "id": "agachamento-bulgaro-com-halteres",
+      "name": "Agachamento búlgaro com halteres",
+      "categoryId": "quadriceps",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Glúteo médio",
+        "adutores",
+        "core"
+      ]
+    },
+    {
+      "id": "agachamento-bulgaro-no-smith",
+      "name": "Agachamento búlgaro no Smith",
+      "categoryId": "quadriceps",
+      "equipment": "Smith",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Glúteo médio",
+        "adutores"
+      ]
+    },
+    {
+      "id": "agachamento-bulgaro-sem-carga",
+      "name": "Agachamento búlgaro sem carga",
+      "categoryId": "quadriceps",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Glúteo médio",
+        "adutores",
+        "core"
+      ]
+    },
+    {
+      "id": "step-up-no-banco",
+      "name": "Step-up no banco",
+      "categoryId": "quadriceps",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Glúteo médio",
+        "adutores",
+        "core"
+      ]
+    },
+    {
+      "id": "step-down-controlado",
+      "name": "Step-down controlado",
+      "categoryId": "quadriceps",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Quadríceps"
+      ],
+      "secondaryMuscles": [
+        "Glúteo médio",
+        "glúteo máximo",
+        "core"
+      ]
+    },
+    {
+      "id": "levantamento-terra-convencional",
+      "name": "Levantamento terra convencional",
+      "categoryId": "posterior-coxa",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Glúteo máximo",
+        "quadríceps",
+        "eretores da coluna"
+      ],
+      "secondaryMuscles": [
+        "Isquiotibiais",
+        "adutor magno",
+        "trapézio",
+        "flexores dos dedos",
+        "core"
+      ]
+    },
+    {
+      "id": "levantamento-terra-sumo",
+      "name": "Levantamento terra sumô",
+      "categoryId": "posterior-coxa",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Glúteo máximo",
+        "quadríceps",
+        "adutor magno"
+      ],
+      "secondaryMuscles": [
+        "Isquiotibiais",
+        "eretores da coluna",
+        "trapézio",
+        "flexores dos dedos"
+      ]
+    },
+    {
+      "id": "levantamento-terra-com-trap-bar",
+      "name": "Levantamento terra com trap bar",
+      "categoryId": "posterior-coxa",
+      "equipment": "Trap bar",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo",
+        "eretores da coluna"
+      ],
+      "secondaryMuscles": [
+        "Isquiotibiais",
+        "trapézio",
+        "flexores dos dedos"
+      ]
+    },
+    {
+      "id": "levantamento-terra-romeno-rdl",
+      "name": "Levantamento terra romeno (RDL)",
+      "categoryId": "posterior-coxa",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Isquiotibiais",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Adutor magno",
+        "eretores da coluna",
+        "flexores dos dedos"
+      ]
+    },
+    {
+      "id": "terra-romeno-com-halteres",
+      "name": "Terra romeno com halteres",
+      "categoryId": "posterior-coxa",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Isquiotibiais",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Adutor magno",
+        "eretores da coluna",
+        "flexores dos dedos"
+      ]
+    },
+    {
+      "id": "terra-romeno-no-smith",
+      "name": "Terra romeno no Smith",
+      "categoryId": "posterior-coxa",
+      "equipment": "Smith",
+      "primaryMuscles": [
+        "Isquiotibiais",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Adutor magno",
+        "eretores da coluna"
+      ]
+    },
+    {
+      "id": "terra-romeno-unilateral",
+      "name": "Terra romeno unilateral",
+      "categoryId": "posterior-coxa",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Isquiotibiais",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Glúteo médio",
+        "eretores da coluna",
+        "core"
+      ]
+    },
+    {
+      "id": "terra-romeno-em-base-alternada-b-stance",
+      "name": "Terra romeno em base alternada (B-stance)",
+      "categoryId": "posterior-coxa",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Isquiotibiais",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Glúteo médio",
+        "adutor magno",
+        "core"
+      ]
+    },
+    {
+      "id": "stiff-com-barra",
+      "name": "Stiff com barra",
+      "categoryId": "posterior-coxa",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Isquiotibiais",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Eretores da coluna",
+        "adutor magno"
+      ]
+    },
+    {
+      "id": "stiff-com-halteres",
+      "name": "Stiff com halteres",
+      "categoryId": "posterior-coxa",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Isquiotibiais",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Eretores da coluna",
+        "adutor magno"
+      ]
+    },
+    {
+      "id": "good-morning",
+      "name": "Good morning",
+      "categoryId": "posterior-coxa",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Isquiotibiais",
+        "glúteo máximo",
+        "eretores da coluna"
+      ],
+      "secondaryMuscles": [
+        "Adutor magno",
+        "core"
+      ]
+    },
+    {
+      "id": "good-morning-com-elastico",
+      "name": "Good morning com elástico",
+      "categoryId": "posterior-coxa",
+      "equipment": "Elástico",
+      "primaryMuscles": [
+        "Isquiotibiais",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Eretores da coluna",
+        "core"
+      ]
+    },
+    {
+      "id": "mesa-flexora",
+      "name": "Mesa flexora",
+      "categoryId": "posterior-coxa",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Isquiotibiais"
+      ],
+      "secondaryMuscles": [
+        "Gastrocnêmio",
+        "sartório",
+        "grácil"
+      ]
+    },
+    {
+      "id": "cadeira-flexora",
+      "name": "Cadeira flexora",
+      "categoryId": "posterior-coxa",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Isquiotibiais"
+      ],
+      "secondaryMuscles": [
+        "Gastrocnêmio",
+        "sartório",
+        "grácil"
+      ]
+    },
+    {
+      "id": "flexora-em-pe-unilateral",
+      "name": "Flexora em pé unilateral",
+      "categoryId": "posterior-coxa",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Isquiotibiais"
+      ],
+      "secondaryMuscles": [
+        "Gastrocnêmio",
+        "sartório",
+        "grácil"
+      ]
+    },
+    {
+      "id": "mesa-flexora-unilateral",
+      "name": "Mesa flexora unilateral",
+      "categoryId": "posterior-coxa",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Isquiotibiais"
+      ],
+      "secondaryMuscles": [
+        "Gastrocnêmio",
+        "sartório",
+        "grácil"
+      ]
+    },
+    {
+      "id": "flexao-de-joelhos-com-bola-suica",
+      "name": "Flexão de joelhos com bola suíça",
+      "categoryId": "posterior-coxa",
+      "equipment": "Bola suíça",
+      "primaryMuscles": [
+        "Isquiotibiais"
+      ],
+      "secondaryMuscles": [
+        "Glúteo máximo",
+        "gastrocnêmio",
+        "core"
+      ]
+    },
+    {
+      "id": "flexao-de-joelhos-com-sliders",
+      "name": "Flexão de joelhos com sliders",
+      "categoryId": "posterior-coxa",
+      "equipment": "Discos deslizantes",
+      "primaryMuscles": [
+        "Isquiotibiais"
+      ],
+      "secondaryMuscles": [
+        "Glúteo máximo",
+        "gastrocnêmio",
+        "core"
+      ]
+    },
+    {
+      "id": "nordic-curl",
+      "name": "Nordic curl",
+      "categoryId": "posterior-coxa",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Isquiotibiais"
+      ],
+      "secondaryMuscles": [
+        "Gastrocnêmio",
+        "core"
+      ]
+    },
+    {
+      "id": "glute-ham-raise",
+      "name": "Glute-ham raise",
+      "categoryId": "posterior-coxa",
+      "equipment": "Máquina GHD",
+      "primaryMuscles": [
+        "Isquiotibiais",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Gastrocnêmio",
+        "eretores da coluna"
+      ]
+    },
+    {
+      "id": "extensao-de-quadril-no-banco-45-graus",
+      "name": "Extensão de quadril no banco 45 graus",
+      "categoryId": "posterior-coxa",
+      "equipment": "Banco",
+      "primaryMuscles": [
+        "Glúteo máximo",
+        "isquiotibiais"
+      ],
+      "secondaryMuscles": [
+        "Eretores da coluna",
+        "adutor magno"
+      ]
+    },
+    {
+      "id": "pull-through",
+      "name": "Pull-through",
+      "categoryId": "posterior-coxa",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Glúteo máximo",
+        "isquiotibiais"
+      ],
+      "secondaryMuscles": [
+        "Adutor magno",
+        "eretores da coluna"
+      ]
+    },
+    {
+      "id": "elevacao-pelvica-hip-thrust-com-barra",
+      "name": "Elevação pélvica (hip thrust) com barra",
+      "categoryId": "gluteos",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Isquiotibiais",
+        "adutor magno",
+        "core"
+      ]
+    },
+    {
+      "id": "hip-thrust-na-maquina",
+      "name": "Hip thrust na máquina",
+      "categoryId": "gluteos",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Isquiotibiais",
+        "adutor magno"
+      ]
+    },
+    {
+      "id": "hip-thrust-no-smith",
+      "name": "Hip thrust no Smith",
+      "categoryId": "gluteos",
+      "equipment": "Smith",
+      "primaryMuscles": [
+        "Glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Isquiotibiais",
+        "adutor magno"
+      ]
+    },
+    {
+      "id": "hip-thrust-com-halter",
+      "name": "Hip thrust com halter",
+      "categoryId": "gluteos",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Isquiotibiais",
+        "adutor magno"
+      ]
+    },
+    {
+      "id": "hip-thrust-unilateral",
+      "name": "Hip thrust unilateral",
+      "categoryId": "gluteos",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Isquiotibiais",
+        "glúteo médio",
+        "core"
+      ]
+    },
+    {
+      "id": "ponte-de-gluteos-no-chao",
+      "name": "Ponte de glúteos no chão",
+      "categoryId": "gluteos",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Isquiotibiais",
+        "core"
+      ]
+    },
+    {
+      "id": "ponte-de-gluteos-com-barra",
+      "name": "Ponte de glúteos com barra",
+      "categoryId": "gluteos",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Isquiotibiais",
+        "core"
+      ]
+    },
+    {
+      "id": "ponte-de-gluteos-unilateral",
+      "name": "Ponte de glúteos unilateral",
+      "categoryId": "gluteos",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Isquiotibiais",
+        "glúteo médio",
+        "core"
+      ]
+    },
+    {
+      "id": "frog-pump",
+      "name": "Frog pump",
+      "categoryId": "gluteos",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Adutor magno",
+        "core"
+      ]
+    },
+    {
+      "id": "coice-de-gluteo-na-polia",
+      "name": "Coice de glúteo na polia",
+      "categoryId": "gluteos",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Isquiotibiais",
+        "core"
+      ]
+    },
+    {
+      "id": "coice-de-gluteo-na-maquina",
+      "name": "Coice de glúteo na máquina",
+      "categoryId": "gluteos",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Isquiotibiais"
+      ]
+    },
+    {
+      "id": "extensao-de-quadril-em-quatro-apoios",
+      "name": "Extensão de quadril em quatro apoios",
+      "categoryId": "gluteos",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Isquiotibiais",
+        "core"
+      ]
+    },
+    {
+      "id": "extensao-de-quadril-em-quatro-apoios-com-caneleira",
+      "name": "Extensão de quadril em quatro apoios com caneleira",
+      "categoryId": "gluteos",
+      "equipment": "Caneleira",
+      "primaryMuscles": [
+        "Glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Isquiotibiais",
+        "core"
+      ]
+    },
+    {
+      "id": "abducao-de-quadril-na-cadeira-abdutora",
+      "name": "Abdução de quadril na cadeira abdutora",
+      "categoryId": "abdutores",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Glúteo médio",
+        "glúteo mínimo"
+      ],
+      "secondaryMuscles": [
+        "Tensor da fáscia lata",
+        "glúteo máximo (fibras superiores)"
+      ]
+    },
+    {
+      "id": "abducao-de-quadril-em-pe-na-polia",
+      "name": "Abdução de quadril em pé na polia",
+      "categoryId": "abdutores",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Glúteo médio",
+        "glúteo mínimo"
+      ],
+      "secondaryMuscles": [
+        "Tensor da fáscia lata",
+        "core"
+      ]
+    },
+    {
+      "id": "abducao-de-quadril-deitado-de-lado",
+      "name": "Abdução de quadril deitado de lado",
+      "categoryId": "abdutores",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Glúteo médio",
+        "glúteo mínimo"
+      ],
+      "secondaryMuscles": [
+        "Tensor da fáscia lata"
+      ]
+    },
+    {
+      "id": "abducao-de-quadril-com-caneleira",
+      "name": "Abdução de quadril com caneleira",
+      "categoryId": "abdutores",
+      "equipment": "Caneleira",
+      "primaryMuscles": [
+        "Glúteo médio",
+        "glúteo mínimo"
+      ],
+      "secondaryMuscles": [
+        "Tensor da fáscia lata"
+      ]
+    },
+    {
+      "id": "abducao-lateral-em-quatro-apoios-fire-hydrant",
+      "name": "Abdução lateral em quatro apoios (fire hydrant)",
+      "categoryId": "abdutores",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Glúteo médio",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Glúteo mínimo",
+        "core"
+      ]
+    },
+    {
+      "id": "caminhada-lateral-com-miniband",
+      "name": "Caminhada lateral com miniband",
+      "categoryId": "abdutores",
+      "equipment": "Elástico",
+      "primaryMuscles": [
+        "Glúteo médio",
+        "glúteo mínimo"
+      ],
+      "secondaryMuscles": [
+        "Glúteo máximo",
+        "tensor da fáscia lata"
+      ]
+    },
+    {
+      "id": "monster-walk",
+      "name": "Monster walk",
+      "categoryId": "abdutores",
+      "equipment": "Elástico",
+      "primaryMuscles": [
+        "Glúteo médio",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Glúteo mínimo",
+        "quadríceps"
+      ]
+    },
+    {
+      "id": "clamshell",
+      "name": "Clamshell",
+      "categoryId": "abdutores",
+      "equipment": "Elástico",
+      "primaryMuscles": [
+        "Glúteo médio",
+        "rotadores externos do quadril"
+      ],
+      "secondaryMuscles": [
+        "Glúteo máximo"
+      ]
+    },
+    {
+      "id": "cadeira-adutora",
+      "name": "Cadeira adutora",
+      "categoryId": "adutores",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Adutores do quadril"
+      ],
+      "secondaryMuscles": [
+        "Grácil",
+        "pectíneo"
+      ]
+    },
+    {
+      "id": "aducao-de-quadril-na-polia",
+      "name": "Adução de quadril na polia",
+      "categoryId": "adutores",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Adutores do quadril"
+      ],
+      "secondaryMuscles": [
+        "Grácil",
+        "pectíneo",
+        "core"
+      ]
+    },
+    {
+      "id": "aducao-de-quadril-deitado",
+      "name": "Adução de quadril deitado",
+      "categoryId": "adutores",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Adutores do quadril"
+      ],
+      "secondaryMuscles": [
+        "Grácil",
+        "pectíneo"
+      ]
+    },
+    {
+      "id": "prancha-copenhagen",
+      "name": "Prancha Copenhagen",
+      "categoryId": "adutores",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Adutores do quadril (isometria)"
+      ],
+      "secondaryMuscles": [
+        "Oblíquos",
+        "glúteo médio",
+        "quadrado lombar"
+      ]
+    },
+    {
+      "id": "afundo-lateral",
+      "name": "Afundo lateral",
+      "categoryId": "adutores",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo",
+        "adutores do quadril"
+      ],
+      "secondaryMuscles": [
+        "Glúteo médio",
+        "core"
+      ]
+    },
+    {
+      "id": "agachamento-cossaco",
+      "name": "Agachamento cossaco",
+      "categoryId": "adutores",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo",
+        "adutores do quadril"
+      ],
+      "secondaryMuscles": [
+        "Glúteo médio",
+        "core"
+      ]
+    },
+    {
+      "id": "elevacao-de-panturrilha-em-pe-na-maquina",
+      "name": "Elevação de panturrilha em pé na máquina",
+      "categoryId": "panturrilha",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Gastrocnêmio",
+        "sóleo"
+      ],
+      "secondaryMuscles": [
+        "Tibial posterior",
+        "fibulares"
+      ]
+    },
+    {
+      "id": "elevacao-de-panturrilha-em-pe-no-smith",
+      "name": "Elevação de panturrilha em pé no Smith",
+      "categoryId": "panturrilha",
+      "equipment": "Smith",
+      "primaryMuscles": [
+        "Gastrocnêmio",
+        "sóleo"
+      ],
+      "secondaryMuscles": [
+        "Tibial posterior",
+        "fibulares"
+      ]
+    },
+    {
+      "id": "elevacao-de-panturrilha-em-pe-com-halteres",
+      "name": "Elevação de panturrilha em pé com halteres",
+      "categoryId": "panturrilha",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Gastrocnêmio",
+        "sóleo"
+      ],
+      "secondaryMuscles": [
+        "Tibial posterior",
+        "fibulares"
+      ]
+    },
+    {
+      "id": "elevacao-de-panturrilha-unilateral-em-pe",
+      "name": "Elevação de panturrilha unilateral em pé",
+      "categoryId": "panturrilha",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Gastrocnêmio",
+        "sóleo"
+      ],
+      "secondaryMuscles": [
+        "Tibial posterior",
+        "fibulares"
+      ]
+    },
+    {
+      "id": "panturrilha-no-leg-press-45-graus",
+      "name": "Panturrilha no leg press 45 graus",
+      "categoryId": "panturrilha",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Gastrocnêmio",
+        "sóleo"
+      ],
+      "secondaryMuscles": [
+        "Tibial posterior",
+        "fibulares"
+      ]
+    },
+    {
+      "id": "panturrilha-no-leg-press-horizontal",
+      "name": "Panturrilha no leg press horizontal",
+      "categoryId": "panturrilha",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Gastrocnêmio",
+        "sóleo"
+      ],
+      "secondaryMuscles": [
+        "Tibial posterior",
+        "fibulares"
+      ]
+    },
+    {
+      "id": "panturrilha-sentada-na-maquina",
+      "name": "Panturrilha sentada na máquina",
+      "categoryId": "panturrilha",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Sóleo"
+      ],
+      "secondaryMuscles": [
+        "Gastrocnêmio"
+      ]
+    },
+    {
+      "id": "panturrilha-sentada-com-halteres",
+      "name": "Panturrilha sentada com halteres",
+      "categoryId": "panturrilha",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Sóleo"
+      ],
+      "secondaryMuscles": [
+        "Gastrocnêmio"
+      ]
+    },
+    {
+      "id": "panturrilha-donkey",
+      "name": "Panturrilha donkey",
+      "categoryId": "panturrilha",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Gastrocnêmio",
+        "sóleo"
+      ],
+      "secondaryMuscles": [
+        "Tibial posterior",
+        "fibulares"
+      ]
+    },
+    {
+      "id": "flexao-plantar-com-elastico",
+      "name": "Flexão plantar com elástico",
+      "categoryId": "panturrilha",
+      "equipment": "Elástico",
+      "primaryMuscles": [
+        "Gastrocnêmio",
+        "sóleo"
+      ],
+      "secondaryMuscles": [
+        "Tibial posterior",
+        "fibulares"
+      ]
+    },
+    {
+      "id": "abdominal-tradicional-crunch",
+      "name": "Abdominal tradicional (crunch)",
+      "categoryId": "abdomen",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Reto abdominal"
+      ],
+      "secondaryMuscles": [
+        "Oblíquos"
+      ]
+    },
+    {
+      "id": "abdominal-na-maquina",
+      "name": "Abdominal na máquina",
+      "categoryId": "abdomen",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Reto abdominal"
+      ],
+      "secondaryMuscles": [
+        "Oblíquos"
+      ]
+    },
+    {
+      "id": "abdominal-na-polia-cable-crunch",
+      "name": "Abdominal na polia (cable crunch)",
+      "categoryId": "abdomen",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Reto abdominal"
+      ],
+      "secondaryMuscles": [
+        "Oblíquos"
+      ]
+    },
+    {
+      "id": "abdominal-no-banco-declinado",
+      "name": "Abdominal no banco declinado",
+      "categoryId": "abdomen",
+      "equipment": "Banco",
+      "primaryMuscles": [
+        "Reto abdominal"
+      ],
+      "secondaryMuscles": [
+        "Oblíquos",
+        "flexores do quadril"
+      ]
+    },
+    {
+      "id": "abdominal-com-peso",
+      "name": "Abdominal com peso",
+      "categoryId": "abdomen",
+      "equipment": "Anilha",
+      "primaryMuscles": [
+        "Reto abdominal"
+      ],
+      "secondaryMuscles": [
+        "Oblíquos"
+      ]
+    },
+    {
+      "id": "abdominal-na-bola-suica",
+      "name": "Abdominal na bola suíça",
+      "categoryId": "abdomen",
+      "equipment": "Bola suíça",
+      "primaryMuscles": [
+        "Reto abdominal"
+      ],
+      "secondaryMuscles": [
+        "Oblíquos"
+      ]
+    },
+    {
+      "id": "abdominal-reverso",
+      "name": "Abdominal reverso",
+      "categoryId": "abdomen",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Reto abdominal"
+      ],
+      "secondaryMuscles": [
+        "Oblíquos",
+        "flexores do quadril"
+      ]
+    },
+    {
+      "id": "elevacao-de-pernas-deitado",
+      "name": "Elevação de pernas deitado",
+      "categoryId": "abdomen",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Iliopsoas",
+        "reto femoral"
+      ],
+      "secondaryMuscles": [
+        "Reto abdominal (estabilização",
+        "mais ativo com retroversão pélvica)"
+      ]
+    },
+    {
+      "id": "elevacao-de-joelhos-na-barra",
+      "name": "Elevação de joelhos na barra",
+      "categoryId": "abdomen",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Iliopsoas",
+        "reto abdominal (com retroversão pélvica)"
+      ],
+      "secondaryMuscles": [
+        "Reto femoral",
+        "oblíquos",
+        "flexores dos dedos"
+      ]
+    },
+    {
+      "id": "elevacao-de-pernas-na-barra",
+      "name": "Elevação de pernas na barra",
+      "categoryId": "abdomen",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Iliopsoas",
+        "reto abdominal (com retroversão pélvica)"
+      ],
+      "secondaryMuscles": [
+        "Reto femoral",
+        "oblíquos",
+        "flexores dos dedos"
+      ]
+    },
+    {
+      "id": "elevacao-de-joelhos-na-cadeira-romana",
+      "name": "Elevação de joelhos na cadeira romana",
+      "categoryId": "abdomen",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Iliopsoas",
+        "reto abdominal (com retroversão pélvica)"
+      ],
+      "secondaryMuscles": [
+        "Reto femoral",
+        "oblíquos"
+      ]
+    },
+    {
+      "id": "abdominal-bicicleta",
+      "name": "Abdominal bicicleta",
+      "categoryId": "abdomen",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Reto abdominal",
+        "oblíquos"
+      ],
+      "secondaryMuscles": [
+        "Flexores do quadril"
+      ]
+    },
+    {
+      "id": "abdominal-canivete-v-up",
+      "name": "Abdominal canivete (V-up)",
+      "categoryId": "abdomen",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Reto abdominal",
+        "flexores do quadril"
+      ],
+      "secondaryMuscles": [
+        "Oblíquos"
+      ]
+    },
+    {
+      "id": "abdominal-toque-nos-calcanhares",
+      "name": "Abdominal toque nos calcanhares",
+      "categoryId": "abdomen",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Oblíquos",
+        "reto abdominal"
+      ],
+      "secondaryMuscles": [
+        "Quadrado lombar"
+      ]
+    },
+    {
+      "id": "russian-twist",
+      "name": "Russian twist",
+      "categoryId": "abdomen",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Oblíquos"
+      ],
+      "secondaryMuscles": [
+        "Reto abdominal",
+        "transverso abdominal",
+        "flexores do quadril"
+      ]
+    },
+    {
+      "id": "rotacao-de-tronco-na-polia",
+      "name": "Rotação de tronco na polia",
+      "categoryId": "abdomen",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Oblíquos"
+      ],
+      "secondaryMuscles": [
+        "Transverso abdominal",
+        "reto abdominal"
+      ]
+    },
+    {
+      "id": "woodchop-alto-para-baixo",
+      "name": "Woodchop alto para baixo",
+      "categoryId": "abdomen",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Oblíquos"
+      ],
+      "secondaryMuscles": [
+        "Reto abdominal",
+        "músculos do ombro",
+        "glúteos"
+      ]
+    },
+    {
+      "id": "woodchop-baixo-para-cima",
+      "name": "Woodchop baixo para cima",
+      "categoryId": "abdomen",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Oblíquos"
+      ],
+      "secondaryMuscles": [
+        "Reto abdominal",
+        "músculos do ombro",
+        "glúteos"
+      ]
+    },
+    {
+      "id": "flexao-lateral-com-halter",
+      "name": "Flexão lateral com halter",
+      "categoryId": "abdomen",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Oblíquos",
+        "quadrado lombar"
+      ],
+      "secondaryMuscles": [
+        "Eretores da coluna"
+      ]
+    },
+    {
+      "id": "prancha-frontal",
+      "name": "Prancha frontal",
+      "categoryId": "abdomen",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Reto abdominal",
+        "oblíquos",
+        "transverso abdominal"
+      ],
+      "secondaryMuscles": [
+        "Glúteo máximo",
+        "serrátil anterior",
+        "deltoides"
+      ]
+    },
+    {
+      "id": "prancha-lateral",
+      "name": "Prancha lateral",
+      "categoryId": "abdomen",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Oblíquos",
+        "quadrado lombar"
+      ],
+      "secondaryMuscles": [
+        "Glúteo médio",
+        "transverso abdominal",
+        "deltoides"
+      ]
+    },
+    {
+      "id": "prancha-com-toque-no-ombro",
+      "name": "Prancha com toque no ombro",
+      "categoryId": "abdomen",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Oblíquos",
+        "reto abdominal",
+        "transverso abdominal"
+      ],
+      "secondaryMuscles": [
+        "Serrátil anterior",
+        "deltoides",
+        "glúteos"
+      ]
+    },
+    {
+      "id": "prancha-com-alcance-a-frente",
+      "name": "Prancha com alcance à frente",
+      "categoryId": "abdomen",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Reto abdominal",
+        "oblíquos"
+      ],
+      "secondaryMuscles": [
+        "Serrátil anterior",
+        "glúteos",
+        "deltoides"
+      ]
+    },
+    {
+      "id": "prancha-rkc",
+      "name": "Prancha RKC",
+      "categoryId": "abdomen",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Reto abdominal",
+        "oblíquos",
+        "transverso abdominal"
+      ],
+      "secondaryMuscles": [
+        "Glúteo máximo",
+        "quadríceps"
+      ]
+    },
+    {
+      "id": "dead-bug",
+      "name": "Dead bug",
+      "categoryId": "abdomen",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Reto abdominal",
+        "transverso abdominal",
+        "oblíquos"
+      ],
+      "secondaryMuscles": [
+        "Flexores do quadril"
+      ]
+    },
+    {
+      "id": "bird-dog",
+      "name": "Bird dog",
+      "categoryId": "abdomen",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Multífidos",
+        "eretores da coluna",
+        "core"
+      ],
+      "secondaryMuscles": [
+        "Glúteo máximo",
+        "deltoides"
+      ]
+    },
+    {
+      "id": "hollow-body-hold",
+      "name": "Hollow body hold",
+      "categoryId": "abdomen",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Reto abdominal",
+        "oblíquos"
+      ],
+      "secondaryMuscles": [
+        "Flexores do quadril",
+        "quadríceps"
+      ]
+    },
+    {
+      "id": "roda-abdominal-ab-wheel",
+      "name": "Roda abdominal (ab wheel)",
+      "categoryId": "abdomen",
+      "equipment": "Roda abdominal",
+      "primaryMuscles": [
+        "Reto abdominal",
+        "oblíquos"
+      ],
+      "secondaryMuscles": [
+        "Latíssimo do dorso",
+        "serrátil anterior",
+        "deltoides"
+      ]
+    },
+    {
+      "id": "rollout-com-bola-suica",
+      "name": "Rollout com bola suíça",
+      "categoryId": "abdomen",
+      "equipment": "Bola suíça",
+      "primaryMuscles": [
+        "Reto abdominal",
+        "oblíquos"
+      ],
+      "secondaryMuscles": [
+        "Latíssimo do dorso",
+        "serrátil anterior",
+        "deltoides"
+      ]
+    },
+    {
+      "id": "pallof-press",
+      "name": "Pallof press",
+      "categoryId": "abdomen",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Oblíquos",
+        "transverso abdominal"
+      ],
+      "secondaryMuscles": [
+        "Reto abdominal",
+        "glúteos"
+      ]
+    },
+    {
+      "id": "pallof-press-com-elastico",
+      "name": "Pallof press com elástico",
+      "categoryId": "abdomen",
+      "equipment": "Elástico",
+      "primaryMuscles": [
+        "Oblíquos",
+        "transverso abdominal"
+      ],
+      "secondaryMuscles": [
+        "Reto abdominal",
+        "glúteos"
+      ]
+    },
+    {
+      "id": "l-sit",
+      "name": "L-sit",
+      "categoryId": "abdomen",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Flexores do quadril",
+        "reto abdominal"
+      ],
+      "secondaryMuscles": [
+        "Quadríceps",
+        "tríceps braquial",
+        "estabilizadores escapulares"
+      ]
+    },
+    {
+      "id": "mountain-climber",
+      "name": "Mountain climber",
+      "categoryId": "abdomen",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Flexores do quadril",
+        "core"
+      ],
+      "secondaryMuscles": [
+        "Deltoides",
+        "tríceps braquial",
+        "quadríceps"
+      ]
+    },
+    {
+      "id": "extensao-lombar-no-banco",
+      "name": "Extensão lombar no banco",
+      "categoryId": "lombar",
+      "equipment": "Banco",
+      "primaryMuscles": [
+        "Eretores da coluna (quando há extensão do tronco)"
+      ],
+      "secondaryMuscles": [
+        "Multífidos",
+        "glúteo máximo",
+        "isquiotibiais"
+      ]
+    },
+    {
+      "id": "extensao-lombar-na-maquina",
+      "name": "Extensão lombar na máquina",
+      "categoryId": "lombar",
+      "equipment": "Máquina",
+      "primaryMuscles": [
+        "Eretores da coluna"
+      ],
+      "secondaryMuscles": [
+        "Multífidos"
+      ]
+    },
+    {
+      "id": "superman",
+      "name": "Superman",
+      "categoryId": "lombar",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Eretores da coluna",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Multífidos",
+        "isquiotibiais",
+        "deltoide posterior"
+      ]
+    },
+    {
+      "id": "caminhada-na-esteira",
+      "name": "Caminhada na esteira",
+      "categoryId": "cardio",
+      "equipment": "Esteira",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteos",
+        "panturrilhas"
+      ],
+      "secondaryMuscles": [
+        "Isquiotibiais",
+        "core"
+      ]
+    },
+    {
+      "id": "caminhada-inclinada",
+      "name": "Caminhada inclinada",
+      "categoryId": "cardio",
+      "equipment": "Esteira",
+      "primaryMuscles": [
+        "Glúteo máximo",
+        "quadríceps",
+        "panturrilhas"
+      ],
+      "secondaryMuscles": [
+        "Isquiotibiais",
+        "core"
+      ]
+    },
+    {
+      "id": "corrida-na-esteira",
+      "name": "Corrida na esteira",
+      "categoryId": "cardio",
+      "equipment": "Esteira",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteos",
+        "panturrilhas",
+        "isquiotibiais"
+      ],
+      "secondaryMuscles": [
+        "Flexores do quadril",
+        "core"
+      ]
+    },
+    {
+      "id": "bicicleta-ergometrica",
+      "name": "Bicicleta ergométrica",
+      "categoryId": "cardio",
+      "equipment": "Bicicleta",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Isquiotibiais",
+        "panturrilhas"
+      ]
+    },
+    {
+      "id": "bicicleta-reclinada",
+      "name": "Bicicleta reclinada",
+      "categoryId": "cardio",
+      "equipment": "Bicicleta",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Isquiotibiais",
+        "panturrilhas"
+      ]
+    },
+    {
+      "id": "eliptico-com-bracos-moveis",
+      "name": "Elíptico com braços móveis",
+      "categoryId": "cardio",
+      "equipment": "Elíptico",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteos",
+        "panturrilhas"
+      ],
+      "secondaryMuscles": [
+        "Isquiotibiais",
+        "deltoides",
+        "tríceps braquial",
+        "costas"
+      ]
+    },
+    {
+      "id": "simulador-de-escada",
+      "name": "Simulador de escada",
+      "categoryId": "cardio",
+      "equipment": "Escada ergométrica",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Panturrilhas",
+        "isquiotibiais",
+        "core"
+      ]
+    },
+    {
+      "id": "remo-ergometrico",
+      "name": "Remo ergométrico",
+      "categoryId": "cardio",
+      "equipment": "Remo ergométrico",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo",
+        "latíssimo do dorso"
+      ],
+      "secondaryMuscles": [
+        "Isquiotibiais",
+        "romboides",
+        "bíceps braquial",
+        "eretores da coluna"
+      ]
+    },
+    {
+      "id": "pular-corda",
+      "name": "Pular corda",
+      "categoryId": "cardio",
+      "equipment": "Corda",
+      "primaryMuscles": [
+        "Panturrilhas"
+      ],
+      "secondaryMuscles": [
+        "Quadríceps",
+        "glúteos",
+        "deltoides",
+        "antebraços",
+        "core"
+      ]
+    },
+    {
+      "id": "air-bike",
+      "name": "Air bike",
+      "categoryId": "cardio",
+      "equipment": "Bicicleta",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteos",
+        "deltoides"
+      ],
+      "secondaryMuscles": [
+        "Isquiotibiais",
+        "panturrilhas",
+        "tríceps braquial",
+        "costas"
+      ]
+    },
+    {
+      "id": "skierg",
+      "name": "SkiErg",
+      "categoryId": "cardio",
+      "equipment": "Ergômetro de esqui",
+      "primaryMuscles": [
+        "Latíssimo do dorso",
+        "tríceps braquial",
+        "core"
+      ],
+      "secondaryMuscles": [
+        "Glúteos",
+        "quadríceps",
+        "deltoide posterior"
+      ]
+    },
+    {
+      "id": "polichinelo",
+      "name": "Polichinelo",
+      "categoryId": "cardio",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Panturrilhas",
+        "deltoides",
+        "abdutores do quadril"
+      ],
+      "secondaryMuscles": [
+        "Quadríceps",
+        "adutores do quadril",
+        "core"
+      ]
+    },
+    {
+      "id": "farmer-walk",
+      "name": "Farmer walk",
+      "categoryId": "corpo-inteiro",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Flexores dos dedos",
+        "trapézio",
+        "core (isometria)"
+      ],
+      "secondaryMuscles": [
+        "Glúteos",
+        "quadríceps",
+        "panturrilhas"
+      ]
+    },
+    {
+      "id": "suitcase-carry",
+      "name": "Suitcase carry",
+      "categoryId": "corpo-inteiro",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Flexores dos dedos",
+        "oblíquos",
+        "quadrado lombar"
+      ],
+      "secondaryMuscles": [
+        "Trapézio",
+        "glúteos",
+        "quadríceps"
+      ]
+    },
+    {
+      "id": "overhead-carry",
+      "name": "Overhead carry",
+      "categoryId": "corpo-inteiro",
+      "equipment": "Kettlebell",
+      "primaryMuscles": [
+        "Deltoides",
+        "tríceps braquial",
+        "core (estabilização)"
+      ],
+      "secondaryMuscles": [
+        "Trapézio",
+        "serrátil anterior",
+        "glúteos"
+      ]
+    },
+    {
+      "id": "kettlebell-swing",
+      "name": "Kettlebell swing",
+      "categoryId": "corpo-inteiro",
+      "equipment": "Kettlebell",
+      "primaryMuscles": [
+        "Glúteo máximo",
+        "isquiotibiais"
+      ],
+      "secondaryMuscles": [
+        "Eretores da coluna",
+        "core",
+        "flexores dos dedos"
+      ]
+    },
+    {
+      "id": "turkish-get-up",
+      "name": "Turkish get-up",
+      "categoryId": "corpo-inteiro",
+      "equipment": "Kettlebell",
+      "primaryMuscles": [
+        "Core",
+        "deltoides",
+        "glúteos (estabilização e movimento)"
+      ],
+      "secondaryMuscles": [
+        "Quadríceps",
+        "tríceps braquial",
+        "manguito rotador"
+      ]
+    },
+    {
+      "id": "thruster",
+      "name": "Thruster",
+      "categoryId": "corpo-inteiro",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo",
+        "deltoides"
+      ],
+      "secondaryMuscles": [
+        "Tríceps braquial",
+        "core"
+      ]
+    },
+    {
+      "id": "push-press",
+      "name": "Push press",
+      "categoryId": "corpo-inteiro",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Deltoides",
+        "tríceps braquial",
+        "quadríceps",
+        "glúteo máximo"
+      ],
+      "secondaryMuscles": [
+        "Trapézio",
+        "serrátil anterior",
+        "core"
+      ]
+    },
+    {
+      "id": "clean-arremesso-ate-os-ombros",
+      "name": "Clean (arremesso até os ombros)",
+      "categoryId": "corpo-inteiro",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo",
+        "trapézio"
+      ],
+      "secondaryMuscles": [
+        "Isquiotibiais",
+        "eretores da coluna",
+        "core"
+      ]
+    },
+    {
+      "id": "power-clean",
+      "name": "Power clean",
+      "categoryId": "corpo-inteiro",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo",
+        "trapézio"
+      ],
+      "secondaryMuscles": [
+        "Isquiotibiais",
+        "eretores da coluna",
+        "core"
+      ]
+    },
+    {
+      "id": "snatch-arranco",
+      "name": "Snatch (arranco)",
+      "categoryId": "corpo-inteiro",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo",
+        "trapézio"
+      ],
+      "secondaryMuscles": [
+        "Isquiotibiais",
+        "deltoides",
+        "core"
+      ]
+    },
+    {
+      "id": "clean-and-jerk-arremesso",
+      "name": "Clean and jerk (arremesso)",
+      "categoryId": "corpo-inteiro",
+      "equipment": "Barra",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo",
+        "deltoides",
+        "trapézio"
+      ],
+      "secondaryMuscles": [
+        "Tríceps braquial",
+        "isquiotibiais",
+        "core"
+      ]
+    },
+    {
+      "id": "burpee-com-flexao",
+      "name": "Burpee com flexão",
+      "categoryId": "corpo-inteiro",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo",
+        "peitoral maior",
+        "tríceps braquial"
+      ],
+      "secondaryMuscles": [
+        "Deltoides",
+        "panturrilhas",
+        "core"
+      ]
+    },
+    {
+      "id": "salto-na-caixa",
+      "name": "Salto na caixa",
+      "categoryId": "corpo-inteiro",
+      "equipment": "Caixa",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo",
+        "panturrilhas"
+      ],
+      "secondaryMuscles": [
+        "Isquiotibiais",
+        "core"
+      ]
+    },
+    {
+      "id": "agachamento-com-salto",
+      "name": "Agachamento com salto",
+      "categoryId": "corpo-inteiro",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo",
+        "panturrilhas"
+      ],
+      "secondaryMuscles": [
+        "Isquiotibiais",
+        "core"
+      ]
+    },
+    {
+      "id": "slam-com-medicine-ball",
+      "name": "Slam com medicine ball",
+      "categoryId": "corpo-inteiro",
+      "equipment": "Medicine ball",
+      "primaryMuscles": [
+        "Latíssimo do dorso",
+        "reto abdominal",
+        "oblíquos"
+      ],
+      "secondaryMuscles": [
+        "Deltoides",
+        "glúteos",
+        "quadríceps"
+      ]
+    },
+    {
+      "id": "empurrar-treno",
+      "name": "Empurrar trenó",
+      "categoryId": "corpo-inteiro",
+      "equipment": "Trenó",
+      "primaryMuscles": [
+        "Quadríceps",
+        "glúteo máximo",
+        "panturrilhas"
+      ],
+      "secondaryMuscles": [
+        "Core",
+        "deltoides",
+        "tríceps braquial"
+      ]
+    },
+    {
+      "id": "puxar-treno-caminhando-para-tras",
+      "name": "Puxar trenó caminhando para trás",
+      "categoryId": "corpo-inteiro",
+      "equipment": "Trenó",
+      "primaryMuscles": [
+        "Quadríceps"
+      ],
+      "secondaryMuscles": [
+        "Glúteos",
+        "panturrilhas",
+        "core"
+      ]
+    },
+    {
+      "id": "cordas-navais-ondas-alternadas",
+      "name": "Cordas navais (ondas alternadas)",
+      "categoryId": "corpo-inteiro",
+      "equipment": "Cordas",
+      "primaryMuscles": [
+        "Deltoides",
+        "músculos dos braços",
+        "core"
+      ],
+      "secondaryMuscles": [
+        "Trapézio",
+        "serrátil anterior",
+        "glúteos"
+      ]
+    },
+    {
+      "id": "bear-crawl",
+      "name": "Bear crawl",
+      "categoryId": "corpo-inteiro",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Core",
+        "deltoides",
+        "serrátil anterior"
+      ],
+      "secondaryMuscles": [
+        "Quadríceps",
+        "flexores do quadril",
+        "tríceps braquial"
+      ]
+    },
+    {
+      "id": "rotacao-externa-com-elastico",
+      "name": "Rotação externa com elástico",
+      "categoryId": "manguito-rotador",
+      "equipment": "Elástico",
+      "primaryMuscles": [
+        "Infraespinal",
+        "redondo menor"
+      ],
+      "secondaryMuscles": [
+        "Deltoide posterior"
+      ]
+    },
+    {
+      "id": "rotacao-externa-na-polia",
+      "name": "Rotação externa na polia",
+      "categoryId": "manguito-rotador",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Infraespinal",
+        "redondo menor"
+      ],
+      "secondaryMuscles": [
+        "Deltoide posterior"
+      ]
+    },
+    {
+      "id": "rotacao-externa-deitado-de-lado",
+      "name": "Rotação externa deitado de lado",
+      "categoryId": "manguito-rotador",
+      "equipment": "Halteres",
+      "primaryMuscles": [
+        "Infraespinal",
+        "redondo menor"
+      ],
+      "secondaryMuscles": [
+        "Deltoide posterior"
+      ]
+    },
+    {
+      "id": "rotacao-interna-na-polia",
+      "name": "Rotação interna na polia",
+      "categoryId": "manguito-rotador",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Subescapular"
+      ],
+      "secondaryMuscles": [
+        "Peitoral maior",
+        "latíssimo do dorso",
+        "redondo maior"
+      ]
+    },
+    {
+      "id": "rotacao-interna-com-elastico",
+      "name": "Rotação interna com elástico",
+      "categoryId": "manguito-rotador",
+      "equipment": "Elástico",
+      "primaryMuscles": [
+        "Subescapular"
+      ],
+      "secondaryMuscles": [
+        "Peitoral maior",
+        "latíssimo do dorso",
+        "redondo maior"
+      ]
+    },
+    {
+      "id": "flexao-escapular-push-up-plus",
+      "name": "Flexão escapular (push-up plus)",
+      "categoryId": "escapula",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Serrátil anterior"
+      ],
+      "secondaryMuscles": [
+        "Peitoral maior",
+        "core"
+      ]
+    },
+    {
+      "id": "flexao-de-quadril-na-polia",
+      "name": "Flexão de quadril na polia",
+      "categoryId": "flexores-quadril",
+      "equipment": "Polia",
+      "primaryMuscles": [
+        "Iliopsoas",
+        "reto femoral"
+      ],
+      "secondaryMuscles": [
+        "Sartório",
+        "tensor da fáscia lata",
+        "core"
+      ]
+    },
+    {
+      "id": "marcha-resistida-com-elastico",
+      "name": "Marcha resistida com elástico",
+      "categoryId": "flexores-quadril",
+      "equipment": "Elástico",
+      "primaryMuscles": [
+        "Iliopsoas",
+        "reto femoral"
+      ],
+      "secondaryMuscles": [
+        "Sartório",
+        "core"
+      ]
+    },
+    {
+      "id": "elevacao-da-ponta-dos-pes-na-parede",
+      "name": "Elevação da ponta dos pés na parede",
+      "categoryId": "tornozelo",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Tibial anterior"
+      ],
+      "secondaryMuscles": [
+        "Extensores dos dedos"
+      ]
+    },
+    {
+      "id": "dorsiflexao-com-elastico",
+      "name": "Dorsiflexão com elástico",
+      "categoryId": "tornozelo",
+      "equipment": "Elástico",
+      "primaryMuscles": [
+        "Tibial anterior"
+      ],
+      "secondaryMuscles": [
+        "Extensores dos dedos"
+      ]
+    },
+    {
+      "id": "inversao-do-tornozelo-com-elastico",
+      "name": "Inversão do tornozelo com elástico",
+      "categoryId": "tornozelo",
+      "equipment": "Elástico",
+      "primaryMuscles": [
+        "Tibial posterior",
+        "tibial anterior"
+      ],
+      "secondaryMuscles": [
+        "Outros inversores do pé"
+      ]
+    },
+    {
+      "id": "eversao-do-tornozelo-com-elastico",
+      "name": "Eversão do tornozelo com elástico",
+      "categoryId": "tornozelo",
+      "equipment": "Elástico",
+      "primaryMuscles": [
+        "Fibulares longo e curto"
+      ],
+      "secondaryMuscles": [
+        "Fibular terceiro"
+      ]
+    },
+    {
+      "id": "flexao-cervical-isometrica-leve",
+      "name": "Flexão cervical isométrica leve",
+      "categoryId": "pescoco",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Flexores cervicais"
+      ],
+      "secondaryMuscles": [
+        "Esternocleidomastóideo"
+      ]
+    },
+    {
+      "id": "extensao-cervical-isometrica-leve",
+      "name": "Extensão cervical isométrica leve",
+      "categoryId": "pescoco",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Extensores cervicais"
+      ],
+      "secondaryMuscles": [
+        "Trapézio superior"
+      ]
+    },
+    {
+      "id": "inclinacao-cervical-isometrica-leve",
+      "name": "Inclinação cervical isométrica leve",
+      "categoryId": "pescoco",
+      "equipment": "Peso corporal",
+      "primaryMuscles": [
+        "Flexores laterais cervicais"
+      ],
+      "secondaryMuscles": [
+        "Esternocleidomastóideo",
+        "escalenos"
+      ]
+    }
+  ]
+}

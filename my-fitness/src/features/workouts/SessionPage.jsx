@@ -10,6 +10,8 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Button from '../../components/ui/Button.jsx';
 import Card from '../../components/ui/Card.jsx';
+import Input from '../../components/ui/Input.jsx';
+import { summarizeSet, trackingFields } from './tracking.js';
 import { db } from '../../db/database.js';
 import RestTimer from './RestTimer.jsx';
 import {
@@ -32,24 +34,17 @@ function SetRow({
   onRemoveExtra,
   canRemoveUnsaved,
 }) {
-  const defaultWeight =
-    savedSet !== undefined
-      ? String(savedSet.weightKg)
-      : exercise.referenceWeightKg !== null && exercise.referenceWeightKg !== undefined
-        ? String(exercise.referenceWeightKg)
-        : '0';
-
-  const [weightInput, setWeightInput] = useState(defaultWeight);
-  const [repsInput, setRepsInput] = useState(
-    savedSet?.reps !== undefined && savedSet?.reps !== null ? String(savedSet.reps) : '',
-  );
+  const fields = trackingFields(exercise.trackingMode);
+  const [values, setValues] = useState(() => ({
+    weightKg: String(savedSet?.weightKg ?? (savedSet ? '' : exercise.referenceWeightKg ?? '')),
+    reps: String(savedSet?.reps ?? ''),
+    durationSeconds: String(savedSet?.durationSeconds ?? ''),
+    distanceMeters: String(savedSet?.distanceMeters ?? ''),
+  }));
   const [saving, setSaving] = useState(false);
-
-  const isDirty =
-    !savedSet ||
-    String(savedSet.weightKg) !== String(parseDecimalInput(weightInput) ?? '') ||
-    String(savedSet.reps ?? '') !== String(repsInput.trim());
-
+  const isDirty = !savedSet || Object.entries(values).some(([key, value]) =>
+    String(savedSet[key] ?? '') !== value.trim().replace(',', '.'),
+  );
   async function handleSaveSet() {
     onError('');
     setSaving(true);
@@ -60,8 +55,8 @@ function SetRow({
         sessionExerciseId: exercise.sessionExerciseId,
         exerciseId: exercise.exerciseId,
         setNumber,
-        weightKg: parseDecimalInput(weightInput),
-        reps: repsInput.trim() === '' ? null : Number(repsInput),
+        ...values,
+        weightKg: parseDecimalInput(values.weightKg),
         completed: true,
       });
       onSaved?.();
@@ -86,31 +81,19 @@ function SetRow({
   }
 
   return (
-    <div className="grid grid-cols-[2.25rem_1fr_1fr_auto_auto] items-center gap-2">
-      <span className="text-center text-sm font-semibold text-muted tabular-nums">
-        {setNumber}
-      </span>
-
-      <input
-        aria-label={`Carga da série ${setNumber} em kg`}
-        inputMode="decimal"
-        placeholder="0"
-        disabled={disabled || saving}
-        value={weightInput}
-        onChange={(e) => setWeightInput(e.target.value)}
-        className="min-w-0 w-full rounded-control border border-border bg-surface-elevated px-2.5 text-base text-text tabular-nums focus-visible:outline-2 focus-visible:outline-primary"
-      />
-
-      <input
-        aria-label={`Repetições da série ${setNumber}`}
-        inputMode="numeric"
-        placeholder={String(exercise.targetReps || '10')}
-        disabled={disabled || saving}
-        value={repsInput}
-        onChange={(e) => setRepsInput(e.target.value)}
-        className="min-w-0 w-full rounded-control border border-border bg-surface-elevated px-2.5 text-base text-text tabular-nums focus-visible:outline-2 focus-visible:outline-primary"
-      />
-
+    <div className="grid gap-2 rounded-control border border-border p-2">
+      <span className="text-sm font-semibold text-muted">Série {setNumber}</span>
+      <div className="grid grid-cols-2 gap-2">
+        {[
+          ['weightKg', 'Carga (kg)', 'decimal', true],
+          ['reps', 'Repetições', 'numeric', fields.reps],
+          ['durationSeconds', 'Duração (s)', 'numeric', fields.duration],
+          ['distanceMeters', 'Distância (m)', 'decimal', fields.distance],
+        ].filter(([, , , enabled]) => enabled).map(([key, label, inputMode]) => (
+          <Input key={key} label={label} inputMode={inputMode} disabled={disabled || saving}
+            value={values[key]} onChange={(event) => setValues({ ...values, [key]: event.target.value })} />
+        ))}
+      </div>
       <Button
         tone={savedSet && !isDirty ? 'secondary' : 'primary'}
         disabled={disabled || saving}
@@ -363,32 +346,17 @@ export default function SessionPage() {
                 </p>
                 <h2 className="text-xl font-semibold text-text">{currentExercise.name}</h2>
                 <p className="text-sm text-muted">
-                  Meta: {currentExercise.targetSets} séries · {currentExercise.targetReps} reps
-                  {currentExercise.referenceWeightKg !== null &&
-                  currentExercise.referenceWeightKg !== undefined
-                    ? ` · Ref: ${currentExercise.referenceWeightKg} kg`
-                    : ''}
-                </p>
-                <p className="text-xs text-muted">
-                  Use 0 kg para exercícios com peso corporal.
+                  Meta: {currentExercise.targetSets} séries · {summarizeSet({ reps: currentExercise.targetReps, durationSeconds: currentExercise.targetDurationSeconds, distanceMeters: currentExercise.targetDistanceMeters, weightKg: currentExercise.referenceWeightKg })}
                 </p>
               </div>
 
               <div className="grid gap-2">
-                <div className="grid grid-cols-[2.25rem_1fr_1fr_auto_auto] gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
-                  <span className="text-center">Série</span>
-                  <span>kg</span>
-                  <span>reps</span>
-                  <span className="px-2 text-center">Feita</span>
-                  <span className="w-10" aria-hidden="true" />
-                </div>
-
                 {Array.from({ length: totalRows }, (_, i) => {
                   const setNumber = i + 1;
                   const savedSet = savedSetByNumber.get(setNumber);
                   return (
                     <SetRow
-                      key={`${currentExercise.sessionExerciseId}-${setNumber}-${savedSet?.id || 'new'}-${savedSet?.weightKg ?? ''}-${savedSet?.reps ?? ''}`}
+                      key={`${currentExercise.sessionExerciseId}-${setNumber}-${savedSet?.id || 'new'}-${savedSet?.weightKg ?? ''}-${savedSet?.reps ?? ''}-${savedSet?.durationSeconds ?? ''}-${savedSet?.distanceMeters ?? ''}`}
                       sessionId={session.id}
                       exercise={currentExercise}
                       setNumber={setNumber}

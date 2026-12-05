@@ -12,11 +12,12 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Button from '../../components/ui/Button.jsx';
 import Card from '../../components/ui/Card.jsx';
 import Input from '../../components/ui/Input.jsx';
 import { db } from '../../db/database.js';
+import { summarizeSet } from './tracking.js';
 import {
   createExercise,
   deleteExercise,
@@ -24,20 +25,29 @@ import {
   formatLocalDatePtBr,
   formatTimePtBr,
   formatWeekdays,
+  routineForWeekday,
   setExerciseArchived,
   setRoutineArchived,
   startWorkoutSession,
   updateExercise,
+  WEEK_DAYS,
 } from './workoutService.js';
 
 export default function WorkoutsPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const activeSession = useLiveQuery(
     () => db.workoutSessions.where('status').equals('active').first(),
     [],
   );
   const routines = useLiveQuery(() => db.routines.toArray(), []);
+  const [selectedWeekday, setSelectedWeekday] = useState(() => {
+    const day = Number(searchParams.get('dia'));
+    return Number.isInteger(day) && day >= 1 && day <= 7 ? day : new Date().getDay() || 7;
+  });
+  const weeklyRoutine = routineForWeekday(routines || [], selectedWeekday);
+  const weeklyRoute = weeklyRoutine ? `/treinos/fichas/${weeklyRoutine.id}` : `/treinos/fichas/novo?dia=${selectedWeekday}`;
   const exercises = useLiveQuery(() => db.exercises.toArray(), []);
   const historySessions = useLiveQuery(
     async () => {
@@ -189,13 +199,26 @@ export default function WorkoutsPage() {
       <header className="flex items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold tracking-tight">Treinos</h1>
         <Link
-          to="/treinos/fichas/novo"
+          to={weeklyRoute}
           className="inline-flex items-center justify-center gap-1.5 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
-          Ficha
+          {weeklyRoutine ? 'Editar ficha' : 'Montar treino'}
         </Link>
       </header>
+
+      <Card className="space-y-3">
+        <h2 className="font-semibold">Ficha semanal</h2>
+        <div role="group" aria-label="Dia da semana" className="grid grid-cols-7 gap-1">
+          {WEEK_DAYS.map((day, index) => (
+            <button key={day} type="button" aria-label={day} aria-pressed={selectedWeekday === index + 1} onClick={() => setSelectedWeekday(index + 1)} className="rounded-control bg-surface-elevated text-xs aria-pressed:bg-primary aria-pressed:text-on-primary">
+              {day.slice(0, 3)}
+            </button>
+          ))}
+        </div>
+        <p>{weeklyRoutine?.name ?? 'Dia livre'}</p>
+        {weeklyRoutine?.exercises.length > 0 && <Button disabled={Boolean(activeSession || startingRoutineId)} onClick={() => handleStartRoutine(weeklyRoutine.id)}>Iniciar treino</Button>}
+      </Card>
 
       {errorMessage && (
         <div
@@ -264,7 +287,7 @@ export default function WorkoutsPage() {
               Nenhuma ficha cadastrada ainda. Crie sua primeira ficha para iniciar um treino.
             </p>
             <Link
-              to="/treinos/fichas/novo"
+              to={weeklyRoute}
               className="inline-flex items-center justify-center gap-2 rounded-control bg-primary px-4 py-2 font-semibold text-on-primary hover:bg-primary-hover"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
@@ -604,10 +627,7 @@ export default function WorkoutsPage() {
                                     <li key={s.id} className="flex justify-between">
                                       <span>Série {s.setNumber}</span>
                                       <span className="text-text">
-                                        {s.weightKg === 0
-                                          ? 'Peso corporal (0 kg)'
-                                          : `${s.weightKg} kg`}{' '}
-                                        × {s.reps ?? '-'} reps {s.completed ? '✓' : ''}
+                                        {summarizeSet(s)} {s.completed ? '✓' : ''}
                                       </span>
                                     </li>
                                   ))}

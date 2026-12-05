@@ -3,6 +3,8 @@ import { initializeSettings, SETTINGS_ID } from '../db/seed.js'
 import { meals, units } from '../features/nutrition/nutritionService.js'
 import { goalLabels } from '../features/settings/settingsService.js'
 import { isLocalDate } from '../utils/date.js'
+import { getCatalogExercise } from '../features/workouts/exerciseCatalog.js'
+import { TRACKING_MODES, trackingFields } from '../features/workouts/tracking.js'
 
 export const APP_VERSION = '1.0.0'
 export const MAX_BACKUP_SIZE = 10 * 1024 * 1024
@@ -26,7 +28,7 @@ const validate = {
     && ['active', 'completed', 'cancelled'].includes(row.status) && Array.isArray(row.exercises)
     && (row.status === 'active' ? row.endedAt === null : timestamp(row.endedAt) && row.endedAt >= row.startedAt),
   workoutSets: (row) => nonempty(row.sessionId) && nonempty(row.sessionExerciseId) && nonempty(row.exerciseId) && positiveInt(row.setNumber)
-    && nonnegative(row.weightKg) && typeof row.completed === 'boolean' && (row.completed ? positiveInt(row.reps) : optional(positiveInt)(row.reps)),
+    && optional(nonnegative)(row.weightKg) && typeof row.completed === 'boolean',
   foodEntries: (row) => isLocalDate(row.date) && Object.hasOwn(meals, row.mealType) && Object.hasOwn(units, row.unit)
     && nonempty(row.name) && positive(row.quantity) && nonnegative(row.calories) && timestamp(row.createdAt)
     && ['proteinG', 'carbsG', 'fatG'].every((key) => optional(nonnegative)(row[key])),
@@ -47,8 +49,12 @@ function indexBy(rows, key, label) {
 }
 
 function checkTargets(item) {
-  return object(item) && nonempty(item.exerciseId) && positiveInt(item.targetSets)
-    && (nonempty(item.targetReps) || positiveInt(item.targetReps))
+  if (!object(item) || !Object.hasOwn(TRACKING_MODES, item.trackingMode ?? 'reps-load')) return false
+  const fields = trackingFields(item.trackingMode)
+  return nonempty(item.exerciseId) && positiveInt(item.targetSets)
+    && (!fields.reps || nonempty(item.targetReps) || positiveInt(item.targetReps))
+    && (!fields.duration || positiveInt(item.targetDurationSeconds))
+    && (!fields.distance || positive(item.targetDistanceMeters))
     && optional(nonnegative)(item.referenceWeightKg) && optional(nonnegative)(item.restSeconds)
 }
 
@@ -70,9 +76,10 @@ export function validateBackup(backup) {
   }
   indexBy(data.weightEntries, (row) => row.date, 'datas de peso')
   indexBy(data.workoutSets, (row) => JSON.stringify([row.sessionId, row.sessionExerciseId, row.setNumber]), 'séries')
+  const knownExercise = (id) => indexes.exercises.has(id) || getCatalogExercise(id) !== undefined
 
   for (const routine of data.routines) {
-    if (!routine.exercises.every((item) => checkTargets(item) && nonempty(item.id) && indexes.exercises.has(item.exerciseId))) {
+    if (!routine.exercises.every((item) => checkTargets(item) && nonempty(item.id) && knownExercise(item.exerciseId))) {
       throw new Error('Uma ficha contém exercícios inválidos.')
     }
     indexBy(routine.exercises, (item) => item.id, 'exercícios da ficha')
@@ -81,7 +88,7 @@ export function validateBackup(backup) {
   const snapshots = new Map()
   for (const session of data.workoutSessions) {
     if (!indexes.routines.has(session.routineId) || !session.exercises.every((item) => checkTargets(item)
-      && nonempty(item.sessionExerciseId) && nonempty(item.name) && indexes.exercises.has(item.exerciseId))) {
+      && nonempty(item.sessionExerciseId) && nonempty(item.name) && knownExercise(item.exerciseId))) {
       throw new Error('Uma sessão contém referências inválidas.')
     }
     snapshots.set(session.id, indexBy(session.exercises, (item) => item.sessionExerciseId, 'exercícios da sessão'))
@@ -89,8 +96,13 @@ export function validateBackup(backup) {
   if (data.workoutSessions.filter((session) => session.status === 'active').length > 1) {
     throw new Error('O backup contém mais de uma sessão ativa.')
   }
-  if (data.workoutSets.some((set) => snapshots.get(set.sessionId)?.get(set.sessionExerciseId)?.exerciseId !== set.exerciseId)) {
-    throw new Error('Uma série não pertence ao exercício indicado na sessão.')
+  for (const set of data.workoutSets) {
+    const exercise = snapshots.get(set.sessionId)?.get(set.sessionExerciseId)
+    if (exercise?.exerciseId !== set.exerciseId) throw new Error('Uma série não pertence ao exercício indicado na sessão.')
+    const fields = trackingFields(exercise.trackingMode)
+    const valid = (value, check, required) => required && set.completed ? check(value) : optional(check)(value)
+    if (!valid(set.reps, positiveInt, fields.reps) || !valid(set.durationSeconds, positiveInt, fields.duration)
+      || !valid(set.distanceMeters, positive, fields.distance)) throw new Error('Uma série contém valores inválidos.')
   }
   return backup
 }

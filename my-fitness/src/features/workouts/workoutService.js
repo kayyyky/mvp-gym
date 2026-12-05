@@ -1,5 +1,7 @@
 import { db } from '../../db/database.js';
 import { localDate } from '../../utils/date.js';
+import { getCatalogExercise } from './exerciseCatalog.js';
+import { TRACKING_MODES, trackingFields } from './tracking.js';
 
 export const WEEKDAY_OPTIONS = [
   { value: 0, short: 'D', label: 'Dom' },
@@ -101,9 +103,13 @@ function normalizeRoutineExercises(exercises = []) {
       throw new Error('Cada item da ficha precisa referenciar um exercício.');
     }
     const targetSets = normalizePositiveInt(item.targetSets ?? 3, 'o número de séries');
-    const targetReps = String(item.targetReps ?? '').trim();
-    if (!targetReps) {
-      throw new Error('Informe a meta de repetições.');
+    const trackingMode = item.trackingMode ?? 'reps-load';
+    if (!Object.hasOwn(TRACKING_MODES, trackingMode)) throw new Error('Modo de registro inválido.');
+    const fields = trackingFields(trackingMode);
+    const targetReps = fields.reps ? String(item.targetReps ?? '').trim() : null;
+    const repsMatch = targetReps?.match(/^([1-9]\d*)(?:\s*[-–]\s*([1-9]\d*))?$/);
+    if (fields.reps && (!repsMatch || (repsMatch[2] && Number(repsMatch[1]) > Number(repsMatch[2])))) {
+      throw new Error('Informe uma meta de repetições positiva (ex.: 10 ou 8-12).');
     }
     const referenceWeightKg = normalizeWeight(item.referenceWeightKg, { allowNull: true });
     const restSeconds = normalizePositiveInt(item.restSeconds, 'o tempo de descanso', {
@@ -116,10 +122,34 @@ function normalizeRoutineExercises(exercises = []) {
       exerciseId: item.exerciseId,
       targetSets,
       targetReps,
+      trackingMode,
+      targetDurationSeconds: fields.duration ? normalizePositiveInt(item.targetDurationSeconds, 'a duração em segundos') : null,
+      targetDistanceMeters: fields.distance ? normalizePositiveDistance(item.targetDistanceMeters) : null,
       referenceWeightKg,
       restSeconds,
     };
   });
+}
+
+function normalizePositiveDistance(value, allowNull = false) {
+  const meters = parseDecimalInput(value);
+  if (meters === null && allowNull) return null;
+  if (!Number.isFinite(meters) || meters <= 0) throw new Error('Informe uma distância positiva em metros.');
+  return meters;
+}
+
+export const WEEK_DAYS = ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo'];
+
+export function routineForWeekday(routines, weekday) {
+  return routines.find((routine) => !routine.archived && routine.weekday === weekday)
+    ?? routines.find((routine) => !routine.archived && routine.weekdays?.includes(weekday % 7));
+}
+
+async function ensureExercisesExist(exercises, database) {
+  const customIds = [...new Set(exercises.map(({ exerciseId }) => exerciseId).filter((id) => !getCatalogExercise(id)))];
+  if ((await database.exercises.bulkGet(customIds)).some((exercise) => !exercise)) {
+    throw new Error('Um exercício da ficha não está disponível na biblioteca.');
+  }
 }
 
 // --- F2-01: Exercises ---
@@ -231,10 +261,11 @@ export async function deleteExercise(id, database = db) {
 // --- F2-02: Routines ---
 
 export async function createRoutine(
-  { name, weekdays = [], exercises = [] },
+  { name, weekday, weekdays = [], exercises = [] },
   database = db,
 ) {
-  const trimmedName = String(name ?? '').trim();
+  if (weekday !== undefined && (!Number.isInteger(weekday) || weekday < 1 || weekday > 7)) throw new Error('Dia da semana inválido.');
+  const trimmedName = String(name ?? '').trim() || (weekday ? WEEK_DAYS[weekday - 1] : '');
   if (!trimmedName) {
     throw new Error('Informe o nome da ficha.');
   }
@@ -242,24 +273,31 @@ export async function createRoutine(
   const routine = {
     id: crypto.randomUUID(),
     name: trimmedName,
-    weekdays: normalizeWeekdays(weekdays),
+    weekdays: weekday ? [weekday % 7] : normalizeWeekdays(weekdays),
+    ...(weekday ? { weekday } : {}),
     archived: false,
     exercises: normalizeRoutineExercises(exercises),
   };
 
-  await database.routines.add(routine);
-  return routine;
+  return database.transaction('rw', [database.routines, database.exercises], async () => {
+    if (weekday && routineForWeekday(await database.routines.toArray(), weekday)) {
+      throw new Error('Já existe uma ficha para este dia. Abra a ficha para editar.');
+    }
+    await ensureExercisesExist(routine.exercises, database);
+    await database.routines.add(routine);
+    return routine;
+  });
 }
 
 export async function updateRoutine(id, patch, database = db) {
-  return database.transaction('rw', database.routines, async () => {
+  return database.transaction('rw', [database.routines, database.exercises], async () => {
     const existing = await database.routines.get(id);
     if (!existing) {
       throw new Error('Ficha não encontrada.');
     }
 
     const nextName =
-      patch.name !== undefined ? String(patch.name).trim() : existing.name;
+      patch.name !== undefined ? String(patch.name).trim() || (existing.weekday ? WEEK_DAYS[existing.weekday - 1] : '') : existing.name;
     if (!nextName) {
       throw new Error('Informe o nome da ficha.');
     }
@@ -268,7 +306,7 @@ export async function updateRoutine(id, patch, database = db) {
       ...existing,
       name: nextName,
       weekdays:
-        patch.weekdays !== undefined
+        patch.weekdays !== undefined && !existing.weekday
           ? normalizeWeekdays(patch.weekdays)
           : existing.weekdays,
       exercises:
@@ -277,6 +315,7 @@ export async function updateRoutine(id, patch, database = db) {
           : existing.exercises,
     };
 
+    if (patch.exercises !== undefined) await ensureExercisesExist(updated.exercises, database);
     await database.routines.put(updated);
     return updated;
   });
@@ -287,6 +326,10 @@ export async function setRoutineArchived(id, archived, database = db) {
     const existing = await database.routines.get(id);
     if (!existing) {
       throw new Error('Ficha não encontrada.');
+    }
+    if (!archived && existing.weekday) {
+      const otherRoutines = (await database.routines.toArray()).filter((routine) => routine.id !== id);
+      if (routineForWeekday(otherRoutines, existing.weekday)) throw new Error('Já existe uma ficha ativa para este dia.');
     }
     const updated = { ...existing, archived: Boolean(archived) };
     await database.routines.put(updated);
@@ -361,15 +404,21 @@ export async function startWorkoutSession(
       }
 
       const snapshotExercises = (routine.exercises || []).map((item, index) => {
-        const catalogEx = exerciseMap.get(item.exerciseId);
+        const catalogEx = getCatalogExercise(item.exerciseId) ?? exerciseMap.get(item.exerciseId);
         return {
           sessionExerciseId: crypto.randomUUID(),
           exerciseId: item.exerciseId,
           name: catalogEx?.name || 'Exercício sem nome',
           muscleGroup: catalogEx?.muscleGroup || '',
           equipment: catalogEx?.equipment || '',
+          categoryId: catalogEx?.categoryId ?? null,
+          primaryMuscles: catalogEx?.primaryMuscles ?? [],
+          secondaryMuscles: catalogEx?.secondaryMuscles ?? [],
           targetSets: item.targetSets,
           targetReps: item.targetReps,
+          trackingMode: item.trackingMode ?? 'reps-load',
+          targetDurationSeconds: item.targetDurationSeconds ?? null,
+          targetDistanceMeters: item.targetDistanceMeters ?? null,
           referenceWeightKg: item.referenceWeightKg ?? null,
           restSeconds: item.restSeconds ?? null,
           order: index + 1,
@@ -494,6 +543,8 @@ export async function saveWorkoutSet(
     setNumber,
     weightKg,
     reps,
+    durationSeconds,
+    distanceMeters,
     completed = true,
   },
   database = db,
@@ -503,11 +554,7 @@ export async function saveWorkoutSet(
   }
 
   const normalizedSetNumber = normalizePositiveInt(setNumber, 'o número da série');
-  const normalizedWeight = normalizeWeight(weightKg);
   const isCompleted = Boolean(completed);
-  const normalizedReps = normalizePositiveInt(reps, 'as repetições', {
-    allowNull: !isCompleted,
-  });
 
   return database.transaction(
     'rw',
@@ -527,6 +574,10 @@ export async function saveWorkoutSet(
       if (snapshotExercise.exerciseId !== exerciseId) {
         throw new Error('O exercício informado não corresponde ao item da sessão.');
       }
+      const mode = snapshotExercise.trackingMode ?? 'reps-load';
+      const fields = trackingFields(mode);
+      const normalizedWeight = normalizeWeight(weightKg, { allowNull: true });
+      const normalizedReps = fields.reps ? normalizePositiveInt(reps, 'as repetições', { allowNull: !isCompleted }) : null;
 
       const existingById = id ? await database.workoutSets.get(id) : null;
       if (existingById) {
@@ -564,6 +615,9 @@ export async function saveWorkoutSet(
         setNumber: normalizedSetNumber,
         weightKg: normalizedWeight,
         reps: normalizedReps,
+        trackingMode: mode,
+        durationSeconds: fields.duration ? normalizePositiveInt(durationSeconds, 'a duração em segundos', { allowNull: !isCompleted }) : null,
+        distanceMeters: fields.distance ? normalizePositiveDistance(distanceMeters, !isCompleted) : null,
         completed: isCompleted,
       };
 
