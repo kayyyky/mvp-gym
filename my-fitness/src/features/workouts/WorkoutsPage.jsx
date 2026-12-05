@@ -17,6 +17,7 @@ import Button from '../../components/ui/Button.jsx';
 import Card from '../../components/ui/Card.jsx';
 import Input from '../../components/ui/Input.jsx';
 import { db } from '../../db/database.js';
+import WorkoutTabs from './WorkoutTabs.jsx';
 import { summarizeSet } from './tracking.js';
 import {
   createExercise,
@@ -206,6 +207,7 @@ export default function WorkoutsPage() {
           {weeklyRoutine ? 'Editar ficha' : 'Montar treino'}
         </Link>
       </header>
+      <WorkoutTabs />
 
       <section
         aria-labelledby="weekly-schedule-heading"
@@ -727,7 +729,7 @@ export default function WorkoutsPage() {
                           className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full border border-border bg-surface-elevated px-3 py-2 text-xs font-semibold text-text"
                         >
                           <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
-                          Editar séries
+                          {session.status === 'completed' ? 'Ver resumo e séries' : 'Ver séries'}
                         </Link>
                         <Button
                           tone="danger"

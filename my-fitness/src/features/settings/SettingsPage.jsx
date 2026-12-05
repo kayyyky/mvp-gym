@@ -1,14 +1,15 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
+import { version as appVersion } from '../../../package.json'
 import Button from '../../components/ui/Button.jsx'
 import Card from '../../components/ui/Card.jsx'
 import Input from '../../components/ui/Input.jsx'
 import { db } from '../../db/database.js'
 import { SETTINGS_ID } from '../../db/seed.js'
-import { APP_VERSION } from '../../services/backupService.js'
-import BackupPanel from './BackupPanel.jsx'
 import { goalLabels, saveSettings } from './settingsService.js'
 import { readTransparencyPreference, setTransparencyPreference } from './transparencyPreference.js'
+
+const BackupPanel = lazy(() => import('./BackupPanel.jsx'))
 
 export default function SettingsPage() {
   const current = useLiveQuery(() => db.settings.get(SETTINGS_ID))
@@ -57,8 +58,8 @@ export default function SettingsPage() {
           }} />
         </label>
       </Card>
-      <BackupPanel />
-      <p className="text-sm text-muted">My Fitness · versão {APP_VERSION}</p>
+      <Suspense fallback={<p role="status">Carregando backup…</p>}><BackupPanel /></Suspense>
+      <p className="text-sm text-muted">My Fitness · versão {appVersion}</p>
     </div>
   )
 }

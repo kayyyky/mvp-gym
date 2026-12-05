@@ -1,4 +1,4 @@
-import { ChartLine, Dumbbell, House, Utensils } from 'lucide-react'
+import { ChartNoAxesCombined, Dumbbell, House, Utensils } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 
@@ -6,7 +6,7 @@ const tabs = [
   { to: '/', label: 'Início', icon: House },
   { to: '/treinos', label: 'Treinos', icon: Dumbbell },
   { to: '/dieta', label: 'Dieta', icon: Utensils },
-  { to: '/evolucao', label: 'Evolução', icon: ChartLine },
+  { to: '/evolucao', label: 'Evolução', icon: ChartNoAxesCombined },
 ]
 
 export default function BottomNav() {
@@ -43,7 +43,7 @@ export default function BottomNav() {
               end={to === '/'}
               className="royal-tab flex min-h-14 min-w-11 flex-col items-center justify-center gap-1 rounded-full text-xs font-medium aria-[current=page]:font-semibold"
             >
-              <Icon size={20} aria-hidden="true" />
+              <Icon size={22} strokeWidth={1.85} aria-hidden="true" />
               {label}
             </NavLink>
           </li>

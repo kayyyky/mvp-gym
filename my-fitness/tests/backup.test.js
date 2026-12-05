@@ -22,7 +22,7 @@ describe('backup local', () => {
   it('rejeita versão, duplicidades e referências quebradas antes de tocar no banco', async () => {
     await database.foodEntries.add(food)
     const backup = await buildBackup(database)
-    expect(() => parseBackup(JSON.stringify({ ...backup, schemaVersion: 2 }))).toThrow()
+    expect(() => parseBackup(JSON.stringify({ ...backup, schemaVersion: 999 }))).toThrow()
     expect(() => parseBackup(JSON.stringify({ ...backup, data: { ...backup.data, foodEntries: [food, food] } }))).toThrow()
     backup.data.routines.push({ id: 'r', name: 'Treino', weekdays: [1], exercises: [{ id: 'a', exerciseId: 'inexistente', targetSets: 3, targetReps: 10 }], archived: false })
     await expect(restoreBackup(backup, database)).rejects.toThrow()

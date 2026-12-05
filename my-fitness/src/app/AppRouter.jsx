@@ -9,6 +9,7 @@ import WorkoutsPage from '../features/workouts/WorkoutsPage.jsx'
 
 const RoutinePage = lazy(() => import('../features/workouts/RoutinePage.jsx'))
 const SessionPage = lazy(() => import('../features/workouts/SessionPage.jsx'))
+const CardioPage = lazy(() => import('../features/workouts/CardioPage.jsx'))
 
 export function AppRoutes() {
   return (
@@ -16,6 +17,7 @@ export function AppRoutes() {
       <Route element={<AppLayout />}>
         <Route index element={<DashboardPage />} />
         <Route path="treinos" element={<WorkoutsPage />} />
+        <Route path="treinos/cardio" element={<Suspense fallback={<p role="status">Carregando cardio…</p>}><CardioPage /></Suspense>} />
         <Route path="treinos/fichas/:id" element={<Suspense fallback={<p role="status">Carregando ficha…</p>}><RoutinePage /></Suspense>} />
         <Route path="treinos/sessao/:id" element={<Suspense fallback={<p role="status">Carregando sessão…</p>}><SessionPage /></Suspense>} />
         <Route path="dieta" element={<NutritionPage />} />

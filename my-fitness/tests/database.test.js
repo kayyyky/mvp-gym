@@ -11,6 +11,7 @@ const EXPECTED_TABLES = [
   'workoutSets',
   'foodEntries',
   'weightEntries',
+  'cardioEntries',
   'settings',
 ];
 
@@ -31,10 +32,10 @@ afterEach(async () => {
   }
 });
 
-describe('database (Dexie v1)', () => {
-  it('exports default db named myFitness with all v1 tables', () => {
+describe('database (Dexie v2)', () => {
+  it('exports default db named myFitness with all current tables', () => {
     expect(db.name).toBe('myFitness');
-    expect(db.verno).toBe(1);
+    expect(db.verno).toBe(2);
     const tableNames = db.tables.map((table) => table.name).sort();
     expect(tableNames).toEqual([...EXPECTED_TABLES].sort());
   });

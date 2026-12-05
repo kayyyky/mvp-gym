@@ -1,3 +1,5 @@
+export const CARDIO_TYPES = { walk: 'Caminhada', run: 'Corrida' }
+
 export const TRACKING_MODES = {
   'reps-load': 'Repetições e carga',
   duration: 'Duração',

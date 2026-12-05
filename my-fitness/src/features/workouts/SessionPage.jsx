@@ -6,7 +6,7 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Button from '../../components/ui/Button.jsx';
 import Card from '../../components/ui/Card.jsx';
@@ -14,6 +14,8 @@ import Input from '../../components/ui/Input.jsx';
 import { summarizeSet, trackingFields } from './tracking.js';
 import { db } from '../../db/database.js';
 import RestTimer from './RestTimer.jsx';
+import WorkoutSummaryCard from './WorkoutSummaryCard.jsx';
+import { getSetProgress, readWorkoutDay, summarizeWorkout } from './workoutSummary.js';
 import {
   cancelWorkoutSession,
   deleteWorkoutSet,
@@ -28,6 +30,7 @@ function SetRow({
   exercise,
   setNumber,
   savedSet,
+  previousLoad,
   disabled,
   onError,
   onSaved,
@@ -36,7 +39,7 @@ function SetRow({
 }) {
   const fields = trackingFields(exercise.trackingMode);
   const [values, setValues] = useState(() => ({
-    weightKg: String(savedSet?.weightKg ?? (savedSet ? '' : exercise.referenceWeightKg ?? '')),
+    weightKg: String(savedSet?.weightKg ?? (savedSet ? '' : previousLoad ?? exercise.referenceWeightKg ?? '')),
     reps: String(savedSet?.reps ?? ''),
     durationSeconds: String(savedSet?.durationSeconds ?? ''),
     distanceMeters: String(savedSet?.distanceMeters ?? ''),
@@ -161,18 +164,30 @@ export default function SessionPage() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const session = useLiveQuery(() => (id ? db.workoutSessions.get(id) : null), [id]);
+  const session = useLiveQuery(async () => (id ? (await db.workoutSessions.get(id)) ?? null : null), [id]);
   const sets = useLiveQuery(
     () => (id ? db.workoutSets.where('sessionId').equals(id).toArray() : []),
     [id],
   );
+  const daySummary = useLiveQuery(() => session?.status === 'completed' ? readWorkoutDay(session.date) : null, [session?.date, session?.status]);
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [extraRowsByExercise, setExtraRowsByExercise] = useState({});
+  const [editingSetId, setEditingSetId] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [statusFeedback, setStatusFeedback] = useState('');
   const [confirmAction, setConfirmAction] = useState(null); // 'finish' | 'cancel' | null
   const [submitting, setSubmitting] = useState(false);
+  const summaryRef = useRef(null);
+  const focusSummary = useRef(false);
+  const isCompleted = session?.status === 'completed';
+  const setsLoaded = sets !== undefined;
+
+  useEffect(() => {
+    if (!isCompleted || !setsLoaded || !focusSummary.current) return;
+    summaryRef.current?.focus();
+    focusSummary.current = false;
+  }, [isCompleted, setsLoaded]);
 
   if (session === undefined) {
     return (
@@ -218,49 +233,43 @@ export default function SessionPage() {
     .filter((s) => currentExercise && s.sessionExerciseId === currentExercise.sessionExerciseId)
     .sort((a, b) => a.setNumber - b.setNumber);
 
-  const savedSetByNumber = new Map();
-  let maxSavedSetNumber = 0;
-  for (const s of exerciseSets) {
-    savedSetByNumber.set(s.setNumber, s);
-    if (s.setNumber > maxSavedSetNumber) maxSavedSetNumber = s.setNumber;
-  }
-
-  const baseCount = currentExercise
-    ? Math.max(currentExercise.targetSets || 1, maxSavedSetNumber, 1)
-    : 0;
-  const extraCount = currentExercise
-    ? extraRowsByExercise[currentExercise.sessionExerciseId] || 0
-    : 0;
-  const totalRows = baseCount + extraCount;
+  const plannedSets = currentExercise?.targetSets || 1;
+  const exerciseId = currentExercise?.sessionExerciseId;
+  const progress = getSetProgress(plannedSets, exerciseSets, extraRowsByExercise[exerciseId]);
+  const completedSets = exerciseSets.filter((set) => set.completed);
+  const editingSet = completedSets.find((set) => set.id === editingSetId);
+  const setNumber = editingSet?.setNumber ?? (isActive ? progress.next : null);
+  const savedSet = setNumber === null ? undefined : progress.byNumber.get(setNumber);
 
   function handleAddSetRow() {
     if (!currentExercise) return;
     setExtraRowsByExercise((prev) => ({
       ...prev,
-      [currentExercise.sessionExerciseId]:
-        (prev[currentExercise.sessionExerciseId] || 0) + 1,
+      [exerciseId]: progress.limit + 1,
     }));
+    setEditingSetId('');
   }
 
   function handleRemoveExtraRow() {
     if (!currentExercise) return;
     setExtraRowsByExercise((prev) => ({
       ...prev,
-      [currentExercise.sessionExerciseId]: Math.max(
-        0,
-        (prev[currentExercise.sessionExerciseId] || 0) - 1,
-      ),
+      [exerciseId]: Math.max(plannedSets, progress.limit - 1),
     }));
   }
 
   async function handleFinishSession() {
     setErrorMessage('');
     setSubmitting(true);
+    focusSummary.current = true;
     try {
       await finishWorkoutSession(session.id);
-      navigate('/treinos');
+      setConfirmAction(null);
+      setStatusFeedback('Treino concluído. Confira o resumo da sessão.');
     } catch (err) {
+      focusSummary.current = false;
       setErrorMessage(err?.message || 'Não foi possível finalizar a sessão.');
+    } finally {
       setSubmitting(false);
     }
   }
@@ -333,6 +342,13 @@ export default function SessionPage() {
         </div>
       )}
 
+      {isCompleted && sets && (
+        <div ref={summaryRef} tabIndex={-1} className="grid gap-3" aria-label="Resumo do treino concluído">
+          <WorkoutSummaryCard title="Resumo do treino" summary={summarizeWorkout([session], sets)} />
+          {daySummary?.sessionCount > 1 && <WorkoutSummaryCard title={`Resumo do dia · ${daySummary.sessionCount} treinos`} summary={daySummary} />}
+        </div>
+      )}
+
       {exercises.length === 0 ? (
         <Card>
           <p className="text-sm text-muted">
@@ -355,6 +371,7 @@ export default function SessionPage() {
                   aria-selected={selected}
                   onClick={() => {
                     setCurrentIndex(idx);
+                    setEditingSetId('');
                     setStatusFeedback('');
                   }}
                   className={`royal-choice shrink-0 rounded-full border px-3.5 text-xs font-semibold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
@@ -389,28 +406,35 @@ export default function SessionPage() {
                 </p>
               </div>
 
-              <div className="grid gap-2.5">
-                {Array.from({ length: totalRows }, (_, i) => {
-                  const setNumber = i + 1;
-                  const savedSet = savedSetByNumber.get(setNumber);
-                  return (
-                    <SetRow
-                      key={`${currentExercise.sessionExerciseId}-${setNumber}-${savedSet?.id || 'new'}-${savedSet?.weightKg ?? ''}-${savedSet?.reps ?? ''}-${savedSet?.durationSeconds ?? ''}-${savedSet?.distanceMeters ?? ''}`}
-                      sessionId={session.id}
-                      exercise={currentExercise}
-                      setNumber={setNumber}
-                      savedSet={savedSet}
-                      disabled={isCancelled}
-                      canRemoveUnsaved={!savedSet && setNumber > baseCount}
-                      onRemoveExtra={handleRemoveExtraRow}
-                      onError={setErrorMessage}
-                      onSaved={() => setStatusFeedback(`Série ${setNumber} salva no dispositivo ✓`)}
-                    />
-                  );
-                })}
-              </div>
-
-              {!isCancelled && (
+              <p className="text-sm font-semibold text-primary tabular-nums" aria-live="polite">{progress.completed}/{progress.limit} séries concluídas</p>
+              {sets && setNumber !== null && (
+                <SetRow
+                  key={`${exerciseId}-${setNumber}`}
+                  sessionId={session.id}
+                  exercise={currentExercise}
+                  setNumber={setNumber}
+                  savedSet={savedSet}
+                  previousLoad={progress.previousLoad}
+                  disabled={isCancelled || submitting}
+                  canRemoveUnsaved={!savedSet && setNumber > plannedSets}
+                  onRemoveExtra={handleRemoveExtraRow}
+                  onError={setErrorMessage}
+                  onSaved={() => {
+                    setEditingSetId('');
+                    setStatusFeedback(`Série ${setNumber} salva no dispositivo ✓`);
+                  }}
+                />
+              )}
+              {completedSets.length > 0 && (
+                <label className="grid gap-1 text-sm text-muted">
+                  {isCancelled ? 'Séries registradas' : 'Rever série concluída'}
+                  <select className="rounded-control border border-control-edge bg-surface-elevated px-3 text-text" value={editingSet?.id ?? ''} onChange={(event) => setEditingSetId(event.target.value)}>
+                    <option value="">{progress.next && isActive ? 'Continuar próxima série' : 'Escolher série'}</option>
+                    {completedSets.map((set) => <option key={set.id} value={set.id}>Série {set.setNumber} · {summarizeSet(set)}</option>)}
+                  </select>
+                </label>
+              )}
+              {isActive && progress.next === null && (
                 <Button tone="secondary" className="rounded-full" onClick={handleAddSetRow}>
                   <Plus className="h-4 w-4" aria-hidden="true" />
                   Adicionar série

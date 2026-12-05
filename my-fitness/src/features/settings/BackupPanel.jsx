@@ -7,7 +7,7 @@ import { localDate } from '../../utils/date.js'
 
 const labels = {
   exercises: 'Exercícios', routines: 'Fichas', workoutSessions: 'Sessões', workoutSets: 'Séries',
-  foodEntries: 'Alimentos', weightEntries: 'Pesagens', settings: 'Configurações',
+  foodEntries: 'Alimentos', weightEntries: 'Pesagens', cardioEntries: 'Cardio', settings: 'Configurações',
 }
 
 async function downloadBackup() {

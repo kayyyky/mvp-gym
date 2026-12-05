@@ -1,15 +1,15 @@
+import { version as appVersion } from '../../package.json'
 import { db } from '../db/database.js'
 import { initializeSettings, SETTINGS_ID } from '../db/seed.js'
 import { meals, units } from '../features/nutrition/nutritionService.js'
 import { goalLabels } from '../features/settings/settingsService.js'
 import { isLocalDate } from '../utils/date.js'
 import { getCatalogExercise } from '../features/workouts/exerciseCatalog.js'
-import { TRACKING_MODES, trackingFields } from '../features/workouts/tracking.js'
+import { CARDIO_TYPES, TRACKING_MODES, trackingFields } from '../features/workouts/tracking.js'
 
-export const APP_VERSION = '1.0.0'
 export const MAX_BACKUP_SIZE = 10 * 1024 * 1024
 const format = 'my-fitness-backup'
-const schemaVersion = 1
+const schemaVersion = 2
 
 const object = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)
 const string = (value) => typeof value === 'string'
@@ -33,6 +33,9 @@ const validate = {
     && nonempty(row.name) && positive(row.quantity) && nonnegative(row.calories) && timestamp(row.createdAt)
     && ['proteinG', 'carbsG', 'fatG'].every((key) => optional(nonnegative)(row[key])),
   weightEntries: (row) => isLocalDate(row.date) && positive(row.weightKg) && optional(string)(row.notes),
+  cardioEntries: (row) => isLocalDate(row.date) && timestamp(row.createdAt) && Object.hasOwn(CARDIO_TYPES, row.kind)
+    && positive(row.minutes) && positive(row.speedKmh) && nonnegative(row.distanceKm)
+    && optional(positive)(row.weightKg) && optional(nonnegative)(row.activeCalories),
   settings: (row) => row.id === SETTINGS_ID && timestamp(row.updatedAt) && Object.keys(goalLabels).every((key) => row[key] === null || positive(row[key])),
 }
 
@@ -59,13 +62,16 @@ function checkTargets(item) {
 }
 
 export function validateBackup(backup) {
-  if (!object(backup) || backup.format !== format || backup.schemaVersion !== schemaVersion) {
+  if (!object(backup) || backup.format !== format || ![1, schemaVersion].includes(backup.schemaVersion)) {
     throw new Error('Formato ou versão de backup incompatível.')
   }
   if (!nonempty(backup.appVersion) || !timestamp(backup.exportedAt) || !object(backup.data)) {
     throw new Error('O backup está incompleto.')
   }
-  const { data } = backup
+  if (backup.schemaVersion === 1 && Object.hasOwn(backup.data, 'cardioEntries')) {
+    throw new Error('A versão informada não corresponde aos registros de cardio do backup.')
+  }
+  const data = backup.schemaVersion === 1 ? { ...backup.data, cardioEntries: [] } : backup.data
   if (Object.keys(data).length !== tableNames.length) throw new Error('As tabelas do backup são incompatíveis.')
   const indexes = {}
   for (const name of tableNames) {
@@ -104,7 +110,7 @@ export function validateBackup(backup) {
     if (!valid(set.reps, positiveInt, fields.reps) || !valid(set.durationSeconds, positiveInt, fields.duration)
       || !valid(set.distanceMeters, positive, fields.distance)) throw new Error('Uma série contém valores inválidos.')
   }
-  return backup
+  return { ...backup, schemaVersion, data }
 }
 
 export function parseBackup(text) {
@@ -122,7 +128,7 @@ export function buildBackup(database = db) {
   const tables = tableNames.map((name) => database.table(name))
   return database.transaction('r', tables, async () => {
     const entries = await Promise.all(tables.map(async (table) => [table.name, await table.toArray()]))
-    return { format, schemaVersion, appVersion: APP_VERSION, exportedAt: new Date().toISOString(), data: Object.fromEntries(entries) }
+    return { format, schemaVersion, appVersion, exportedAt: new Date().toISOString(), data: Object.fromEntries(entries) }
   })
 }
 

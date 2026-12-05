@@ -14,6 +14,7 @@ export function createDatabase(name = DEFAULT_DB_NAME) {
     weightEntries: 'id, &date',
     settings: 'id',
   });
+  database.version(2).stores({ cardioEntries: 'id, date, createdAt' });
 
   return database;
 }
