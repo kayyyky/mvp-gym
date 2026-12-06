@@ -10,6 +10,14 @@ beforeEach(() => { database = createDatabase(`dashboard-${crypto.randomUUID()}`)
 afterEach(async () => { await database.delete() })
 
 describe('painel diário', () => {
+  it('soma cardio do dia e distingue calorias calculadas de registros sem estimativa', async () => {
+    await database.cardioEntries.bulkAdd([
+      { id: 'walk', date, minutes: 30, distanceKm: 2.5, activeCalories: 112 },
+      { id: 'run', date, minutes: 15, distanceKm: 2, activeCalories: null },
+      { id: 'other', date: '2026-12-04', minutes: 10, distanceKm: 1, activeCalories: 40 },
+    ])
+    expect((await readDashboard(date, database)).cardio).toEqual({ count: 2, minutes: 45, distanceKm: 4.5, calories: 112, estimatedCount: 1 })
+  })
   it('combina os registros da data e preserva o nome histórico do treino', async () => {
     await database.foodEntries.bulkAdd([{ id: 'a', date, calories: 200 }, { id: 'b', date: '2026-12-04', calories: 70 }])
     await database.routines.add({ id: 'r', name: 'Ficha nova', weekdays: [6], exercises: [{}], archived: false })

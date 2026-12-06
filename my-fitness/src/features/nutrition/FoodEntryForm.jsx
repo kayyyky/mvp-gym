@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import Button from '../../components/ui/Button.jsx'
 import Input from '../../components/ui/Input.jsx'
+import CatalogFoodFields from './CatalogFoodFields.jsx'
+import { findCatalogFood } from './foodCatalog.js'
 import { saveFoodEntry, units } from './nutritionService.js'
 
 const fields = [
@@ -15,10 +17,14 @@ const fields = [
 export default function FoodEntryForm({ entry, date, mealType, onClose }) {
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [foodId, setFoodId] = useState(() => findCatalogFood(entry?.catalogId)?.id ?? '')
+  const [quantity, setQuantity] = useState(() => String(entry?.quantity ?? 100))
+  const [mode, setMode] = useState(() => !entry || findCatalogFood(entry.catalogId) ? 'catalog' : 'manual')
 
   async function submit(event) {
     event.preventDefault()
-    const values = Object.fromEntries(new FormData(event.currentTarget))
+    if (mode === 'catalog' && !foodId) return
+    const values = mode === 'catalog' ? { catalogId: foodId, quantity } : Object.fromEntries(new FormData(event.currentTarget))
     setSaving(true)
     setError('')
     try {
@@ -34,6 +40,13 @@ export default function FoodEntryForm({ entry, date, mealType, onClose }) {
   return (
     <form className="grid gap-3 border-t border-border pt-3" onSubmit={submit}>
       <h3 className="font-semibold">{entry ? 'Editar alimento' : 'Adicionar alimento'}</h3>
+      <div role="group" aria-label="Fonte do alimento" className="flex flex-wrap gap-2">
+        <Button tone={mode === 'catalog' ? 'primary' : 'secondary'} aria-pressed={mode === 'catalog'} disabled={saving} onClick={() => { setMode('catalog'); setError('') }}>Catálogo</Button>
+        <Button tone={mode === 'manual' ? 'primary' : 'secondary'} aria-pressed={mode === 'manual'} disabled={saving} onClick={() => { setMode('manual'); setError('') }}>Manual</Button>
+      </div>
+      {mode === 'catalog' ? (
+        <fieldset disabled={saving}><CatalogFoodFields foodId={foodId} quantity={quantity} onFood={setFoodId} onQuantity={setQuantity} /></fieldset>
+      ) : (
       <fieldset disabled={saving} className="grid grid-cols-2 gap-3">
         {fields.map(([name, label, inputMode, required]) => (
           <div key={name} className={name === 'name' ? 'col-span-2' : ''}>
@@ -47,10 +60,11 @@ export default function FoodEntryForm({ entry, date, mealType, onClose }) {
           </select>
         </label>
       </fieldset>
-      {entry && <p className="text-sm text-muted">Ao ajustar a porção, revise as calorias e os macros informados para ela.</p>}
+      )}
+      {entry && mode === 'manual' && <p className="text-sm text-muted">Ao ajustar a porção, revise as calorias e os macros informados para ela.</p>}
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={saving}>{saving ? 'Salvando…' : 'Salvar alimento'}</Button>
+        <Button type="submit" disabled={saving || (mode === 'catalog' && !foodId)}>{saving ? 'Salvando…' : 'Salvar alimento'}</Button>
         <Button tone="secondary" onClick={onClose} disabled={saving}>Cancelar</Button>
       </div>
     </form>

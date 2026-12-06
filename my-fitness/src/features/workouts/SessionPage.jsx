@@ -178,6 +178,7 @@ export default function SessionPage() {
   const [statusFeedback, setStatusFeedback] = useState('');
   const [confirmAction, setConfirmAction] = useState(null); // 'finish' | 'cancel' | null
   const [submitting, setSubmitting] = useState(false);
+  const [exportingPdf, setExportingPdf] = useState(false);
   const summaryRef = useRef(null);
   const focusSummary = useRef(false);
   const isCompleted = session?.status === 'completed';
@@ -286,6 +287,21 @@ export default function SessionPage() {
     }
   }
 
+  async function handleExportPdf() {
+    setErrorMessage('');
+    setStatusFeedback('');
+    setExportingPdf(true);
+    try {
+      const { exportWorkoutSessionPdf } = await import('./workoutPdf.js');
+      await exportWorkoutSessionPdf({ session, sets: sets || [] });
+      setStatusFeedback('PDF gerado localmente. Guarde o arquivo em um local privado.');
+    } catch (err) {
+      setErrorMessage(err?.message || 'Não foi possível exportar o PDF.');
+    } finally {
+      setExportingPdf(false);
+    }
+  }
+
   return (
     <div className="grid gap-4">
       <header className="flex items-center justify-between gap-2">
@@ -344,7 +360,12 @@ export default function SessionPage() {
 
       {isCompleted && sets && (
         <div ref={summaryRef} tabIndex={-1} className="grid gap-3" aria-label="Resumo do treino concluído">
-          <WorkoutSummaryCard title="Resumo do treino" summary={summarizeWorkout([session], sets)} />
+          <WorkoutSummaryCard
+            title="Resumo do treino"
+            summary={summarizeWorkout([session], sets)}
+            onExportPdf={handleExportPdf}
+            exportingPdf={exportingPdf}
+          />
           {daySummary?.sessionCount > 1 && <WorkoutSummaryCard title={`Resumo do dia · ${daySummary.sessionCount} treinos`} summary={daySummary} />}
         </div>
       )}

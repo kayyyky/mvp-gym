@@ -1,6 +1,7 @@
 import { db } from '../../db/database.js'
 import { isLocalDate } from '../../utils/date.js'
 import { numberInput } from '../../utils/validation.js'
+import { foodFromCatalog } from './foodCatalog.js'
 
 export const meals = {
   breakfast: 'Café da manhã',
@@ -16,7 +17,12 @@ export function listFoodEntries(date, database = db) {
   return database.foodEntries.where('date').equals(date).sortBy('createdAt')
 }
 
-export function saveFoodEntry(input, database = db) {
+export async function saveFoodEntry(input, database = db) {
+  const values = input.catalogId ? { ...input, ...foodFromCatalog(input.catalogId, input.quantity) } : input
+  return storeFoodEntry(values, database)
+}
+
+function storeFoodEntry(input, database) {
   return database.transaction('rw', database.foodEntries, async () => {
     const previous = input.id ? await database.foodEntries.get(input.id) : null
     if (input.id && !previous) throw new Error('Alimento não encontrado.')
@@ -39,6 +45,7 @@ export function saveFoodEntry(input, database = db) {
       proteinG: numberInput(input.proteinG, 'Valor de proteína', { optional: true }),
       carbsG: numberInput(input.carbsG, 'Valor de carboidratos', { optional: true }),
       fatG: numberInput(input.fatG, 'Valor de gorduras', { optional: true }),
+      ...(input.catalogId ? { catalogId: input.catalogId } : {}),
       createdAt: previous?.createdAt ?? new Date().toISOString(),
     }
     await database.foodEntries.put(entry)
@@ -53,5 +60,5 @@ export function deleteFoodEntry(id, database = db) {
 export async function copyFoodEntry(id, date, database = db) {
   const entry = await database.foodEntries.get(id)
   if (!entry) throw new Error('Alimento não encontrado.')
-  return saveFoodEntry({ ...entry, id: undefined, date }, database)
+  return storeFoodEntry({ ...entry, id: undefined, date }, database)
 }

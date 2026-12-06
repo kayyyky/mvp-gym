@@ -1,9 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import Button from '../../components/ui/Button.jsx'
 import Card from '../../components/ui/Card.jsx'
 import Input from '../../components/ui/Input.jsx'
-import { localDate } from '../../utils/date.js'
+import { isLocalDate, localDate } from '../../utils/date.js'
 import { formatNumber } from '../../utils/validation.js'
 import WorkoutTabs from './WorkoutTabs.jsx'
 import { calculateCardio, deleteCardio, latestCardioWeight, listCardio, saveCardio } from './cardioService.js'
@@ -12,7 +13,11 @@ import { CARDIO_TYPES } from './tracking.js'
 const empty = { kind: 'walk', minutes: '', speedKmh: '', weightKg: '' }
 
 export default function CardioPage() {
-  const [date, setDate] = useState(localDate)
+  const [params] = useSearchParams()
+  const [date, setDate] = useState(() => {
+    const selectedDate = params.get('data')
+    return isLocalDate(selectedDate) ? selectedDate : localDate()
+  })
   const [draft, setDraft] = useState(empty)
   const [editingId, setEditingId] = useState(null)
   const [busy, setBusy] = useState(false)

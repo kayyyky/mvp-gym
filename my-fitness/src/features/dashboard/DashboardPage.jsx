@@ -20,7 +20,7 @@ export default function DashboardPage() {
   const [starting, setStarting] = useState(false)
   const [error, setError] = useState('')
   const navigate = useNavigate()
-  const { totals, planned, completed, active, weight, goals } = useLiveQuery(() => readDashboard(date), [date], empty)
+  const { totals, planned, completed, active, weight, goals, cardio } = useLiveQuery(() => readDashboard(date), [date], empty)
 
   async function start(routineId) {
     setStarting(true)
@@ -46,6 +46,7 @@ export default function DashboardPage() {
       {!goals?.calorieGoal && <Link className={linkClass} to="/ajustes">Definir metas</Link>}
       <Card className="space-y-2">
         <h2 className="font-semibold">Treino</h2>
+        <h3 className="text-sm font-semibold text-muted">Musculação</h3>
         {active && <Link className={linkClass} to={`/treinos/sessao/${active.id}`}>Retomar {active.routineName}</Link>}
         {planned.map((routine) => (
           <div key={routine.id} className="flex flex-wrap items-center justify-between gap-2">
@@ -64,6 +65,16 @@ export default function DashboardPage() {
         {!active && planned.length === 0 && completed.length === 0 && <EmptyState>Nenhuma ficha planejada para esta data.</EmptyState>}
         {error && <p role="alert" className="text-sm text-danger">{error}</p>}
         <Link className={linkClass} to="/treinos">Ver fichas e histórico</Link>
+        <div className="space-y-2 border-t border-border pt-3">
+          <h3 className="font-semibold">Cardio</h3>
+          {cardio?.count > 0 ? (
+            <>
+              <p className="text-sm tabular-nums">{formatNumber(cardio.minutes)} min · {formatNumber(cardio.distanceKm)} km{cardio.estimatedCount > 0 && ` · ≈ ${formatNumber(cardio.calories)} kcal ativas`}</p>
+              {cardio.estimatedCount < cardio.count && <p className="text-xs text-muted">Calorias estimadas em {cardio.estimatedCount} de {cardio.count} registros.</p>}
+            </>
+          ) : <EmptyState>Nenhum cardio registrado nesta data.</EmptyState>}
+          <Link className={linkClass} to={`/treinos/cardio?data=${date}`}>{cardio?.count > 0 ? 'Ver cardio do dia' : 'Registrar cardio'}</Link>
+        </div>
       </Card>
       <Card>
         <h2 className="font-semibold">Último peso</h2>
