@@ -5,11 +5,12 @@ import { categories, findExercises } from '../src/features/workouts/exerciseCata
 import { createRoutine, routineForWeekday, saveWorkoutSet, startWorkoutSession, updateRoutine } from '../src/features/workouts/workoutService.js'
 import { buildBackup, parseBackup } from '../src/services/backupService.js'
 
-it('carrega os 323 IDs e 22 categorias, com busca por nome sem acentos', () => {
+it('carrega os 311 exercícios musculares e 21 categorias (sem cardio), com busca sem acentos', () => {
   const all = findExercises('', '')
-  expect(categories).toHaveLength(22)
-  expect(new Set(all.map(({ id }) => id)).size).toBe(323)
-  expect(categories.reduce((sum, { count }) => sum + count, 0)).toBe(323)
+  expect(categories).toHaveLength(21)
+  expect(categories.some(({ id }) => id === 'cardio')).toBe(false)
+  expect(new Set(all.map(({ id }) => id)).size).toBe(311)
+  expect(categories.reduce((sum, { count }) => sum + count, 0)).toBe(311)
   expect(findExercises('peito', 'FLEXAO')[0].categoryId).toBe('peito')
 })
 

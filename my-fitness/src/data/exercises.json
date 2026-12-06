@@ -93,45 +93,39 @@
       "count": 3
     },
     {
-      "id": "cardio",
-      "name": "Cardio",
-      "order": 15,
-      "count": 12
-    },
-    {
       "id": "corpo-inteiro",
       "name": "Corpo inteiro",
-      "order": 16,
+      "order": 15,
       "count": 19
     },
     {
       "id": "manguito-rotador",
       "name": "Manguito rotador",
-      "order": 17,
+      "order": 16,
       "count": 5
     },
     {
       "id": "escapula",
       "name": "Escápula",
-      "order": 18,
+      "order": 17,
       "count": 1
     },
     {
       "id": "flexores-quadril",
       "name": "Flexores do quadril",
-      "order": 19,
+      "order": 18,
       "count": 2
     },
     {
       "id": "tornozelo",
       "name": "Tornozelo e perna inferior",
-      "order": 20,
+      "order": 19,
       "count": 4
     },
     {
       "id": "pescoco",
       "name": "Pescoço",
-      "order": 21,
+      "order": 20,
       "count": 3
     }
   ],
@@ -3914,194 +3908,6 @@
         "Multífidos",
         "isquiotibiais",
         "deltoide posterior"
-      ]
-    },
-    {
-      "id": "caminhada-na-esteira",
-      "name": "Caminhada na esteira",
-      "categoryId": "cardio",
-      "equipment": "Esteira",
-      "primaryMuscles": [
-        "Quadríceps",
-        "glúteos",
-        "panturrilhas"
-      ],
-      "secondaryMuscles": [
-        "Isquiotibiais",
-        "core"
-      ]
-    },
-    {
-      "id": "caminhada-inclinada",
-      "name": "Caminhada inclinada",
-      "categoryId": "cardio",
-      "equipment": "Esteira",
-      "primaryMuscles": [
-        "Glúteo máximo",
-        "quadríceps",
-        "panturrilhas"
-      ],
-      "secondaryMuscles": [
-        "Isquiotibiais",
-        "core"
-      ]
-    },
-    {
-      "id": "corrida-na-esteira",
-      "name": "Corrida na esteira",
-      "categoryId": "cardio",
-      "equipment": "Esteira",
-      "primaryMuscles": [
-        "Quadríceps",
-        "glúteos",
-        "panturrilhas",
-        "isquiotibiais"
-      ],
-      "secondaryMuscles": [
-        "Flexores do quadril",
-        "core"
-      ]
-    },
-    {
-      "id": "bicicleta-ergometrica",
-      "name": "Bicicleta ergométrica",
-      "categoryId": "cardio",
-      "equipment": "Bicicleta",
-      "primaryMuscles": [
-        "Quadríceps",
-        "glúteo máximo"
-      ],
-      "secondaryMuscles": [
-        "Isquiotibiais",
-        "panturrilhas"
-      ]
-    },
-    {
-      "id": "bicicleta-reclinada",
-      "name": "Bicicleta reclinada",
-      "categoryId": "cardio",
-      "equipment": "Bicicleta",
-      "primaryMuscles": [
-        "Quadríceps",
-        "glúteo máximo"
-      ],
-      "secondaryMuscles": [
-        "Isquiotibiais",
-        "panturrilhas"
-      ]
-    },
-    {
-      "id": "eliptico-com-bracos-moveis",
-      "name": "Elíptico com braços móveis",
-      "categoryId": "cardio",
-      "equipment": "Elíptico",
-      "primaryMuscles": [
-        "Quadríceps",
-        "glúteos",
-        "panturrilhas"
-      ],
-      "secondaryMuscles": [
-        "Isquiotibiais",
-        "deltoides",
-        "tríceps braquial",
-        "costas"
-      ]
-    },
-    {
-      "id": "simulador-de-escada",
-      "name": "Simulador de escada",
-      "categoryId": "cardio",
-      "equipment": "Escada ergométrica",
-      "primaryMuscles": [
-        "Quadríceps",
-        "glúteo máximo"
-      ],
-      "secondaryMuscles": [
-        "Panturrilhas",
-        "isquiotibiais",
-        "core"
-      ]
-    },
-    {
-      "id": "remo-ergometrico",
-      "name": "Remo ergométrico",
-      "categoryId": "cardio",
-      "equipment": "Remo ergométrico",
-      "primaryMuscles": [
-        "Quadríceps",
-        "glúteo máximo",
-        "latíssimo do dorso"
-      ],
-      "secondaryMuscles": [
-        "Isquiotibiais",
-        "romboides",
-        "bíceps braquial",
-        "eretores da coluna"
-      ]
-    },
-    {
-      "id": "pular-corda",
-      "name": "Pular corda",
-      "categoryId": "cardio",
-      "equipment": "Corda",
-      "primaryMuscles": [
-        "Panturrilhas"
-      ],
-      "secondaryMuscles": [
-        "Quadríceps",
-        "glúteos",
-        "deltoides",
-        "antebraços",
-        "core"
-      ]
-    },
-    {
-      "id": "air-bike",
-      "name": "Air bike",
-      "categoryId": "cardio",
-      "equipment": "Bicicleta",
-      "primaryMuscles": [
-        "Quadríceps",
-        "glúteos",
-        "deltoides"
-      ],
-      "secondaryMuscles": [
-        "Isquiotibiais",
-        "panturrilhas",
-        "tríceps braquial",
-        "costas"
-      ]
-    },
-    {
-      "id": "skierg",
-      "name": "SkiErg",
-      "categoryId": "cardio",
-      "equipment": "Ergômetro de esqui",
-      "primaryMuscles": [
-        "Latíssimo do dorso",
-        "tríceps braquial",
-        "core"
-      ],
-      "secondaryMuscles": [
-        "Glúteos",
-        "quadríceps",
-        "deltoide posterior"
-      ]
-    },
-    {
-      "id": "polichinelo",
-      "name": "Polichinelo",
-      "categoryId": "cardio",
-      "equipment": "Peso corporal",
-      "primaryMuscles": [
-        "Panturrilhas",
-        "deltoides",
-        "abdutores do quadril"
-      ],
-      "secondaryMuscles": [
-        "Quadríceps",
-        "adutores do quadril",
-        "core"
       ]
     },
     {

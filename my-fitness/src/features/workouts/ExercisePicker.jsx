@@ -7,16 +7,20 @@ import { categories, findExercises } from './exerciseCatalog.js';
 
 const baseUrl = import.meta.env.BASE_URL;
 
-// Mapeia apenas as categorias que possuem miniatura anatômica existente em public/assets/muscles/
+// Mapeia as 21 categorias musculares com suas miniaturas anatômicas em public/assets/muscles/
 const CATEGORY_THUMBNAILS = {
   peito: 'musculo-peito.jpg',
   costas: 'musculo-costas.jpg',
   ombro: 'musculo-ombros.jpg',
+  trapezio: 'musculo-trapezio.jpg',
   biceps: 'musculo-biceps.jpg',
   triceps: 'musculo-triceps.jpg',
   antebraco: 'musculo-antebraco.jpg',
   quadriceps: 'musculo-quadriceps.jpg',
+  'posterior-coxa': 'musculo-posterior-coxa.jpg',
   gluteos: 'musculo-gluteos.jpg',
+  abdutores: 'musculo-abdutores.jpg',
+  adutores: 'musculo-adutores.jpg',
   panturrilha: 'musculo-panturrilhas.jpg',
   abdomen: 'musculo-abdomen.jpg',
   lombar: 'musculo-lombar.jpg',
@@ -25,6 +29,7 @@ const CATEGORY_THUMBNAILS = {
   escapula: 'musculo-escapula.jpg',
   'flexores-quadril': 'musculo-flexores-quadril.jpg',
   tornozelo: 'musculo-tornozelo-perna-inferior.jpg',
+  pescoco: 'musculo-pescoco.jpg',
 };
 
 export default function ExercisePicker({

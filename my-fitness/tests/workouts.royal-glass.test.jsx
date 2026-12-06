@@ -61,8 +61,10 @@ describe('Royal Liquid Glass — Treinos UI', () => {
     expect(html).toContain('royal-gold');
     expect(html).toContain('royal-choice');
     expect(html).toContain('assets/muscles/musculo-peito.jpg');
+    expect(html).toContain('assets/muscles/musculo-trapezio.jpg');
+    expect(html).toContain('assets/muscles/musculo-posterior-coxa.jpg');
+    expect(html).toContain('assets/muscles/musculo-pescoco.jpg');
     expect(html).toContain('object-contain');
-    expect(html).not.toContain('musculo-trapezio');
     expect(html).not.toContain('categoria-cardio');
   });
 

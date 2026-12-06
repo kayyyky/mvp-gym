@@ -1,4 +1,19 @@
-export const CARDIO_TYPES = { walk: 'Caminhada', run: 'Corrida' }
+export const CARDIO_TYPES = {
+  walk: 'Caminhada',
+  run: 'Corrida',
+  'caminhada-na-esteira': 'Caminhada na esteira',
+  'caminhada-inclinada': 'Caminhada inclinada',
+  'corrida-na-esteira': 'Corrida na esteira',
+  'bicicleta-ergometrica': 'Bicicleta ergométrica',
+  'bicicleta-reclinada': 'Bicicleta reclinada',
+  'eliptico-com-bracos-moveis': 'Elíptico com braços móveis',
+  'simulador-de-escada': 'Simulador de escada',
+  'remo-ergometrico': 'Remo ergométrico',
+  'pular-corda': 'Pular corda',
+  'air-bike': 'Air bike',
+  skierg: 'SkiErg',
+  polichinelo: 'Polichinelo',
+}
 
 export const TRACKING_MODES = {
   'reps-load': 'Repetições e carga',

@@ -35,7 +35,7 @@ const validate = {
     && ['proteinG', 'carbsG', 'fatG'].every((key) => optional(nonnegative)(row[key])),
   weightEntries: (row) => isLocalDate(row.date) && positive(row.weightKg) && optional(string)(row.notes),
   cardioEntries: (row) => isLocalDate(row.date) && timestamp(row.createdAt) && Object.hasOwn(CARDIO_TYPES, row.kind)
-    && positive(row.minutes) && positive(row.speedKmh) && nonnegative(row.distanceKm)
+    && positive(row.minutes) && optional(positive)(row.speedKmh) && nonnegative(row.distanceKm)
     && optional(positive)(row.weightKg) && optional(nonnegative)(row.activeCalories),
   settings: (row) => row.id === SETTINGS_ID && timestamp(row.updatedAt)
     && Object.keys(goalLabels).every((key) => optional(positive)(row[key]))

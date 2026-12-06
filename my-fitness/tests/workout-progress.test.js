@@ -58,6 +58,7 @@ it('resume só séries feitas, calcula carga média e separa músculos primário
 
 it('calcula distância e calorias ativas, e preserva o cardio ao restaurar backup', async () => {
   expect(calculateCardio({ kind: 'walk', minutes: '30', speedKmh: '5,0', weightKg: '80' })).toMatchObject({ distanceKm: 2.5, activeCalories: 112 })
+  expect(calculateCardio({ kind: 'pular-corda', minutes: '20', speedKmh: '', weightKg: '75' })).toMatchObject({ speedKmh: null, distanceKm: 0, activeCalories: 270 })
   expect(calculateCardio({ kind: 'run', minutes: 15, speedKmh: 8, weightKg: '' }).activeCalories).toBeNull()
   expect(calculateCardio({ kind: 'run', minutes: 15, speedKmh: 30, weightKg: 80 }).activeCalories).toBeNull()
   expect(() => calculateCardio({ kind: 'run', minutes: 0, speedKmh: 8 })).toThrow()
