@@ -1,10 +1,16 @@
 import { Settings } from 'lucide-react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { useEffect } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import BottomNav from './BottomNav.jsx'
 
 const baseUrl = import.meta.env.BASE_URL
 
 export default function AppLayout() {
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    window.scrollTo?.({ top: 0, behavior: 'instant' })
+  }, [pathname])
   return (
     <>
       <div className="safe-pt safe-pb-nav mx-auto w-full max-w-md px-4 sm:px-5">
