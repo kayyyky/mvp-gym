@@ -15,7 +15,7 @@ import { summarizeSet, trackingFields } from './tracking.js';
 import { db } from '../../db/database.js';
 import RestTimer from './RestTimer.jsx';
 import WorkoutSummaryCard from './WorkoutSummaryCard.jsx';
-import { getSetProgress, readWorkoutDay, summarizeWorkout } from './workoutSummary.js';
+import { findNextIncompleteExerciseIndex, getSetProgress, readWorkoutDay, summarizeWorkout } from './workoutSummary.js';
 import {
   cancelWorkoutSession,
   deleteWorkoutSet,
@@ -52,7 +52,7 @@ function SetRow({
     onError('');
     setSaving(true);
     try {
-      await saveWorkoutSet({
+      const saved = await saveWorkoutSet({
         id: savedSet?.id,
         sessionId,
         sessionExerciseId: exercise.sessionExerciseId,
@@ -62,7 +62,7 @@ function SetRow({
         weightKg: parseDecimalInput(values.weightKg),
         completed: true,
       });
-      onSaved?.();
+      onSaved?.(saved);
     } catch (err) {
       onError(err?.message || 'Não foi possível salvar a série.');
     } finally {
@@ -440,9 +440,46 @@ export default function SessionPage() {
                   canRemoveUnsaved={!savedSet && setNumber > plannedSets}
                   onRemoveExtra={handleRemoveExtraRow}
                   onError={setErrorMessage}
-                  onSaved={() => {
+                  onSaved={(persistedSet) => {
+                    const wasEditingCompleted = Boolean(editingSet);
                     setEditingSetId('');
-                    setStatusFeedback(`Série ${setNumber} salva no dispositivo ✓`);
+                    if (!isActive || wasEditingCompleted) {
+                      setStatusFeedback(`Série ${setNumber} salva no dispositivo ✓`);
+                      return;
+                    }
+                    const syntheticSet = persistedSet ?? {
+                      id: savedSet?.id ?? `temp-${exerciseId}-${setNumber}`,
+                      sessionId: session.id,
+                      sessionExerciseId: exerciseId,
+                      exerciseId: currentExercise.exerciseId,
+                      setNumber,
+                      completed: true,
+                    };
+                    const nextSets = [
+                      ...(sets || []).filter(
+                        (s) => !(s.sessionExerciseId === exerciseId && s.setNumber === setNumber),
+                      ),
+                      syntheticSet,
+                    ];
+                    const nextExerciseIdx = findNextIncompleteExerciseIndex(
+                      exercises,
+                      nextSets,
+                      safeIndex,
+                      extraRowsByExercise,
+                    );
+                    if (nextExerciseIdx === null) {
+                      setStatusFeedback(`Série ${setNumber} salva no dispositivo ✓`);
+                    } else if (nextExerciseIdx >= 0) {
+                      setCurrentIndex(nextExerciseIdx);
+                      setStatusFeedback(
+                        `${currentExercise.name} concluído ✓ Próximo: ${exercises[nextExerciseIdx].name}`,
+                      );
+                    } else {
+                      setConfirmAction('finish');
+                      setStatusFeedback(
+                        'Todos os exercícios concluídos ✓ Confirme abaixo para finalizar o treino.',
+                      );
+                    }
                   }}
                 />
               )}

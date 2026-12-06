@@ -10,6 +10,32 @@ export function getSetProgress(plannedSets, sets, requestedLimit = 0) {
   return { byNumber, limit, completed, next: next <= limit ? next : null, previousLoad: byNumber.get(next - 1)?.weightKg ?? null }
 }
 
+/**
+ * Decide o próximo exercício após concluir uma série:
+ * - retorna `null` se o exercício atual ainda tiver séries pendentes;
+ * - retorna o índice do próximo exercício com séries pendentes (procurando à frente e depois do início);
+ * - retorna `-1` se todos os exercícios da sessão tiverem concluído todas as séries.
+ */
+export function findNextIncompleteExerciseIndex(exercises, allSets, currentIndex, extraRowsByExercise = {}) {
+  if (!exercises?.length) return null
+  const current = exercises[currentIndex]
+  if (!current) return null
+
+  const hasPending = (exercise) => {
+    const exSets = allSets.filter((s) => s.sessionExerciseId === exercise.sessionExerciseId)
+    return getSetProgress(exercise.targetSets || 1, exSets, extraRowsByExercise[exercise.sessionExerciseId] || 0).next !== null
+  }
+
+  if (hasPending(current)) return null
+
+  for (let offset = 1; offset < exercises.length; offset += 1) {
+    const idx = (currentIndex + offset) % exercises.length
+    if (hasPending(exercises[idx])) return idx
+  }
+
+  return -1
+}
+
 export function summarizeWorkout(sessions, sets) {
   const exercises = new Map(sessions.flatMap((session) => (session.exercises ?? []).map((exercise) => [
     `${session.id}:${exercise.sessionExerciseId}`, exercise,

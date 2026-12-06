@@ -4,7 +4,7 @@ import { expect, it } from 'vitest'
 import { createDatabase } from '../src/db/database.js'
 import { buildBackup, parseBackup, restoreBackup } from '../src/services/backupService.js'
 import { calculateCardio, saveCardio, listCardio } from '../src/features/workouts/cardioService.js'
-import { getSetProgress, summarizeWorkout } from '../src/features/workouts/workoutSummary.js'
+import { findNextIncompleteExerciseIndex, getSetProgress, summarizeWorkout } from '../src/features/workouts/workoutSummary.js'
 
 it('avança uma série por vez, reaproveita a última carga e retoma uma lacuna', () => {
   expect(getSetProgress(3, [])).toMatchObject({ completed: 0, next: 1 })
@@ -12,6 +12,38 @@ it('avança uma série por vez, reaproveita a última carga e retoma uma lacuna'
   expect(getSetProgress(3, [first])).toMatchObject({ completed: 1, next: 2, previousLoad: 25 })
   expect(getSetProgress(3, [{ ...first, setNumber: 3 }])).toMatchObject({ completed: 1, next: 1, previousLoad: null })
   expect(getSetProgress(2, [first, { ...first, setNumber: 2 }]).next).toBeNull()
+})
+
+it('avança automaticamente para o próximo exercício pendente até concluir o treino', () => {
+  const exercises = [
+    { sessionExerciseId: 'ex-1', targetSets: 2 },
+    { sessionExerciseId: 'ex-2', targetSets: 2 },
+    { sessionExerciseId: 'ex-3', targetSets: 1 },
+  ]
+  // Ainda falta a série 2 de ex-1 -> fica no mesmo exercício
+  expect(findNextIncompleteExerciseIndex(exercises, [
+    { sessionExerciseId: 'ex-1', setNumber: 1, completed: true },
+  ], 0)).toBeNull()
+
+  // Concluiu ex-1 -> joga para ex-2 (índice 1)
+  expect(findNextIncompleteExerciseIndex(exercises, [
+    { sessionExerciseId: 'ex-1', setNumber: 1, completed: true },
+    { sessionExerciseId: 'ex-1', setNumber: 2, completed: true },
+  ], 0)).toBe(1)
+
+  // Se pulou ex-1 e concluiu ex-3 -> volta para ex-1 (índice 0)
+  expect(findNextIncompleteExerciseIndex(exercises, [
+    { sessionExerciseId: 'ex-3', setNumber: 1, completed: true },
+  ], 2)).toBe(0)
+
+  // Todos os exercícios concluídos -> retorna -1 para finalizar o treino
+  expect(findNextIncompleteExerciseIndex(exercises, [
+    { sessionExerciseId: 'ex-1', setNumber: 1, completed: true },
+    { sessionExerciseId: 'ex-1', setNumber: 2, completed: true },
+    { sessionExerciseId: 'ex-2', setNumber: 1, completed: true },
+    { sessionExerciseId: 'ex-2', setNumber: 2, completed: true },
+    { sessionExerciseId: 'ex-3', setNumber: 1, completed: true },
+  ], 2)).toBe(-1)
 })
 
 it('resume só séries feitas, calcula carga média e separa músculos primários e auxiliares', () => {
