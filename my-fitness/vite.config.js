@@ -54,7 +54,7 @@ export default defineConfig(({ command, isPreview }) => {
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,png,svg,webp,woff2,ico}'],
+          globPatterns: ['**/*.{js,css,html,png,jpg,svg,webp,woff2,ico}'],
           cleanupOutdatedCaches: true,
           navigateFallback: 'index.html',
         },

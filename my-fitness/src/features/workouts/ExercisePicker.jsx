@@ -5,6 +5,28 @@ import Button from '../../components/ui/Button.jsx';
 import Input from '../../components/ui/Input.jsx';
 import { categories, findExercises } from './exerciseCatalog.js';
 
+const baseUrl = import.meta.env.BASE_URL;
+
+// Mapeia apenas as categorias que possuem miniatura anatômica existente em public/assets/muscles/
+const CATEGORY_THUMBNAILS = {
+  peito: 'musculo-peito.jpg',
+  costas: 'musculo-costas.jpg',
+  ombro: 'musculo-ombros.jpg',
+  biceps: 'musculo-biceps.jpg',
+  triceps: 'musculo-triceps.jpg',
+  antebraco: 'musculo-antebraco.jpg',
+  quadriceps: 'musculo-quadriceps.jpg',
+  gluteos: 'musculo-gluteos.jpg',
+  panturrilha: 'musculo-panturrilhas.jpg',
+  abdomen: 'musculo-abdomen.jpg',
+  lombar: 'musculo-lombar.jpg',
+  'corpo-inteiro': 'musculo-corpo-inteiro.jpg',
+  'manguito-rotador': 'musculo-manguito-rotador.jpg',
+  escapula: 'musculo-escapula.jpg',
+  'flexores-quadril': 'musculo-flexores-quadril.jpg',
+  tornozelo: 'musculo-tornozelo-perna-inferior.jpg',
+};
+
 export default function ExercisePicker({
   open = true,
   custom = [],
@@ -117,33 +139,52 @@ export default function ExercisePicker({
             </button>
 
             <div className="grid grid-cols-2 gap-2">
-              {categories.map(({ id, name, count }) => (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={category === id}
-                  onClick={() => selectCategory(id)}
-                  className="royal-choice flex min-h-[52px] flex-col justify-between gap-1 rounded-2xl border border-border bg-surface px-3 py-2.5 text-left transition-colors hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                >
-                  <span className="text-sm font-semibold leading-tight text-text">{name}</span>
-                  <span className="text-xs text-muted tabular-nums">
-                    {count} {count === 1 ? 'exercício' : 'exercícios'}
-                  </span>
-                </button>
-              ))}
+              {categories.map(({ id, name, count }) => {
+                const thumbnail = CATEGORY_THUMBNAILS[id];
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={category === id}
+                    onClick={() => selectCategory(id)}
+                    className="royal-choice flex min-h-[60px] items-center gap-2.5 rounded-2xl border border-border bg-surface px-2.5 py-2 text-left transition-colors hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  >
+                    {thumbnail && (
+                      <img
+                        src={`${baseUrl}assets/muscles/${thumbnail}`}
+                        alt=""
+                        aria-hidden="true"
+                        width="44"
+                        height="44"
+                        loading="lazy"
+                        decoding="async"
+                        className="h-11 w-11 shrink-0 rounded-xl object-contain"
+                      />
+                    )}
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-semibold leading-tight text-text">{name}</span>
+                      <span className="mt-0.5 block text-xs text-muted tabular-nums">
+                        {count} {count === 1 ? 'exercício' : 'exercícios'}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
 
               {activeCustomCount > 0 && (
                 <button
                   type="button"
                   aria-pressed={category === 'personalizados'}
                   onClick={() => selectCategory('personalizados')}
-                  className="royal-choice flex min-h-[52px] flex-col justify-between gap-1 rounded-2xl border border-primary/40 bg-surface px-3 py-2.5 text-left transition-colors hover:border-primary/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  className="royal-choice flex min-h-[60px] items-center gap-2.5 rounded-2xl border border-primary/40 bg-surface px-2.5 py-2 text-left transition-colors hover:border-primary/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
-                  <span className="text-sm font-semibold leading-tight text-text">
-                    Personalizados
-                  </span>
-                  <span className="text-xs text-primary tabular-nums">
-                    {activeCustomCount} {activeCustomCount === 1 ? 'exercício' : 'exercícios'}
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold leading-tight text-text">
+                      Personalizados
+                    </span>
+                    <span className="mt-0.5 block text-xs text-primary tabular-nums">
+                      {activeCustomCount} {activeCustomCount === 1 ? 'exercício' : 'exercícios'}
+                    </span>
                   </span>
                 </button>
               )}
