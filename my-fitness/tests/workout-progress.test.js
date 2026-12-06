@@ -4,12 +4,16 @@ import { expect, it } from 'vitest'
 import { createDatabase } from '../src/db/database.js'
 import { buildBackup, parseBackup, restoreBackup } from '../src/services/backupService.js'
 import { calculateCardio, saveCardio, listCardio } from '../src/features/workouts/cardioService.js'
-import { findNextIncompleteExerciseIndex, getSetProgress, summarizeWorkout } from '../src/features/workouts/workoutSummary.js'
+import { findNextIncompleteExerciseIndex, getSetProgress, parseTargetReps, summarizeWorkout } from '../src/features/workouts/workoutSummary.js'
 
 it('avança uma série por vez, reaproveita a última carga e retoma uma lacuna', () => {
   expect(getSetProgress(3, [])).toMatchObject({ completed: 0, next: 1 })
-  const first = { setNumber: 1, completed: true, weightKg: 25 }
-  expect(getSetProgress(3, [first])).toMatchObject({ completed: 1, next: 2, previousLoad: 25 })
+  const first = { setNumber: 1, completed: true, weightKg: 25, reps: 10 }
+  expect(getSetProgress(3, [first])).toMatchObject({ completed: 1, next: 2, previousLoad: 25, previousReps: 10 })
+  expect(parseTargetReps(12)).toBe(12)
+  expect(parseTargetReps('8-10')).toBe(8)
+  expect(parseTargetReps('10 a 12')).toBe(10)
+  expect(parseTargetReps('')).toBeNull()
   expect(getSetProgress(3, [{ ...first, setNumber: 3 }])).toMatchObject({ completed: 1, next: 1, previousLoad: null })
   expect(getSetProgress(2, [first, { ...first, setNumber: 2 }]).next).toBeNull()
 })

@@ -1,13 +1,31 @@
 import { db } from '../../db/database.js'
 import { getCatalogExercise } from './exerciseCatalog.js'
 
+export function parseTargetReps(targetReps) {
+  if (Number.isSafeInteger(targetReps) && targetReps > 0) return targetReps
+  const match = String(targetReps ?? '').match(/\d+/)
+  if (!match) return null
+  const parsed = Number(match[0])
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null
+}
+
 export function getSetProgress(plannedSets, sets, requestedLimit = 0) {
   const byNumber = new Map(sets.map((set) => [set.setNumber, set]))
   const limit = Math.max(plannedSets || 1, requestedLimit, ...byNumber.keys())
   let next = 1
   while (byNumber.get(next)?.completed) next += 1
   const completed = [...byNumber.values()].filter((set) => set.completed).length
-  return { byNumber, limit, completed, next: next <= limit ? next : null, previousLoad: byNumber.get(next - 1)?.weightKg ?? null }
+  const previousSet = byNumber.get(next - 1) ?? null
+  return {
+    byNumber,
+    limit,
+    completed,
+    next: next <= limit ? next : null,
+    previousLoad: previousSet?.weightKg ?? null,
+    previousReps: previousSet?.reps ?? null,
+    previousDurationSeconds: previousSet?.durationSeconds ?? null,
+    previousDistanceMeters: previousSet?.distanceMeters ?? null,
+  }
 }
 
 /**

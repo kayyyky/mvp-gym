@@ -15,7 +15,7 @@ import { summarizeSet, trackingFields } from './tracking.js';
 import { db } from '../../db/database.js';
 import RestTimer from './RestTimer.jsx';
 import WorkoutSummaryCard from './WorkoutSummaryCard.jsx';
-import { findNextIncompleteExerciseIndex, getSetProgress, readWorkoutDay, summarizeWorkout } from './workoutSummary.js';
+import { findNextIncompleteExerciseIndex, getSetProgress, parseTargetReps, readWorkoutDay, summarizeWorkout } from './workoutSummary.js';
 import {
   cancelWorkoutSession,
   deleteWorkoutSet,
@@ -31,6 +31,9 @@ function SetRow({
   setNumber,
   savedSet,
   previousLoad,
+  previousReps,
+  previousDurationSeconds,
+  previousDistanceMeters,
   disabled,
   onError,
   onSaved,
@@ -40,9 +43,9 @@ function SetRow({
   const fields = trackingFields(exercise.trackingMode);
   const [values, setValues] = useState(() => ({
     weightKg: String(savedSet?.weightKg ?? (savedSet ? '' : previousLoad ?? exercise.referenceWeightKg ?? '')),
-    reps: String(savedSet?.reps ?? ''),
-    durationSeconds: String(savedSet?.durationSeconds ?? ''),
-    distanceMeters: String(savedSet?.distanceMeters ?? ''),
+    reps: String(savedSet?.reps ?? (savedSet ? '' : previousReps ?? parseTargetReps(exercise.targetReps) ?? '')),
+    durationSeconds: String(savedSet?.durationSeconds ?? (savedSet ? '' : previousDurationSeconds ?? exercise.targetDurationSeconds ?? '')),
+    distanceMeters: String(savedSet?.distanceMeters ?? (savedSet ? '' : previousDistanceMeters ?? exercise.targetDistanceMeters ?? '')),
   }));
   const [saving, setSaving] = useState(false);
   const isDirty = !savedSet || Object.entries(values).some(([key, value]) =>
@@ -436,6 +439,9 @@ export default function SessionPage() {
                   setNumber={setNumber}
                   savedSet={savedSet}
                   previousLoad={progress.previousLoad}
+                  previousReps={progress.previousReps}
+                  previousDurationSeconds={progress.previousDurationSeconds}
+                  previousDistanceMeters={progress.previousDistanceMeters}
                   disabled={isCancelled || submitting}
                   canRemoveUnsaved={!savedSet && setNumber > plannedSets}
                   onRemoveExtra={handleRemoveExtraRow}
