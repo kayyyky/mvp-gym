@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Button from '../../components/ui/Button.jsx'
 import Card from '../../components/ui/Card.jsx'
-import Input from '../../components/ui/Input.jsx'
+import DatePickerCard from '../../components/ui/DatePickerCard.jsx'
 import { formatDate, localDate } from '../../utils/date.js'
 import { sumNutrition } from '../../utils/nutrition.js'
 import { formatNumber } from '../../utils/validation.js'
@@ -39,9 +39,11 @@ export default function DashboardPage() {
   return (
     <div className="space-y-3">
       <h1 className="text-2xl font-semibold tracking-tight">Início</h1>
-      <Input label="Data do resumo" type="date" value={date} onChange={(event) => {
-        if (event.target.value) setDate(event.target.value)
-      }} />
+      <DatePickerCard
+        label="Data do resumo"
+        value={date}
+        onChange={setDate}
+      />
       <NutritionSummary title="Alimentação" totals={totals} goals={goals} />
       {!goals?.calorieGoal && <Link className={linkClass} to="/ajustes">Definir metas</Link>}
       <div className="grid grid-cols-2 items-stretch gap-3" aria-label="Treino e Cardio">

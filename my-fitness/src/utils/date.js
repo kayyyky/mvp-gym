@@ -30,3 +30,12 @@ export function weekday(value) {
 export function formatDate(value) {
   return fromLocalDate(value).toLocaleDateString('pt-BR')
 }
+
+export function formatDateLong(value) {
+  if (!isLocalDate(value)) return value ?? ''
+  return fromLocalDate(value).toLocaleDateString('pt-BR', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
+}

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import Button from '../../components/ui/Button.jsx'
 import Card from '../../components/ui/Card.jsx'
+import DatePickerCard from '../../components/ui/DatePickerCard.jsx'
 import Input from '../../components/ui/Input.jsx'
 import SwipeActionRow from '../../components/ui/SwipeActionRow.jsx'
 import { useToast } from '../../components/ui/toastContext.js'
@@ -76,9 +77,11 @@ export default function CardioPage() {
     <div className="grid gap-4">
       <h1 className="text-2xl font-semibold tracking-tight">Cardio</h1>
       <WorkoutTabs />
-      <Input label="Data" type="date" value={date} onChange={(event) => {
-        if (event.target.value) { setDate(event.target.value); reset() }
-      }} />
+      <DatePickerCard
+        label="Data"
+        value={date}
+        onChange={(next) => { setDate(next); reset() }}
+      />
       <Card className="space-y-3">
         <h2 className="font-semibold">{editingId ? 'Editar cardio' : 'Registrar cardio'}</h2>
         <form className="grid gap-3" onSubmit={submit}>

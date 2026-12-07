@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronLeft, ChevronRight, Copy, Pencil, Trash2 } from 'lucide-react'
+import { Copy, Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import Button from '../../components/ui/Button.jsx'
+import DatePickerCard from '../../components/ui/DatePickerCard.jsx'
 import ExpandableCard from '../../components/ui/ExpandableCard.jsx'
 import Input from '../../components/ui/Input.jsx'
 import SwipeActionRow from '../../components/ui/SwipeActionRow.jsx'
@@ -53,11 +54,13 @@ export default function NutritionPage() {
   return (
     <div className="space-y-3">
       <h1 className="text-2xl font-semibold tracking-tight">Dieta</h1>
-      <div className="grid grid-cols-[auto_1fr_auto] items-end gap-2">
-        <Button tone="secondary" aria-label="Dia anterior" onClick={() => changeDate(shiftDate(date, -1))}><ChevronLeft size={18} /></Button>
-        <Input type="date" label="Data do diário" value={date} onChange={(event) => changeDate(event.target.value)} />
-        <Button tone="secondary" aria-label="Dia seguinte" onClick={() => changeDate(shiftDate(date, 1))}><ChevronRight size={18} /></Button>
-      </div>
+      <DatePickerCard
+        label="Data do diário"
+        value={date}
+        onChange={changeDate}
+        onPrev={() => changeDate(shiftDate(date, -1))}
+        onNext={() => changeDate(shiftDate(date, 1))}
+      />
       <NutritionSummary title="Resumo do dia" totals={sumNutrition(entries)} goals={goals} />
       {error && <p role="alert" className="text-danger">{error}</p>}
       {notice && <p role="status" className="text-sm text-success">{notice}</p>}
