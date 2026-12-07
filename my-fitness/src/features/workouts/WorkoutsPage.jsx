@@ -17,6 +17,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { AnimatedProgressBar } from '../../components/ui/AnimatedProgress.jsx';
 import Button from '../../components/ui/Button.jsx';
 import Card from '../../components/ui/Card.jsx';
+import ExpandableCard from '../../components/ui/ExpandableCard.jsx';
 import Input from '../../components/ui/Input.jsx';
 import { CardSkeleton } from '../../components/ui/Skeleton.jsx';
 import SwipeActionRow from '../../components/ui/SwipeActionRow.jsx';
@@ -719,168 +720,178 @@ export default function WorkoutsPage() {
         </Card>
       </section>
 
-      <section className="grid gap-3" aria-labelledby="history-heading">
-        <h2
-          id="history-heading"
-          className="text-[13px] font-semibold uppercase tracking-wider text-muted"
+      <section aria-label="Histórico recente">
+        <ExpandableCard
+          title="Histórico recente"
+          subtitle={
+            showHistorySkeleton
+              ? 'Carregando histórico...'
+              : historySessions.length === 0
+                ? 'Nenhuma sessão finalizada ainda'
+                : `${historySessions.length} ${historySessions.length === 1 ? 'treino registrado' : 'treinos registrados'} · toque para abrir`
+          }
+          badge={
+            !showHistorySkeleton && historySessions.length > 0 ? (
+              <span className="rounded-full border border-border/80 bg-surface-elevated px-2.5 py-0.5 text-xs font-medium text-primary tabular-nums">
+                {historySessions.length}
+              </span>
+            ) : null
+          }
         >
-          Histórico recente
-        </h2>
-
-        {showHistorySkeleton ? (
-          <CardSkeleton rows={3} label="Carregando histórico..." />
-        ) : historySessions.length === 0 ? (
-          <Card>
+          {showHistorySkeleton ? (
+            <CardSkeleton rows={3} label="Carregando histórico..." />
+          ) : historySessions.length === 0 ? (
             <p className="text-sm text-muted">Nenhuma sessão finalizada ainda.</p>
-          </Card>
-        ) : (
-          <div className="grid gap-3">
-            {historySessions.map((session) => {
-              const sessionSets = (setsBySession.get(session.id) || []).sort(
-                (a, b) => a.setNumber - b.setNumber,
-              );
-              const completedSetsCount = sessionSets.filter((s) => s.completed).length;
-              const isExpanded = expandedSessionId === session.id;
+          ) : (
+            <div className="grid gap-3">
+              {historySessions.map((session) => {
+                const sessionSets = (setsBySession.get(session.id) || []).sort(
+                  (a, b) => a.setNumber - b.setNumber,
+                );
+                const completedSetsCount = sessionSets.filter((s) => s.completed).length;
+                const isExpanded = expandedSessionId === session.id;
 
-              return (
-                <SwipeActionRow
-                  key={session.id}
-                  actions={[
-                    {
-                      label: 'Abrir',
-                      icon: <Edit3 className="h-4 w-4" aria-hidden="true" />,
-                      onClick: () => navigate(`/treinos/sessao/${session.id}`),
-                    },
-                    {
-                      label: 'Excluir',
-                      tone: 'danger',
-                      icon: <Trash2 className="h-4 w-4" aria-hidden="true" />,
-                      onClick: () => {
-                        setExpandedSessionId(session.id);
-                        setConfirmDeleteSessionId(session.id);
+                return (
+                  <SwipeActionRow
+                    key={session.id}
+                    rounded="rounded-2xl"
+                    actions={[
+                      {
+                        label: 'Abrir',
+                        icon: <Edit3 className="h-4 w-4" aria-hidden="true" />,
+                        onClick: () => navigate(`/treinos/sessao/${session.id}`),
                       },
-                    },
-                  ]}
-                >
-                <Card className="grid gap-3">
-                  <motion.button
-                    type="button"
-                    whileTap={{ scale: 0.985 }}
-                    aria-expanded={isExpanded}
-                    onClick={() => setExpandedSessionId(isExpanded ? null : session.id)}
-                    className="flex w-full items-center justify-between gap-2 text-left"
+                      {
+                        label: 'Excluir',
+                        tone: 'danger',
+                        icon: <Trash2 className="h-4 w-4" aria-hidden="true" />,
+                        onClick: () => {
+                          setExpandedSessionId(session.id);
+                          setConfirmDeleteSessionId(session.id);
+                        },
+                      },
+                    ]}
                   >
-                    <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-text">
-                        {formatLocalDatePtBr(session.date)} · {session.routineName}
-                      </p>
-                      <p className="text-xs text-muted tabular-nums">
-                        {completedSetsCount}{' '}
-                        {completedSetsCount === 1 ? 'série' : 'séries'} ·{' '}
-                        {session.status === 'completed' ? (
-                          <span className="text-success font-medium">
-                            Concluído <Check className="inline h-3.5 w-3.5" aria-hidden="true" />
-                          </span>
-                        ) : (
-                          <span className="text-danger font-medium">Cancelado</span>
-                        )}
-                      </p>
-                    </div>
-                    <motion.span
-                      animate={{ rotate: isExpanded ? 180 : 0 }}
-                      transition={{ duration: 0.22 }}
-                      className={`shrink-0 ${isExpanded ? 'text-primary' : 'text-muted'}`}
-                      aria-hidden="true"
-                    >
-                      <ChevronDown className="h-5 w-5" />
-                    </motion.span>
-                  </motion.button>
+                    <div className="grid gap-3 rounded-2xl border border-border bg-surface-elevated p-3.5">
+                      <motion.button
+                        type="button"
+                        whileTap={{ scale: 0.985 }}
+                        aria-expanded={isExpanded}
+                        onClick={() => setExpandedSessionId(isExpanded ? null : session.id)}
+                        className="flex w-full items-center justify-between gap-2 text-left"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <p className="font-semibold text-text">
+                            {formatLocalDatePtBr(session.date)} · {session.routineName}
+                          </p>
+                          <p className="text-xs text-muted tabular-nums">
+                            {completedSetsCount}{' '}
+                            {completedSetsCount === 1 ? 'série' : 'séries'} ·{' '}
+                            {session.status === 'completed' ? (
+                              <span className="text-success font-medium">
+                                Concluído <Check className="inline h-3.5 w-3.5" aria-hidden="true" />
+                              </span>
+                            ) : (
+                              <span className="text-danger font-medium">Cancelado</span>
+                            )}
+                          </p>
+                        </div>
+                        <motion.span
+                          animate={{ rotate: isExpanded ? 180 : 0 }}
+                          transition={{ duration: 0.22 }}
+                          className={`shrink-0 ${isExpanded ? 'text-primary' : 'text-muted'}`}
+                          aria-hidden="true"
+                        >
+                          <ChevronDown className="h-5 w-5" />
+                        </motion.span>
+                      </motion.button>
 
-                  <AnimatePresence initial={false}>
-                  {isExpanded && (
-                    <motion.div
-                      key="session-details"
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-                      className="overflow-hidden"
-                    >
-                    <div className="grid gap-3 border-t border-border pt-3">
-                      {(session.exercises || []).length === 0 ? (
-                        <p className="text-xs text-muted">Sem exercícios nesta sessão.</p>
-                      ) : (
-                        (session.exercises || []).map((ex) => {
-                          const exSets = sessionSets.filter(
-                            (s) => s.sessionExerciseId === ex.sessionExerciseId,
-                          );
-                          return (
-                            <div
-                              key={ex.sessionExerciseId}
-                              className="grid gap-1.5 rounded-2xl border border-border bg-surface-elevated p-3"
-                            >
-                              <p className="text-sm font-semibold text-text">{ex.name}</p>
-                              {exSets.length === 0 ? (
-                                <p className="text-xs text-muted">Nenhuma série registrada.</p>
+                      <AnimatePresence initial={false}>
+                        {isExpanded && (
+                          <motion.div
+                            key="session-details"
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+                            className="overflow-hidden"
+                          >
+                            <div className="grid gap-3 border-t border-border pt-3">
+                              {(session.exercises || []).length === 0 ? (
+                                <p className="text-xs text-muted">Sem exercícios nesta sessão.</p>
                               ) : (
-                                <ul className="grid gap-1 text-xs text-muted tabular-nums">
-                                  {exSets.map((s) => (
-                                    <li key={s.id} className="flex justify-between">
-                                      <span>Série {s.setNumber}</span>
-                                      <span className="text-text">
-                                        {summarizeSet(s)} {s.completed ? '✓' : ''}
-                                      </span>
-                                    </li>
-                                  ))}
-                                </ul>
+                                (session.exercises || []).map((ex) => {
+                                  const exSets = sessionSets.filter(
+                                    (s) => s.sessionExerciseId === ex.sessionExerciseId,
+                                  );
+                                  return (
+                                    <div
+                                      key={ex.sessionExerciseId}
+                                      className="grid gap-1.5 rounded-2xl border border-border bg-surface p-3"
+                                    >
+                                      <p className="text-sm font-semibold text-text">{ex.name}</p>
+                                      {exSets.length === 0 ? (
+                                        <p className="text-xs text-muted">Nenhuma série registrada.</p>
+                                      ) : (
+                                        <ul className="grid gap-1 text-xs text-muted tabular-nums">
+                                          {exSets.map((s) => (
+                                            <li key={s.id} className="flex justify-between">
+                                              <span>Série {s.setNumber}</span>
+                                              <span className="text-text">
+                                                {summarizeSet(s)} {s.completed ? '✓' : ''}
+                                              </span>
+                                            </li>
+                                          ))}
+                                        </ul>
+                                      )}
+                                    </div>
+                                  );
+                                })
+                              )}
+
+                              <Link
+                                to={`/treinos/sessao/${session.id}`}
+                                className="royal-pressable inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-border bg-surface px-3 py-2 text-xs font-semibold text-text"
+                              >
+                                <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
+                                {session.status === 'completed' ? 'Ver resumo e séries' : 'Ver séries'}
+                              </Link>
+
+                              {confirmDeleteSessionId === session.id && (
+                                <div className="flex items-center justify-between gap-2 rounded-control border border-danger/50 bg-danger/10 p-2 text-xs">
+                                  <span className="text-danger">
+                                    Excluir sessão e todas as suas séries?
+                                  </span>
+                                  <div className="flex gap-2">
+                                    <Button
+                                      tone="danger"
+                                      className="px-3 text-xs"
+                                      onClick={() => handleDeleteSession(session.id)}
+                                    >
+                                      Confirmar
+                                    </Button>
+                                    <Button
+                                      tone="secondary"
+                                      className="px-3 text-xs"
+                                      onClick={() => setConfirmDeleteSessionId(null)}
+                                    >
+                                      Voltar
+                                    </Button>
+                                  </div>
+                                </div>
                               )}
                             </div>
-                          );
-                        })
-                      )}
-
-                      <Link
-                        to={`/treinos/sessao/${session.id}`}
-                        className="royal-pressable inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-border bg-surface-elevated px-3 py-2 text-xs font-semibold text-text"
-                      >
-                        <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
-                        {session.status === 'completed' ? 'Ver resumo e séries' : 'Ver séries'}
-                      </Link>
-
-                      {confirmDeleteSessionId === session.id && (
-                        <div className="flex items-center justify-between gap-2 rounded-control border border-danger/50 bg-danger/10 p-2 text-xs">
-                          <span className="text-danger">
-                            Excluir sessão e todas as suas séries?
-                          </span>
-                          <div className="flex gap-2">
-                            <Button
-                              tone="danger"
-                              className="px-3 text-xs"
-                              onClick={() => handleDeleteSession(session.id)}
-                            >
-                              Confirmar
-                            </Button>
-                            <Button
-                              tone="secondary"
-                              className="px-3 text-xs"
-                              onClick={() => setConfirmDeleteSessionId(null)}
-                            >
-                              Voltar
-                            </Button>
-                          </div>
-                        </div>
-                      )}
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                      <p className="text-[11px] text-muted">Toque para detalhes · ← Deslize para abrir ou excluir</p>
                     </div>
-                    </motion.div>
-                  )}
-                  </AnimatePresence>
-                  <p className="text-[11px] text-muted">Toque para detalhes · ← Deslize para abrir ou excluir</p>
-                </Card>
-                </SwipeActionRow>
-              );
-            })}
-          </div>
-        )}
+                  </SwipeActionRow>
+                );
+              })}
+            </div>
+          )}
+        </ExpandableCard>
       </section>
     </div>
   );

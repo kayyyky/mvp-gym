@@ -83,6 +83,8 @@ describe('Royal Liquid Glass — Treinos UI', () => {
     expect(html).toContain('rounded-full');
     expect(html).toContain('dia livre');
     expect(html).toContain('Dia livre');
+    expect(html).toContain('Histórico recente');
+    expect(html).toContain('aria-expanded="false"');
   });
 
   it('renderiza seletor de dias compartilhados em cápsulas e ação primária em RoutinePage', () => {
