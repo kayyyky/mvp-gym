@@ -1,4 +1,5 @@
 import { motion } from 'motion/react'
+import { useId } from 'react'
 
 const BAR_TONES = {
   primary: {
@@ -19,11 +20,27 @@ const BAR_TONES = {
   },
 }
 
-const RING_TONES = {
-  primary: 'var(--color-primary, #E7C77D)',
-  success: 'var(--color-success, #80D8AD)',
-  warning: 'var(--color-warning, #F3B76B)',
-  purple: '#C09BFF',
+const RING_GRADIENTS = {
+  primary: {
+    stops: ['#FAF0CC', 'var(--color-primary, #E7C77D)', '#B88933'],
+    track: 'rgba(231, 199, 125, 0.24)',
+    glowColor: 'var(--color-primary, #E7C77D)',
+  },
+  success: {
+    stops: ['#C7F9E0', 'var(--color-success, #80D8AD)', '#34A874'],
+    track: 'rgba(128, 216, 173, 0.22)',
+    glowColor: 'var(--color-success, #80D8AD)',
+  },
+  warning: {
+    stops: ['#FDE68A', 'var(--color-warning, #FBBF24)', '#D97706'],
+    track: 'rgba(251, 191, 36, 0.22)',
+    glowColor: 'var(--color-warning, #FBBF24)',
+  },
+  purple: {
+    stops: ['#DFC8FF', '#C09BFF', '#7E4BC2'],
+    track: 'rgba(192, 155, 255, 0.22)',
+    glowColor: '#C09BFF',
+  },
 }
 
 function clampProgressPercent(value, max = 100) {
@@ -75,7 +92,7 @@ export function AnimatedProgressBar({
 }
 
 /**
- * Círculo de progresso animado (SVG + motion.circle) que preenche ou esvazia suavemente.
+ * Círculo de progresso animado (SVG + motion.circle) com trilha dourada opaca e degradê luminoso.
  */
 export function AnimatedProgressRing({
   value = 0,
@@ -84,8 +101,7 @@ export function AnimatedProgressRing({
   radius = 27,
   strokeWidth = 4,
   tone = 'primary',
-  strokeColor,
-  trackColor = 'var(--color-border)',
+  trackColor,
   glow = true,
   animateFromEmpty = true,
   transition,
@@ -93,13 +109,16 @@ export function AnimatedProgressRing({
   className = 'size-16',
   children,
 }) {
+  const rawId = useId()
+  const gradientId = `ring-grad-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`
   const safeMax = Number.isFinite(max) && max > 0 ? max : 100
   const safeValue = Number.isFinite(value) && value > 0 ? value : 0
   const ratio = Math.max(0, Math.min(1, safeValue / safeMax))
   const center = viewBoxSize / 2
   const circumference = 2 * Math.PI * radius
   const dashOffset = circumference * (1 - ratio)
-  const resolvedStroke = strokeColor ?? RING_TONES[tone] ?? RING_TONES.primary
+  const palette = RING_GRADIENTS[tone] ?? RING_GRADIENTS.primary
+  const resolvedTrack = trackColor ?? palette.track
 
   return (
     <div className={`relative grid shrink-0 place-items-center ${className}`}>
@@ -117,12 +136,19 @@ export function AnimatedProgressRing({
         fill="none"
         aria-hidden="true"
       >
+        <defs>
+          <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor={palette.stops[0]} />
+            <stop offset="52%" stopColor={palette.stops[1]} />
+            <stop offset="100%" stopColor={palette.stops[2]} />
+          </linearGradient>
+        </defs>
         <circle
           cx={center}
           cy={center}
           r={radius}
           fill="none"
-          stroke={trackColor}
+          stroke={resolvedTrack}
           strokeWidth={strokeWidth}
         />
         <motion.circle
@@ -130,7 +156,7 @@ export function AnimatedProgressRing({
           cy={center}
           r={radius}
           fill="none"
-          stroke={resolvedStroke}
+          stroke={`url(#${gradientId})`}
           strokeWidth={strokeWidth}
           strokeLinecap="round"
           strokeDasharray={circumference}
@@ -142,7 +168,7 @@ export function AnimatedProgressRing({
           transition={transition ?? { duration: 0.68, ease: [0.22, 1, 0.36, 1] }}
           style={
             glow && ratio > 0
-              ? { filter: `drop-shadow(0 0 6px color-mix(in srgb, ${resolvedStroke} 55%, transparent))` }
+              ? { filter: `drop-shadow(0 0 7px color-mix(in srgb, ${palette.glowColor} 58%, transparent))` }
               : undefined
           }
         />

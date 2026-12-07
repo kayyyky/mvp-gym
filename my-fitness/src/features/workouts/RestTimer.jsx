@@ -1,6 +1,6 @@
 import { RotateCcw, SkipForward, Timer } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { AnimatedProgressBar, AnimatedProgressRing } from '../../components/ui/AnimatedProgress.jsx';
+import { AnimatedProgressRing } from '../../components/ui/AnimatedProgress.jsx';
 import Button from '../../components/ui/Button.jsx';
 import { haptic } from '../../utils/haptics.js';
 import { calculateRemainingSeconds } from './workoutService.js';
@@ -75,11 +75,6 @@ export default function RestTimer({
     : isFinished
       ? 0
       : 1;
-  const elapsedProgress = isRunning
-    ? Math.max(0, Math.min(100, (1 - smoothProgress) * 100))
-    : isFinished
-      ? 100
-      : 0;
   const finishedNotifiedRef = useRef(false);
 
   useEffect(() => {
@@ -192,21 +187,17 @@ export default function RestTimer({
         </p>
       </div>
 
-      <div className="flex flex-1 flex-col items-center justify-center gap-5 py-2">
+      <div className="flex flex-1 items-center justify-center py-2">
         <AnimatedProgressRing
           value={smoothProgress * 100}
           max={100}
           viewBoxSize={viewBoxSize}
           radius={arcRadius}
           strokeWidth={strokeWidth}
-          strokeColor={
-            isFinished
-              ? 'var(--color-success, #80D8AD)'
-              : 'var(--color-primary, #E7C77D)'
-          }
-          trackColor="rgba(255, 255, 255, 0.12)"
+          tone={isFinished ? 'success' : 'primary'}
+          trackColor="rgba(231, 199, 125, 0.24)"
           animateFromEmpty={false}
-          transition={{ duration: 0.22, ease: 'easeOut' }}
+          transition={{ duration: 0.18, ease: 'easeOut' }}
           className={`rounded-full bg-surface/70 shadow-2xl ${
             fullScreen ? 'h-[248px] w-[248px]' : 'h-[164px] w-[164px]'
           }`}
@@ -227,24 +218,6 @@ export default function RestTimer({
             </span>
           </div>
         </AnimatedProgressRing>
-
-        <div className="w-full max-w-[248px] space-y-1.5">
-          <div className="flex items-center justify-between text-[11px] font-medium text-muted tabular-nums">
-            <span>{isFinished ? 'Descanso completo' : isRunning ? 'Progresso do descanso' : 'Pronto'}</span>
-            <span className={isFinished ? 'text-success' : 'text-primary'}>
-              {Math.round(elapsedProgress)}%
-            </span>
-          </div>
-          <AnimatedProgressBar
-            value={elapsedProgress}
-            max={100}
-            tone={isFinished ? 'success' : 'primary'}
-            heightClass="h-2"
-            label="Progresso do descanso"
-            animateFromZero={false}
-            transition={{ duration: 0.22, ease: 'easeOut' }}
-          />
-        </div>
       </div>
 
       <div className="grid gap-3.5">

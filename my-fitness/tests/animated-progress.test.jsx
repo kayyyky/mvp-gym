@@ -39,19 +39,23 @@ describe('Animated Progress — barras, círculos e timer', () => {
     const html = renderToStaticMarkup(<NutritionSummary title="Alimentação" totals={totals} goals={goals} />)
 
     expect(html).toContain('aria-label="Progresso da meta calórica"')
+    expect(html).toContain('linearGradient')
+    expect(html).toContain('rgba(231, 199, 125, 0.24)')
     expect(html).toContain('aria-label="Progresso de proteínas"')
     expect(html).toContain('aria-label="Progresso de carboidratos"')
     expect(html).toContain('aria-label="Progresso de gorduras"')
     expect(html).toContain('75%')
   })
 
-  it('renderiza anel, barra de progresso e ordem dos controles no RestTimer', () => {
+  it('renderiza anel com degradê dourado opaco e ordem dos controles no RestTimer sem barra horizontal', () => {
     const html = renderToStaticMarkup(<RestTimer sessionId="sessao-anim" defaultSeconds={90} fullScreen />)
 
     expect(html).toContain('var(--color-primary, #E7C77D)')
-    expect(html).toContain('aria-label="Progresso do descanso"')
-    expect(html).toContain('role="progressbar"')
+    expect(html).toContain('linearGradient')
+    expect(html).toContain('rgba(231, 199, 125, 0.24)')
     expect(html).toContain('stroke-dasharray')
+    expect(html).not.toContain('Progresso do descanso')
+    expect(html).not.toContain('role="progressbar"')
 
     const idxTimer = html.indexOf('role="timer"')
     const idxPresets = html.indexOf('60s')
