@@ -1,9 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { Activity, ArrowUpRight, Dumbbell, Play } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Button from '../../components/ui/Button.jsx'
 import Card from '../../components/ui/Card.jsx'
-import EmptyState from '../../components/ui/EmptyState.jsx'
 import Input from '../../components/ui/Input.jsx'
 import { formatDate, localDate } from '../../utils/date.js'
 import { sumNutrition } from '../../utils/nutrition.js'
@@ -44,38 +44,153 @@ export default function DashboardPage() {
       }} />
       <NutritionSummary title="Alimentação" totals={totals} goals={goals} />
       {!goals?.calorieGoal && <Link className={linkClass} to="/ajustes">Definir metas</Link>}
-      <Card className="space-y-2">
-        <h2 className="font-semibold">Treino</h2>
-        <h3 className="text-sm font-semibold text-muted">Musculação</h3>
-        {active && <Link className={linkClass} to={`/treinos/sessao/${active.id}`}>Retomar {active.routineName}</Link>}
-        {planned.map((routine) => (
-          <div key={routine.id} className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p>{routine.name}</p>
-              <p className="text-sm text-muted">{routine.exercises.length} exercícios</p>
+      <div className="grid grid-cols-2 items-stretch gap-3" aria-label="Treino e Cardio">
+        <Card
+          glass
+          reveal
+          className="flex min-w-0 flex-col justify-between gap-3 border-primary/35 p-3.5"
+          style={{
+            backgroundImage:
+              'radial-gradient(ellipse at 95% 0%, rgba(231, 199, 125, 0.22) 0%, transparent 62%), radial-gradient(ellipse at 0% 100%, rgba(95, 48, 139, 0.34) 0%, transparent 68%)',
+          }}
+        >
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="grid size-9 shrink-0 place-items-center rounded-full border border-primary/40 bg-primary/15 text-primary">
+                <Dumbbell size={17} strokeWidth={1.9} aria-hidden="true" />
+              </span>
+              <span className="text-[11px] font-medium uppercase tracking-wider text-primary/90">
+                Força
+              </span>
             </div>
-            {date === localDate() && !active && routine.exercises.length > 0 && !completed.some((session) => session.routineId === routine.id) && (
-              <Button tone="secondary" disabled={starting} onClick={() => void start(routine.id)}>Iniciar</Button>
-            )}
+
+            <div>
+              <h2 className="text-base font-semibold text-text">Treino</h2>
+              <p className="text-[11px] text-muted">Musculação</p>
+            </div>
+
+            <div className="space-y-2">
+              {active && (
+                <Link
+                  className="inline-flex min-h-9 w-full items-center justify-center gap-1 rounded-full bg-primary/20 px-2.5 py-1.5 text-center text-xs font-semibold text-primary"
+                  to={`/treinos/sessao/${active.id}`}
+                >
+                  <Play size={13} aria-hidden="true" />
+                  <span className="truncate">Retomar {active.routineName}</span>
+                </Link>
+              )}
+
+              {planned.map((routine) => (
+                <div key={routine.id} className="space-y-1.5">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-text">{routine.name}</p>
+                    <p className="text-xs text-muted tabular-nums">{routine.exercises.length} exercícios</p>
+                  </div>
+                  {date === localDate() && !active && routine.exercises.length > 0 && !completed.some((session) => session.routineId === routine.id) && (
+                    <Button
+                      tone="primary"
+                      className="royal-gold min-h-9 w-full rounded-full px-3 py-1.5 text-xs"
+                      disabled={starting}
+                      onClick={() => void start(routine.id)}
+                    >
+                      <Play size={13} aria-hidden="true" />
+                      Iniciar
+                    </Button>
+                  )}
+                </div>
+              ))}
+
+              {completed.map((session) => (
+                <p key={session.id} className="min-w-0">
+                  <Link
+                    className="inline-flex items-center text-xs font-semibold text-success"
+                    to={`/treinos/sessao/${session.id}`}
+                  >
+                    <span className="truncate">{session.routineName} · ✓</span>
+                  </Link>
+                </p>
+              ))}
+
+              {!active && planned.length === 0 && completed.length === 0 && (
+                <p className="text-xs leading-relaxed text-muted">
+                  Nenhuma ficha planejada nesta data.
+                </p>
+              )}
+
+              {error && <p role="alert" className="text-xs text-danger">{error}</p>}
+            </div>
           </div>
-        ))}
-        {completed.map((session) => (
-          <p key={session.id}><Link className={linkClass} to={`/treinos/sessao/${session.id}`}>{session.routineName} · concluído</Link></p>
-        ))}
-        {!active && planned.length === 0 && completed.length === 0 && <EmptyState>Nenhuma ficha planejada para esta data.</EmptyState>}
-        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-        <Link className={linkClass} to="/treinos">Ver fichas e histórico</Link>
-        <div className="space-y-2 border-t border-border pt-3">
-          <h3 className="font-semibold">Cardio</h3>
-          {cardio?.count > 0 ? (
-            <>
-              <p className="text-sm tabular-nums">{formatNumber(cardio.minutes)} min · {formatNumber(cardio.distanceKm)} km{cardio.estimatedCount > 0 && ` · ≈ ${formatNumber(cardio.calories)} kcal ativas`}</p>
-              {cardio.estimatedCount < cardio.count && <p className="text-xs text-muted">Calorias estimadas em {cardio.estimatedCount} de {cardio.count} registros.</p>}
-            </>
-          ) : <EmptyState>Nenhum cardio registrado nesta data.</EmptyState>}
-          <Link className={linkClass} to={`/treinos/cardio?data=${date}`}>{cardio?.count > 0 ? 'Ver cardio do dia' : 'Registrar cardio'}</Link>
-        </div>
-      </Card>
+
+          <div className="border-t border-white/10 pt-2">
+            <Link
+              className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-primary"
+              to="/treinos"
+            >
+              Ver fichas
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </Link>
+          </div>
+        </Card>
+
+        <Card
+          glass
+          reveal
+          className="flex min-w-0 flex-col justify-between gap-3 border-success/30 p-3.5"
+          style={{
+            backgroundImage:
+              'radial-gradient(ellipse at 95% 0%, rgba(128, 216, 173, 0.20) 0%, transparent 62%), radial-gradient(ellipse at 0% 100%, rgba(95, 48, 139, 0.36) 0%, transparent 68%)',
+          }}
+        >
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="grid size-9 shrink-0 place-items-center rounded-full border border-success/40 bg-success/15 text-success">
+                <Activity size={17} strokeWidth={1.9} aria-hidden="true" />
+              </span>
+              <span className="text-[11px] font-medium uppercase tracking-wider text-success/90">
+                Aeróbio
+              </span>
+            </div>
+
+            <div>
+              <h2 className="text-base font-semibold text-text">Cardio</h2>
+              <p className="text-[11px] text-muted">Atividades do dia</p>
+            </div>
+
+            <div className="space-y-1">
+              {cardio?.count > 0 ? (
+                <>
+                  <p className="text-xl font-bold leading-tight text-text tabular-nums">
+                    {formatNumber(cardio.minutes)} <span className="text-xs font-medium text-muted">min</span>
+                  </p>
+                  <p className="text-xs text-muted tabular-nums">
+                    {formatNumber(cardio.distanceKm)} km
+                    {cardio.estimatedCount > 0 && ` · ≈ ${formatNumber(cardio.calories)} kcal`}
+                  </p>
+                  {cardio.estimatedCount < cardio.count && (
+                    <p className="text-[11px] text-muted">
+                      Est. em {cardio.estimatedCount}/{cardio.count} registros.
+                    </p>
+                  )}
+                </>
+              ) : (
+                <p className="text-xs leading-relaxed text-muted">
+                  Nenhum cardio registrado nesta data.
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="border-t border-white/10 pt-2">
+            <Link
+              className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-success"
+              to={`/treinos/cardio?data=${date}`}
+            >
+              {cardio?.count > 0 ? 'Ver cardio' : 'Registrar cardio'}
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </Link>
+          </div>
+        </Card>
+      </div>
       <Card>
         <h2 className="font-semibold">Último peso</h2>
         <p className="mt-2 text-2xl tabular-nums">{weight ? `${formatNumber(weight.weightKg)} kg` : 'Sem registros'}</p>
