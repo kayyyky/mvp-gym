@@ -21,7 +21,7 @@ export default function AppLayout() {
   return (
     <>
       <AmbientParallax />
-      <div className="safe-pt safe-pb-nav relative mx-auto w-full max-w-md px-4 sm:px-5">
+      <div className="safe-pt safe-pb-nav relative z-10 mx-auto w-full max-w-md px-4 sm:px-5">
         <motion.header
           style={prefersReduced ? undefined : { y: headerY, opacity: headerOpacity }}
           className="mb-5 flex items-center justify-between gap-3 will-change-transform"

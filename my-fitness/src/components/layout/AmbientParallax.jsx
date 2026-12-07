@@ -6,24 +6,25 @@ import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'mo
  */
 export default function AmbientParallax() {
   const prefersReduced = useReducedMotion()
-  const { scrollY } = useScroll()
-  const smoothY = useSpring(scrollY, { stiffness: 120, damping: 24, mass: 0.4 })
+  const { scrollYProgress } = useScroll()
+  const smoothProgress = useSpring(scrollYProgress, { stiffness: 110, damping: 24, mass: 0.45 })
 
-  const topOrbY = useTransform(smoothY, [0, 1200], [0, -170])
-  const midOrbY = useTransform(smoothY, [0, 1200], [0, 140])
-  const goldOrbY = useTransform(smoothY, [0, 1200], [0, -110])
+  // Usa scrollYProgress (0..1) para manter o parallax proporcional em telas curtas ou muito longas sem sair dos limites
+  const topOrbY = useTransform(smoothProgress, [0, 1], [0, -90])
+  const midOrbY = useTransform(smoothProgress, [0, 1], [0, 85])
+  const goldOrbY = useTransform(smoothProgress, [0, 1], [0, -65])
 
   if (prefersReduced) return null
 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+      className="pointer-events-none fixed -inset-x-[10vw] -inset-y-[12vh] z-0 overflow-hidden"
     >
       {/* Camada 1 — luz violeta superior direita (move mais rápido para cima) */}
       <motion.div
         style={{ y: topOrbY }}
-        className="absolute -top-24 -right-24 h-80 w-80 rounded-full opacity-55 blur-3xl will-change-transform"
+        className="absolute top-[4%] right-[-4%] h-80 w-80 rounded-full opacity-55 blur-3xl will-change-transform"
         initial={false}
       >
         <div
@@ -37,7 +38,7 @@ export default function AmbientParallax() {
       {/* Camada 2 — profundidade roxa intermediária à esquerda (move para baixo criando paralaxe cruzada) */}
       <motion.div
         style={{ y: midOrbY }}
-        className="absolute top-[36%] -left-28 h-96 w-96 rounded-full opacity-50 blur-3xl will-change-transform"
+        className="absolute top-[38%] left-[-6%] h-96 w-96 rounded-full opacity-50 blur-3xl will-change-transform"
         initial={false}
       >
         <div
@@ -51,7 +52,7 @@ export default function AmbientParallax() {
       {/* Camada 3 — reflexo dourado champanhe discreto (velocidade intermediária) */}
       <motion.div
         style={{ y: goldOrbY }}
-        className="absolute right-[-12%] bottom-[12%] h-64 w-64 rounded-full opacity-30 blur-3xl will-change-transform"
+        className="absolute right-[0%] bottom-[16%] h-64 w-64 rounded-full opacity-30 blur-3xl will-change-transform"
         initial={false}
       >
         <div
