@@ -1,5 +1,6 @@
 import { motion, useAnimation } from 'motion/react'
 import { useState } from 'react'
+import { haptic } from '../../utils/haptics.js'
 
 /**
  * Linha interativa com gesto Swipe-Left (Motion drag) compatível com iOS Touch e desktop drag.
@@ -10,7 +11,8 @@ export default function SwipeActionRow({ actions = [], className = '', rounded =
   const buttonWidth = actions.length >= 3 ? 68 : 78
   const maxReveal = Math.max(88, actions.length * (buttonWidth + 6) + 12)
 
-  function snapTo(shouldOpen) {
+  function snapTo(shouldOpen, triggerHaptic = false) {
+    if (triggerHaptic && shouldOpen !== open) haptic('medium')
     setOpen(shouldOpen)
     void controls.start({
       x: shouldOpen ? -maxReveal : 0,
@@ -32,6 +34,7 @@ export default function SwipeActionRow({ actions = [], className = '', rounded =
               whileTap={{ scale: 0.93 }}
               tabIndex={open ? 0 : -1}
               onClick={() => {
+                haptic(action.tone === 'danger' ? 'warning' : 'medium')
                 snapTo(false)
                 action.onClick?.()
               }}
@@ -61,7 +64,7 @@ export default function SwipeActionRow({ actions = [], className = '', rounded =
           const shouldOpen = open
             ? info.offset.x < 32 && info.velocity.x < 250
             : info.offset.x < -36 || info.velocity.x < -280
-          snapTo(shouldOpen)
+          snapTo(shouldOpen, true)
         }}
         onClick={() => {
           if (open) snapTo(false)

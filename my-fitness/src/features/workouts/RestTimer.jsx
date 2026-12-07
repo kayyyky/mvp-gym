@@ -1,6 +1,7 @@
 import { RotateCcw, SkipForward, Timer } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Button from '../../components/ui/Button.jsx';
+import { haptic } from '../../utils/haptics.js';
 import { calculateRemainingSeconds } from './workoutService.js';
 
 const ARC_RADIUS = 36;
@@ -64,6 +65,16 @@ export default function RestTimer({ sessionId, defaultSeconds, autoStartSeconds 
       ? 0
       : 1;
   const dashOffset = ARC_CIRCUMFERENCE * (1 - progress);
+  const finishedNotifiedRef = useRef(false);
+
+  useEffect(() => {
+    if (isFinished && !finishedNotifiedRef.current) {
+      finishedNotifiedRef.current = true;
+      haptic('success');
+    } else if (!isFinished) {
+      finishedNotifiedRef.current = false;
+    }
+  }, [isFinished]);
 
   useEffect(() => {
     if (!autoStartSeconds || !storageKey || typeof window === 'undefined') return;
@@ -105,6 +116,7 @@ export default function RestTimer({ sessionId, defaultSeconds, autoStartSeconds 
   }
 
   function adjustSeconds(deltaSeconds) {
+    haptic('medium');
     const now = Date.now();
     const base = endTimeMs && endTimeMs > now ? endTimeMs : now;
     const nextEnd = base + deltaSeconds * 1000;
@@ -118,6 +130,7 @@ export default function RestTimer({ sessionId, defaultSeconds, autoStartSeconds 
   }
 
   function skipTimer() {
+    haptic('medium');
     persistTimer(null, safeDefault);
     onSkip?.();
   }

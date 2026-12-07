@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Toaster, toast } from 'sonner'
+import { haptic } from '../../utils/haptics.js'
 import { ToastContext } from './toastContext.js'
 
 export function ToastProvider({ children }) {
@@ -20,17 +21,26 @@ export function ToastProvider({ children }) {
         ? {
             label: payload.undoLabel ?? 'Desfazer',
             onClick: () => {
+              haptic('medium')
               void payload.onUndo()
             },
           }
         : undefined,
     }
-    if (payload.tone === 'success') toast.success(payload.message, toastOptions)
-    else if (payload.tone === 'danger') toast.error(payload.message, toastOptions)
-    else toast(payload.message, toastOptions)
+    if (payload.tone === 'success') {
+      haptic('success')
+      toast.success(payload.message, toastOptions)
+    } else if (payload.tone === 'danger') {
+      haptic('warning')
+      toast.error(payload.message, toastOptions)
+    } else {
+      if (payload.onUndo) haptic('warning')
+      toast(payload.message, toastOptions)
+    }
   }, [])
 
   const showSuccess = useCallback((options) => {
+    haptic('success')
     if (successTimerRef.current) {
       window.clearTimeout(successTimerRef.current)
       successTimerRef.current = null
