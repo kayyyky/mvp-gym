@@ -1,9 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Copy, Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import Button from '../../components/ui/Button.jsx'
 import Card from '../../components/ui/Card.jsx'
 import Input from '../../components/ui/Input.jsx'
+import SwipeActionRow from '../../components/ui/SwipeActionRow.jsx'
 import { useToast } from '../../components/ui/toastContext.js'
 import { db } from '../../db/database.js'
 import { SETTINGS_ID } from '../../db/seed.js'
@@ -64,40 +65,66 @@ export default function NutritionPage() {
           <Card key={mealType} className="space-y-3">
             <div className="flex items-baseline justify-between gap-2">
               <h2 className="font-semibold">{label}</h2>
-              <span className="text-sm text-muted">{formatNumber(sumNutrition(mealEntries).calories)} kcal</span>
+              <span className="text-sm text-muted tabular-nums">{formatNumber(sumNutrition(mealEntries).calories)} kcal</span>
             </div>
             {mealEntries.length > 0 && (
-              <ul className="divide-y divide-border">
-                {mealEntries.map((entry) => (
-                  <li key={entry.id} className="py-2">
-                    <p>{entry.name}</p>
-                    <p className="text-sm text-muted">{formatNumber(entry.quantity)} {units[entry.unit]} · {formatNumber(entry.calories)} kcal</p>
-                    <div className="flex flex-wrap gap-x-3">
-                      <button className="text-primary" onClick={() => setEditor({ mealType, entry })}>Editar</button>
-                      <button className="text-primary" onClick={() => setEditor({ mealType, entry, copy: true })}>Copiar</button>
-                      <button type="button" className="text-danger" disabled={busy} onClick={() => {
-                        void mutate(async () => {
-                          await deleteFoodEntry(entry.id)
-                          showToast({
-                            message: `"${entry.name}" excluído.`,
-                            onUndo: () => saveFoodEntry({
-                              date: entry.date,
-                              mealType: entry.mealType,
-                              name: entry.name,
-                              quantity: entry.quantity,
-                              unit: entry.unit,
-                              calories: entry.calories,
-                              proteinG: entry.proteinG,
-                              carbsG: entry.carbsG,
-                              fatG: entry.fatG,
-                            }),
-                          })
-                        }, 'Alimento excluído.')
-                      }}>Excluir</button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              <div className="grid gap-2">
+                <ul className="grid gap-2">
+                  {mealEntries.map((entry) => (
+                    <li key={entry.id}>
+                      <SwipeActionRow
+                        rounded="rounded-2xl"
+                        actions={[
+                          {
+                            label: 'Editar',
+                            icon: <Pencil size={15} aria-hidden="true" />,
+                            onClick: () => setEditor({ mealType, entry }),
+                          },
+                          {
+                            label: 'Copiar',
+                            tone: 'secondary',
+                            icon: <Copy size={15} aria-hidden="true" />,
+                            onClick: () => setEditor({ mealType, entry, copy: true }),
+                          },
+                          {
+                            label: 'Excluir',
+                            tone: 'danger',
+                            icon: <Trash2 size={15} aria-hidden="true" />,
+                            onClick: () => {
+                              if (busy) return
+                              void mutate(async () => {
+                                await deleteFoodEntry(entry.id)
+                                showToast({
+                                  message: `"${entry.name}" excluído.`,
+                                  onUndo: () => saveFoodEntry({
+                                    date: entry.date,
+                                    mealType: entry.mealType,
+                                    name: entry.name,
+                                    quantity: entry.quantity,
+                                    unit: entry.unit,
+                                    calories: entry.calories,
+                                    proteinG: entry.proteinG,
+                                    carbsG: entry.carbsG,
+                                    fatG: entry.fatG,
+                                  }),
+                                })
+                              }, 'Alimento excluído.')
+                            },
+                          },
+                        ]}
+                      >
+                        <div className="rounded-2xl border border-border/80 bg-surface-elevated px-3.5 py-2.5 pr-5">
+                          <p className="font-medium text-text">{entry.name}</p>
+                          <p className="text-xs text-muted tabular-nums">
+                            {formatNumber(entry.quantity)} {units[entry.unit]} · {formatNumber(entry.calories)} kcal
+                          </p>
+                        </div>
+                      </SwipeActionRow>
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-[11px] text-muted">← Deslize um item para editar, copiar ou excluir</p>
+              </div>
             )}
             {editor?.mealType === mealType ? (
               editor.copy ? (

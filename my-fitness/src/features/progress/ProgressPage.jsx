@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Dumbbell, Flame, Scale, Trophy } from 'lucide-react'
+import { Dumbbell, Flame, Pencil, Scale, Trash2, Trophy } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import Button from '../../components/ui/Button.jsx'
@@ -7,6 +7,7 @@ import Card from '../../components/ui/Card.jsx'
 import ExpandableCard from '../../components/ui/ExpandableCard.jsx'
 import Input from '../../components/ui/Input.jsx'
 import { CardSkeleton } from '../../components/ui/Skeleton.jsx'
+import SwipeActionRow from '../../components/ui/SwipeActionRow.jsx'
 import { useToast } from '../../components/ui/toastContext.js'
 import { formatDate, localDate } from '../../utils/date.js'
 import { useInitialSkeleton } from '../../utils/useInitialSkeleton.js'
@@ -70,7 +71,6 @@ export default function ProgressPage() {
   }
 
   async function remove(item) {
-    if (!window.confirm(`Excluir o peso de ${formatDate(item.date)}?`)) return
     try {
       await deleteWeightEntry(item.id)
       if (entry?.id === item.id) close()
@@ -240,18 +240,34 @@ export default function ProgressPage() {
           title="Histórico de pesagens"
           subtitle={`${history.length} ${history.length === 1 ? 'registro' : 'registros'}`}
         >
-          <ul className="divide-y divide-border">
+          <ul className="grid gap-2">
             {[...history].reverse().map((item) => (
-              <li key={item.id} className="py-2">
-                <p className="tabular-nums">{formatDate(item.date)} · {formatNumber(item.weightKg)} kg</p>
-                {item.notes && <p className="text-sm text-muted">{item.notes}</p>}
-                <div className="flex gap-3">
-                  <button type="button" className="text-primary" onClick={() => setEntry(item)}>Editar</button>
-                  <button type="button" className="text-danger" onClick={() => void remove(item)}>Excluir</button>
-                </div>
+              <li key={item.id}>
+                <SwipeActionRow
+                  rounded="rounded-2xl"
+                  actions={[
+                    {
+                      label: 'Editar',
+                      icon: <Pencil size={15} aria-hidden="true" />,
+                      onClick: () => setEntry(item),
+                    },
+                    {
+                      label: 'Excluir',
+                      tone: 'danger',
+                      icon: <Trash2 size={15} aria-hidden="true" />,
+                      onClick: () => void remove(item),
+                    },
+                  ]}
+                >
+                  <div className="rounded-2xl border border-border/80 bg-surface-elevated px-3.5 py-2.5 pr-5">
+                    <p className="font-medium text-text tabular-nums">{formatDate(item.date)} · {formatNumber(item.weightKg)} kg</p>
+                    {item.notes && <p className="text-xs text-muted">{item.notes}</p>}
+                  </div>
+                </SwipeActionRow>
               </li>
             ))}
           </ul>
+          <p className="text-[11px] text-muted">← Deslize um registro para editar ou excluir</p>
         </ExpandableCard>
       )}
     </div>

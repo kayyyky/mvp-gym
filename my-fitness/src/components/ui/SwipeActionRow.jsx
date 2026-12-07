@@ -4,10 +4,11 @@ import { useState } from 'react'
 /**
  * Linha interativa com gesto Swipe-Left (Motion drag) compatível com iOS Touch e desktop drag.
  */
-export default function SwipeActionRow({ actions = [], className = '', children }) {
+export default function SwipeActionRow({ actions = [], className = '', rounded = 'rounded-card', children }) {
   const [open, setOpen] = useState(false)
   const controls = useAnimation()
-  const maxReveal = Math.max(92, actions.length * 84)
+  const buttonWidth = actions.length >= 3 ? 68 : 78
+  const maxReveal = Math.max(88, actions.length * (buttonWidth + 6) + 12)
 
   function snapTo(shouldOpen) {
     setOpen(shouldOpen)
@@ -18,10 +19,10 @@ export default function SwipeActionRow({ actions = [], className = '', children 
   }
 
   return (
-    <div className={`relative overflow-hidden rounded-card ${className}`}>
+    <div className={`relative overflow-hidden ${rounded} ${className}`}>
       {actions.length > 0 && (
         <div
-          className="absolute inset-y-0 right-0 flex items-stretch gap-1.5 p-2"
+          className="absolute inset-y-0 right-0 flex items-stretch gap-1.5 p-1.5"
           aria-hidden={!open}
         >
           {actions.map((action) => (
@@ -34,10 +35,13 @@ export default function SwipeActionRow({ actions = [], className = '', children 
                 snapTo(false)
                 action.onClick?.()
               }}
-              className={`flex min-w-[74px] flex-col items-center justify-center gap-1 rounded-2xl px-2.5 text-xs font-semibold ${
+              style={{ minWidth: `${buttonWidth}px` }}
+              className={`flex flex-col items-center justify-center gap-1 rounded-2xl px-2 text-[11px] font-semibold ${
                 action.tone === 'danger'
                   ? 'border border-danger/60 bg-danger/20 text-danger'
-                  : 'border border-primary/50 bg-primary/20 text-primary'
+                  : action.tone === 'secondary'
+                    ? 'border border-border bg-surface-elevated text-text'
+                    : 'border border-primary/50 bg-primary/20 text-primary'
               }`}
             >
               {action.icon}
@@ -69,7 +73,7 @@ export default function SwipeActionRow({ actions = [], className = '', children 
         {actions.length > 0 && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 right-1.5 h-8 w-1 -translate-y-1/2 rounded-full bg-white/15"
+            className="pointer-events-none absolute top-1/2 right-1.5 h-7 w-1 -translate-y-1/2 rounded-full bg-white/15"
           />
         )}
       </motion.div>

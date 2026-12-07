@@ -1,9 +1,12 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import Button from '../../components/ui/Button.jsx'
 import Card from '../../components/ui/Card.jsx'
 import Input from '../../components/ui/Input.jsx'
+import SwipeActionRow from '../../components/ui/SwipeActionRow.jsx'
+import { useToast } from '../../components/ui/toastContext.js'
 import { isLocalDate, localDate } from '../../utils/date.js'
 import { formatNumber } from '../../utils/validation.js'
 import WorkoutTabs from './WorkoutTabs.jsx'
@@ -22,6 +25,7 @@ export default function CardioPage() {
   const [editingId, setEditingId] = useState(null)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState(null)
+  const { showToast, showSuccess } = useToast()
   const entries = useLiveQuery(() => listCardio(date), [date], [])
   const lastWeight = useLiveQuery(() => latestCardioWeight(date), [date])
   const requiresSpeed = cardioRequiresSpeed(draft.kind)
@@ -44,17 +48,27 @@ export default function CardioPage() {
       await saveCardio({ ...draft, date, id: editingId })
       reset()
       setMessage({ text: 'Cardio salvo no aparelho.' })
+      showSuccess({ title: 'Cardio registrado!', subtitle: CARDIO_TYPES[draft.kind] })
     } catch (error) {
       setMessage({ text: error.message, error: true })
     } finally { setBusy(false) }
   }
 
-  async function remove(id) {
-    if (!window.confirm('Excluir este registro de cardio?')) return
+  async function remove(entry) {
     try {
-      await deleteCardio(id)
-      if (editingId === id) reset()
+      await deleteCardio(entry.id)
+      if (editingId === entry.id) reset()
       setMessage({ text: 'Registro excluído.' })
+      showToast({
+        message: `${CARDIO_TYPES[entry.kind] ?? 'Cardio'} excluído.`,
+        onUndo: () => saveCardio({
+          date: entry.date,
+          kind: entry.kind,
+          minutes: entry.minutes,
+          speedKmh: entry.speedKmh ?? '',
+          weightKg: entry.weightKg ?? '',
+        }),
+      })
     } catch (error) { setMessage({ text: error.message, error: true }) }
   }
 
@@ -99,24 +113,44 @@ export default function CardioPage() {
         {message && <p role={message.error ? 'alert' : 'status'} className={message.error ? 'text-danger' : 'text-success'}>{message.text}</p>}
       </Card>
       {entries.length > 0 && (
-        <Card>
+        <Card className="space-y-2.5">
           <h2 className="font-semibold">Cardio do dia</h2>
-          <ul className="divide-y divide-border">
+          <ul className="grid gap-2">
             {entries.map((entry) => (
-              <li key={entry.id} className="py-2">
-                <p className="font-semibold">{CARDIO_TYPES[entry.kind] ?? entry.kind}</p>
-                <p className="text-sm text-muted">
-                  {formatNumber(entry.minutes)} min
-                  {entry.speedKmh != null && ` · ${formatNumber(entry.speedKmh)} km/h · ${formatNumber(entry.distanceKm)} km`}
-                  {entry.activeCalories != null && ` · ≈ ${formatNumber(entry.activeCalories)} kcal`}
-                </p>
-                <div className="flex gap-3">
-                  <button type="button" className="text-primary" onClick={() => { setEditingId(entry.id); setDraft({ ...entry, speedKmh: entry.speedKmh ?? '', weightKg: entry.weightKg ?? '' }); setMessage(null) }}>Editar</button>
-                  <button type="button" className="text-danger" onClick={() => void remove(entry.id)}>Excluir</button>
-                </div>
+              <li key={entry.id}>
+                <SwipeActionRow
+                  rounded="rounded-2xl"
+                  actions={[
+                    {
+                      label: 'Editar',
+                      icon: <Pencil size={15} aria-hidden="true" />,
+                      onClick: () => {
+                        setEditingId(entry.id)
+                        setDraft({ ...entry, speedKmh: entry.speedKmh ?? '', weightKg: entry.weightKg ?? '' })
+                        setMessage(null)
+                      },
+                    },
+                    {
+                      label: 'Excluir',
+                      tone: 'danger',
+                      icon: <Trash2 size={15} aria-hidden="true" />,
+                      onClick: () => void remove(entry),
+                    },
+                  ]}
+                >
+                  <div className="rounded-2xl border border-border/80 bg-surface-elevated px-3.5 py-2.5 pr-5">
+                    <p className="font-semibold text-text">{CARDIO_TYPES[entry.kind] ?? entry.kind}</p>
+                    <p className="text-xs text-muted tabular-nums">
+                      {formatNumber(entry.minutes)} min
+                      {entry.speedKmh != null && ` · ${formatNumber(entry.speedKmh)} km/h · ${formatNumber(entry.distanceKm)} km`}
+                      {entry.activeCalories != null && ` · ≈ ${formatNumber(entry.activeCalories)} kcal`}
+                    </p>
+                  </div>
+                </SwipeActionRow>
               </li>
             ))}
           </ul>
+          <p className="text-[11px] text-muted">← Deslize um cardio para editar ou excluir</p>
         </Card>
       )}
     </div>
