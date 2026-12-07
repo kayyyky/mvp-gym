@@ -8,7 +8,7 @@ export default function Button({ type = 'button', tone = 'primary', className = 
   return (
     <button
       type={type}
-      className={`inline-flex min-w-11 items-center justify-center gap-2 rounded-full px-4 py-2 font-semibold disabled:opacity-50 ${tones[tone]} ${className}`}
+      className={`royal-pressable inline-flex min-w-11 items-center justify-center gap-2 rounded-full px-4 py-2 font-semibold disabled:opacity-50 ${tones[tone]} ${className}`}
       {...props}
     />
   )

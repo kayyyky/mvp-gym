@@ -1,4 +1,4 @@
-import { RotateCcw, Timer } from 'lucide-react';
+import { RotateCcw, SkipForward, Timer } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import Button from '../../components/ui/Button.jsx';
 import { calculateRemainingSeconds } from './workoutService.js';
@@ -42,10 +42,15 @@ function readStoredTimer(storageKey, fallbackSeconds) {
   }
 }
 
-export default function RestTimer({ sessionId, defaultSeconds }) {
+export default function RestTimer({ sessionId, defaultSeconds, autoStartSeconds = null, onSkip }) {
   const safeDefault = Number.isInteger(defaultSeconds) && defaultSeconds > 0 ? defaultSeconds : 90;
   const storageKey = sessionId ? `my-fitness:rest-timer:${sessionId}` : null;
-  const [timerState, setTimerState] = useState(() => readStoredTimer(storageKey, safeDefault));
+  const [timerState, setTimerState] = useState(() => {
+    if (Number.isInteger(autoStartSeconds) && autoStartSeconds > 0) {
+      return { endTimeMs: Date.now() + autoStartSeconds * 1000, totalSeconds: autoStartSeconds };
+    }
+    return readStoredTimer(storageKey, safeDefault);
+  });
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   const { endTimeMs, totalSeconds } = timerState;
@@ -59,6 +64,14 @@ export default function RestTimer({ sessionId, defaultSeconds }) {
       ? 0
       : 1;
   const dashOffset = ARC_CIRCUMFERENCE * (1 - progress);
+
+  useEffect(() => {
+    if (!autoStartSeconds || !storageKey || typeof window === 'undefined') return;
+    if (!endTimeMs) return;
+    try {
+      window.sessionStorage.setItem(storageKey, JSON.stringify({ endTimeMs, totalSeconds }));
+    } catch { /* ignore */ }
+  }, [autoStartSeconds, endTimeMs, totalSeconds, storageKey]);
 
   useEffect(() => {
     if (!isRunning) return undefined;
@@ -91,17 +104,22 @@ export default function RestTimer({ sessionId, defaultSeconds }) {
     persistTimer(Date.now() + seconds * 1000, seconds);
   }
 
-  function addSeconds(extraSeconds) {
+  function adjustSeconds(deltaSeconds) {
     const now = Date.now();
     const base = endTimeMs && endTimeMs > now ? endTimeMs : now;
-    const nextEnd = base + extraSeconds * 1000;
+    const nextEnd = base + deltaSeconds * 1000;
+    if (nextEnd <= now) {
+      persistTimer(now, totalSeconds);
+      return;
+    }
     const nextRemaining = calculateRemainingSeconds(nextEnd, now);
-    const nextTotal = base > now ? Math.max(totalSeconds + extraSeconds, nextRemaining) : nextRemaining;
+    const nextTotal = Math.max(totalSeconds + Math.max(0, deltaSeconds), nextRemaining);
     persistTimer(nextEnd, nextTotal);
   }
 
-  function resetTimer() {
+  function skipTimer() {
     persistTimer(null, safeDefault);
+    onSkip?.();
   }
 
   const presets = [
@@ -206,19 +224,37 @@ export default function RestTimer({ sessionId, defaultSeconds }) {
           <>
             <Button
               tone="secondary"
-              className="rounded-full px-3.5 text-sm tabular-nums"
-              onClick={() => addSeconds(15)}
+              className="rounded-full px-3 text-sm tabular-nums"
+              onClick={() => adjustSeconds(-15)}
+              aria-label="Subtrair 15 segundos"
+            >
+              -15s
+            </Button>
+            <Button
+              tone="secondary"
+              className="rounded-full px-3 text-sm tabular-nums"
+              onClick={() => adjustSeconds(15)}
+              aria-label="Adicionar 15 segundos"
             >
               +15s
             </Button>
             <Button
               tone="secondary"
-              className="rounded-full px-3.5 text-sm"
-              onClick={resetTimer}
-              aria-label="Zerar cronômetro"
+              className="rounded-full px-3.5 text-sm text-primary"
+              onClick={skipTimer}
+              aria-label="Pular descanso"
             >
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              Zerar
+              {isRunning ? (
+                <>
+                  <SkipForward className="h-4 w-4" aria-hidden="true" />
+                  Pular descanso
+                </>
+              ) : (
+                <>
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                  Fechar
+                </>
+              )}
             </Button>
           </>
         )}

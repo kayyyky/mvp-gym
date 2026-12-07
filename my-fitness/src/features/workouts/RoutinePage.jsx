@@ -14,6 +14,9 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import Button from '../../components/ui/Button.jsx';
 import Card from '../../components/ui/Card.jsx';
 import Input from '../../components/ui/Input.jsx';
+import { CardSkeleton } from '../../components/ui/Skeleton.jsx';
+import SwipeActionRow from '../../components/ui/SwipeActionRow.jsx';
+import { useToast } from '../../components/ui/toastContext.js';
 import { db } from '../../db/database.js';
 import ExercisePicker from './ExercisePicker.jsx';
 import { getCatalogExercise } from './exerciseCatalog.js';
@@ -66,6 +69,7 @@ function RoutineForm({ isNew, routineId, existingRoutine, allExercises, weekday 
   const [saving, setSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const { showToast } = useToast();
 
   const exerciseMap = new Map();
   for (const ex of allExercises || []) {
@@ -98,7 +102,22 @@ function RoutineForm({ isNew, routineId, existingRoutine, allExercises, weekday 
   }
 
   function removeItem(itemId) {
+    const removedIndex = items.findIndex((item) => item.id === itemId);
+    const removedItem = items[removedIndex];
+    if (!removedItem) return;
+    const removedName = getCatalogExercise(removedItem.exerciseId)?.name ?? exerciseMap.get(removedItem.exerciseId)?.name ?? 'Exercício';
     setItems((prev) => prev.filter((item) => item.id !== itemId));
+    showToast({
+      message: `"${removedName}" removido da ficha.`,
+      onUndo: () => {
+        setItems((prev) => {
+          if (prev.some((i) => i.id === removedItem.id)) return prev;
+          const next = [...prev];
+          next.splice(Math.min(removedIndex, next.length), 0, removedItem);
+          return next;
+        });
+      },
+    });
   }
 
   function moveItem(index, direction) {
@@ -365,7 +384,18 @@ function RoutineForm({ isNew, routineId, existingRoutine, allExercises, weekday 
                 const catalogEx = getCatalogExercise(item.exerciseId) ?? exerciseMap.get(item.exerciseId);
                 const fields = trackingFields(item.trackingMode);
                 return (
-                  <Card key={item.id} className="grid gap-3">
+                  <SwipeActionRow
+                    key={item.id}
+                    actions={[
+                      {
+                        label: 'Excluir',
+                        tone: 'danger',
+                        icon: <Trash2 className="h-4 w-4" aria-hidden="true" />,
+                        onClick: () => removeItem(item.id),
+                      },
+                    ]}
+                  >
+                  <Card className="grid gap-3">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex min-w-0 items-start gap-2.5">
                         <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-primary/40 bg-primary/15 text-xs font-semibold text-primary tabular-nums">
@@ -494,6 +524,7 @@ function RoutineForm({ isNew, routineId, existingRoutine, allExercises, weekday 
                       />
                     </div>
                   </Card>
+                  </SwipeActionRow>
                 );
               })}
             </div>
@@ -569,9 +600,7 @@ export default function RoutinePage() {
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Voltar para Treinos
         </Link>
-        <Card>
-          <p className="text-sm text-muted">Carregando ficha...</p>
-        </Card>
+        <CardSkeleton rows={4} label="Carregando ficha..." />
       </div>
     );
   }

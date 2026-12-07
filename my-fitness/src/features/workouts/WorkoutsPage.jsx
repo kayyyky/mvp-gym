@@ -16,7 +16,11 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Button from '../../components/ui/Button.jsx';
 import Card from '../../components/ui/Card.jsx';
 import Input from '../../components/ui/Input.jsx';
+import { CardSkeleton } from '../../components/ui/Skeleton.jsx';
+import SwipeActionRow from '../../components/ui/SwipeActionRow.jsx';
+import { useToast } from '../../components/ui/toastContext.js';
 import { db } from '../../db/database.js';
+import { getCatalogExercise } from './exerciseCatalog.js';
 import WorkoutTabs from './WorkoutTabs.jsx';
 import { summarizeSet } from './tracking.js';
 import {
@@ -66,6 +70,8 @@ export default function WorkoutsPage() {
   const [errorMessage, setErrorMessage] = useState('');
   const [startingRoutineId, setStartingRoutineId] = useState(null);
   const [showArchivedRoutines, setShowArchivedRoutines] = useState(false);
+  const [expandedRoutineId, setExpandedRoutineId] = useState(null);
+  const { showToast } = useToast();
 
   // Exercises catalog state (F2-01)
   const [showExercisesCatalog, setShowExercisesCatalog] = useState(false);
@@ -115,8 +121,13 @@ export default function WorkoutsPage() {
 
   async function handleToggleArchiveRoutine(routine) {
     setErrorMessage('');
+    const nextArchived = !routine.archived;
     try {
-      await setRoutineArchived(routine.id, !routine.archived);
+      await setRoutineArchived(routine.id, nextArchived);
+      showToast({
+        message: nextArchived ? `Ficha "${routine.name}" arquivada.` : `Ficha "${routine.name}" restaurada.`,
+        onUndo: () => setRoutineArchived(routine.id, !nextArchived),
+      });
     } catch (err) {
       setErrorMessage(err?.message || 'Não foi possível atualizar a ficha.');
     }
@@ -362,9 +373,7 @@ export default function WorkoutsPage() {
         </div>
 
         {routines === undefined ? (
-          <Card>
-            <p className="text-sm text-muted">Carregando fichas...</p>
-          </Card>
+          <CardSkeleton rows={3} label="Carregando fichas..." />
         ) : visibleRoutines.length === 0 ? (
           <Card className="grid gap-3">
             <p className="text-sm text-muted">
@@ -380,62 +389,121 @@ export default function WorkoutsPage() {
           </Card>
         ) : (
           <div className="grid gap-3">
-            {visibleRoutines.map((routine) => (
-              <Card key={routine.id} className="grid gap-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-base font-semibold text-text">{routine.name}</h3>
-                      {routine.archived && (
-                        <span className="rounded-full bg-surface-elevated px-2 py-0.5 text-xs text-muted">
-                          Arquivada
-                        </span>
-                      )}
+            {visibleRoutines.map((routine) => {
+              const isRoutineExpanded = expandedRoutineId === routine.id;
+              const routineExercises = routine.exercises || [];
+              return (
+                <SwipeActionRow
+                  key={routine.id}
+                  actions={[
+                    {
+                      label: 'Editar',
+                      icon: <Edit3 className="h-4 w-4" aria-hidden="true" />,
+                      onClick: () => navigate(`/treinos/fichas/${routine.id}`),
+                    },
+                    {
+                      label: routine.archived ? 'Restaurar' : 'Arquivar',
+                      tone: routine.archived ? 'default' : 'danger',
+                      icon: routine.archived
+                        ? <ArchiveRestore className="h-4 w-4" aria-hidden="true" />
+                        : <Archive className="h-4 w-4" aria-hidden="true" />,
+                      onClick: () => void handleToggleArchiveRoutine(routine),
+                    },
+                  ]}
+                >
+                  <Card className="grid gap-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <button
+                        type="button"
+                        aria-expanded={isRoutineExpanded}
+                        onClick={() => setExpandedRoutineId(isRoutineExpanded ? null : routine.id)}
+                        className="min-w-0 flex-1 text-left"
+                      >
+                        <div className="flex items-center gap-2">
+                          <h3 className="text-base font-semibold text-text">{routine.name}</h3>
+                          {routine.archived && (
+                            <span className="rounded-full bg-surface-elevated px-2 py-0.5 text-xs text-muted">
+                              Arquivada
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-sm text-muted tabular-nums">
+                          {formatWeekdays(routine.weekdays)} · {routineExercises.length}{' '}
+                          {routineExercises.length === 1 ? 'exercício' : 'exercícios'}
+                        </p>
+                      </button>
+                      <div className="flex items-center gap-1">
+                        {routineExercises.length > 0 && (
+                          <Button
+                            tone="secondary"
+                            className="rounded-full px-2.5 text-xs"
+                            aria-label={isRoutineExpanded ? `Ocultar exercícios de ${routine.name}` : `Ver exercícios de ${routine.name}`}
+                            aria-expanded={isRoutineExpanded}
+                            onClick={() => setExpandedRoutineId(isRoutineExpanded ? null : routine.id)}
+                          >
+                            <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isRoutineExpanded ? 'rotate-180 text-primary' : ''}`} aria-hidden="true" />
+                          </Button>
+                        )}
+                        <Button
+                          tone="secondary"
+                          className="rounded-full px-2.5 text-xs"
+                          onClick={() => handleToggleArchiveRoutine(routine)}
+                          aria-label={routine.archived ? `Restaurar ${routine.name}` : `Arquivar ${routine.name}`}
+                        >
+                          {routine.archived ? (
+                            <ArchiveRestore className="h-4 w-4" aria-hidden="true" />
+                          ) : (
+                            <Archive className="h-4 w-4" aria-hidden="true" />
+                          )}
+                        </Button>
+                      </div>
                     </div>
-                    <p className="text-sm text-muted tabular-nums">
-                      {formatWeekdays(routine.weekdays)} · {(routine.exercises || []).length}{' '}
-                      {(routine.exercises || []).length === 1 ? 'exercício' : 'exercícios'}
-                    </p>
-                  </div>
-                  <Button
-                    tone="secondary"
-                    className="rounded-full px-2.5 text-xs"
-                    onClick={() => handleToggleArchiveRoutine(routine)}
-                    aria-label={routine.archived ? `Restaurar ${routine.name}` : `Arquivar ${routine.name}`}
-                  >
-                    {routine.archived ? (
-                      <ArchiveRestore className="h-4 w-4" aria-hidden="true" />
-                    ) : (
-                      <Archive className="h-4 w-4" aria-hidden="true" />
-                    )}
-                  </Button>
-                </div>
 
-                <div className="grid grid-cols-2 gap-2">
-                  <Button
-                    tone="primary"
-                    className="royal-gold rounded-full"
-                    disabled={
-                      Boolean(activeSession) ||
-                      routine.archived ||
-                      (routine.exercises || []).length === 0 ||
-                      startingRoutineId === routine.id
-                    }
-                    onClick={() => handleStartRoutine(routine.id)}
-                  >
-                    <Play className="h-4 w-4" aria-hidden="true" />
-                    Iniciar
-                  </Button>
-                  <Link
-                    to={`/treinos/fichas/${routine.id}`}
-                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-border bg-surface-elevated px-4 py-2 font-semibold text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                  >
-                    <Edit3 className="h-4 w-4" aria-hidden="true" />
-                    Editar
-                  </Link>
-                </div>
-              </Card>
-            ))}
+                    <div className="royal-expand-body" data-open={isRoutineExpanded ? 'true' : 'false'}>
+                      <div className="royal-expand-inner">
+                        {routineExercises.length > 0 && (
+                          <ul className="grid gap-1.5 border-t border-border pt-2.5 text-xs text-muted">
+                            {routineExercises.map((ex, idx) => {
+                              const resolved = getCatalogExercise(ex.exerciseId) ?? (exercises || []).find((e) => e.id === ex.exerciseId);
+                              return (
+                                <li key={ex.id ?? idx} className="flex items-center justify-between gap-2 tabular-nums">
+                                  <span className="truncate text-text">{idx + 1}. {resolved?.name ?? 'Exercício'}</span>
+                                  <span className="shrink-0">{ex.targetSets}×{ex.targetReps ?? '—'} · {ex.restSeconds ?? 90}s</span>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <Button
+                        tone="primary"
+                        className="royal-gold rounded-full"
+                        disabled={
+                          Boolean(activeSession) ||
+                          routine.archived ||
+                          routineExercises.length === 0 ||
+                          startingRoutineId === routine.id
+                        }
+                        onClick={() => handleStartRoutine(routine.id)}
+                      >
+                        <Play className="h-4 w-4" aria-hidden="true" />
+                        Iniciar
+                      </Button>
+                      <Link
+                        to={`/treinos/fichas/${routine.id}`}
+                        className="royal-pressable inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-border bg-surface-elevated px-4 py-2 font-semibold text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                      >
+                        <Edit3 className="h-4 w-4" aria-hidden="true" />
+                        Editar
+                      </Link>
+                    </div>
+                  </Card>
+                </SwipeActionRow>
+              );
+            })}
           </div>
         )}
       </section>
@@ -643,9 +711,7 @@ export default function WorkoutsPage() {
         </h2>
 
         {historySessions === undefined ? (
-          <Card>
-            <p className="text-sm text-muted">Carregando histórico...</p>
-          </Card>
+          <CardSkeleton rows={3} label="Carregando histórico..." />
         ) : historySessions.length === 0 ? (
           <Card>
             <p className="text-sm text-muted">Nenhuma sessão finalizada ainda.</p>

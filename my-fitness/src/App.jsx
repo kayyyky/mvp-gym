@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { AppRouter } from './app/AppRouter.jsx'
 import PwaStatus from './app/PwaStatus.jsx'
 import Button from './components/ui/Button.jsx'
+import { CardSkeleton } from './components/ui/Skeleton.jsx'
+import { ToastProvider } from './components/ui/ToastProvider.jsx'
 import { initializeSettings } from './db/seed.js'
 
 export default function App() {
@@ -20,20 +22,22 @@ export default function App() {
   if (startup !== 'ready') {
     return (
       <main className="safe-pt mx-auto w-full max-w-md space-y-4 px-4">
-        <h1 className="text-2xl font-semibold">My Fitness</h1>
+        <h1 className="text-2xl font-semibold">MVP</h1>
         {startup === 'error' ? (
           <>
             <p role="alert">Não foi possível abrir os dados locais.</p>
             <Button onClick={() => setStartup('loading')}>Tentar novamente</Button>
           </>
-        ) : <p role="status">Abrindo dados locais…</p>}
+        ) : (
+          <CardSkeleton rows={3} label="Abrindo dados locais…" />
+        )}
       </main>
     )
   }
   return (
-    <>
+    <ToastProvider>
       <AppRouter />
       <PwaStatus />
-    </>
+    </ToastProvider>
   )
 }

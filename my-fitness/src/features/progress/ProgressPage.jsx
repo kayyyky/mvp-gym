@@ -1,21 +1,43 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { Dumbbell, Flame, Scale, Trophy } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import Button from '../../components/ui/Button.jsx'
 import Card from '../../components/ui/Card.jsx'
+import ExpandableCard from '../../components/ui/ExpandableCard.jsx'
 import Input from '../../components/ui/Input.jsx'
+import { CardSkeleton } from '../../components/ui/Skeleton.jsx'
+import { useToast } from '../../components/ui/toastContext.js'
 import { formatDate, localDate } from '../../utils/date.js'
 import { formatNumber } from '../../utils/validation.js'
-import { deleteWeightEntry, listWeightEntries, saveWeightEntry } from './weightService.js'
+import { computeProgressAnalytics, PROGRESS_PERIODS, readProgressSnapshot } from './progressAnalytics.js'
+import { deleteWeightEntry, saveWeightEntry } from './weightService.js'
 
 const WeightChart = lazy(() => import('./WeightChart.jsx'))
+
+const CHART_MODES = {
+  weight: { label: 'Peso', unit: 'kg', metricLabel: 'Peso corporal', emptyText: 'Registre pelo menos 2 pesagens neste período para visualizar a linha de evolução.' },
+  load: { label: 'Carga', unit: 'kg', metricLabel: 'Carga máxima', emptyText: 'Conclua treinos com carga neste período para acompanhar sua evolução de carga.' },
+  strength: { label: 'Força', unit: 'kg', metricLabel: 'Força (1RM est.)', emptyText: 'Conclua séries com carga e repetições neste período para acompanhar sua força estimada.' },
+}
 
 export default function ProgressPage() {
   const [params, setParams] = useSearchParams()
   const [entry, setEntry] = useState(() => params.has('registrar') ? {} : null)
+  const [period, setPeriod] = useState('month')
+  const [chartMode, setChartMode] = useState('weight')
   const [message, setMessage] = useState(null)
   const [saving, setSaving] = useState(false)
-  const history = useLiveQuery(() => listWeightEntries(), [], [])
+  const { showToast } = useToast()
+
+  const snapshot = useLiveQuery(() => readProgressSnapshot(), [])
+  const history = snapshot?.weights ?? []
+  const analytics = computeProgressAnalytics({
+    weights: history,
+    sessions: snapshot?.sessions ?? [],
+    sets: snapshot?.sets ?? [],
+    period,
+  })
 
   function close() {
     setEntry(null)
@@ -37,6 +59,7 @@ export default function ProgressPage() {
       }
       close()
       setMessage({ text: 'Peso salvo no aparelho.' })
+      showToast({ message: 'Peso registrado com sucesso!', tone: 'success' })
     } catch (error) {
       setMessage({ text: error.message, error: true })
     } finally {
@@ -50,15 +73,149 @@ export default function ProgressPage() {
       await deleteWeightEntry(item.id)
       if (entry?.id === item.id) close()
       setMessage({ text: 'Registro excluído.' })
+      showToast({
+        message: `Peso de ${formatDate(item.date)} excluído.`,
+        onUndo: () => saveWeightEntry({ date: item.date, weightKg: item.weightKg, notes: item.notes ?? '', replace: true }),
+      })
     } catch (error) {
       setMessage({ text: error.message, error: true })
     }
   }
 
   const latest = history.at(-1)
+  const activeChart = CHART_MODES[chartMode]
+  const chartData = chartMode === 'weight'
+    ? analytics.weightSeries
+    : chartMode === 'load'
+      ? analytics.loadSeries
+      : analytics.strengthSeries
+
+  const deltaLabel = analytics.weightDeltaKg == null
+    ? '—'
+    : `${analytics.weightDeltaKg > 0 ? '+' : ''}${formatNumber(analytics.weightDeltaKg)} kg`
+
   return (
     <div className="space-y-3">
       <h1 className="text-2xl font-semibold tracking-tight">Evolução</h1>
+
+      <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Período de evolução">
+        {Object.entries(PROGRESS_PERIODS).map(([key, item]) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={period === key}
+            onClick={() => setPeriod(key)}
+            className="royal-choice royal-pressable px-2 py-2 text-xs font-semibold"
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      {snapshot === undefined ? (
+        <CardSkeleton rows={4} label="Carregando métricas de evolução…" />
+      ) : (
+        <>
+          <div className="grid grid-cols-2 gap-2.5" aria-label="Resumo de métricas">
+            <Card className="grid gap-1 p-3.5">
+              <span className="flex items-center gap-1.5 text-xs text-muted">
+                <Dumbbell size={14} className="text-primary" aria-hidden="true" />
+                Sessões
+              </span>
+              <strong className="text-xl font-bold text-text tabular-nums">
+                {analytics.sessionCount}
+              </strong>
+              <span className="text-[11px] text-muted">
+                {analytics.sessionCount === 1 ? 'treino concluído' : 'treinos concluídos'}
+              </span>
+            </Card>
+
+            <Card className="grid gap-1 p-3.5">
+              <span className="flex items-center gap-1.5 text-xs text-muted">
+                <Trophy size={14} className="text-primary" aria-hidden="true" />
+                Recorde carga
+              </span>
+              <strong className="text-xl font-bold text-primary tabular-nums">
+                {analytics.prLoadKg != null ? `${formatNumber(analytics.prLoadKg)} kg` : '—'}
+              </strong>
+              <span className="truncate text-[11px] text-muted">
+                {analytics.prExerciseName ?? 'Sem cargas registradas'}
+              </span>
+            </Card>
+
+            <Card className="grid gap-1 p-3.5">
+              <span className="flex items-center gap-1.5 text-xs text-muted">
+                <Scale size={14} className="text-primary" aria-hidden="true" />
+                Variação peso
+              </span>
+              <strong
+                className={`text-xl font-bold tabular-nums ${
+                  analytics.weightDeltaKg == null
+                    ? 'text-text'
+                    : analytics.weightDeltaKg > 0
+                      ? 'text-primary'
+                      : analytics.weightDeltaKg < 0
+                        ? 'text-success'
+                        : 'text-text'
+                }`}
+              >
+                {deltaLabel}
+              </strong>
+              <span className="text-[11px] text-muted">
+                no período ({PROGRESS_PERIODS[period].label.toLowerCase()})
+              </span>
+            </Card>
+
+            <Card className="grid gap-1 p-3.5">
+              <span className="flex items-center gap-1.5 text-xs text-muted">
+                <Flame size={14} className="text-primary" aria-hidden="true" />
+                Força (1RM)
+              </span>
+              <strong className="text-xl font-bold text-text tabular-nums">
+                {analytics.peakStrengthKg != null ? `${formatNumber(analytics.peakStrengthKg)} kg` : '—'}
+              </strong>
+              <span className="text-[11px] text-muted tabular-nums">
+                Vol.: {formatNumber(analytics.totalVolumeKg)} kg
+              </span>
+            </Card>
+          </div>
+
+          <Card className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-semibold">Gráficos de evolução</h2>
+              <div className="flex gap-1.5" role="group" aria-label="Tipo de gráfico">
+                {Object.entries(CHART_MODES).map(([key, item]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={chartMode === key}
+                    onClick={() => setChartMode(key)}
+                    className="royal-choice royal-pressable px-3 py-1.5 text-xs font-semibold"
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {chartData.length >= 2 ? (
+              <Suspense fallback={<CardSkeleton rows={3} label="Carregando gráfico…" />}>
+                <WeightChart
+                  data={chartData}
+                  metricLabel={activeChart.metricLabel}
+                  unit={activeChart.unit}
+                  ariaLabel={`Gráfico de ${activeChart.metricLabel.toLowerCase()} no período ${PROGRESS_PERIODS[period].label.toLowerCase()}.`}
+                />
+              </Suspense>
+            ) : (
+              <p className="rounded-control border border-border bg-surface-elevated p-3 text-sm text-muted">
+                {activeChart.emptyText}
+              </p>
+            )}
+          </Card>
+        </>
+      )}
+
       <Card className="space-y-3">
         <h2 className="font-semibold">Último peso</h2>
         <p className="text-2xl tabular-nums">{latest ? `${formatNumber(latest.weightKg)} kg` : 'Sem registros'}</p>
@@ -75,30 +232,25 @@ export default function ProgressPage() {
         ) : <Button onClick={() => setEntry({})}>Registrar peso</Button>}
         {message && <p role={message.error ? 'alert' : 'status'} className={message.error ? 'text-danger' : 'text-success'}>{message.text}</p>}
       </Card>
-      {history.length > 1 && (
-        <Card>
-          <h2 className="mb-3 font-semibold">Variação de peso</h2>
-          <Suspense fallback={<p role="status">Carregando gráfico…</p>}>
-            <WeightChart history={history} />
-          </Suspense>
-        </Card>
-      )}
+
       {history.length > 0 && (
-        <Card>
-          <h2 className="font-semibold">Histórico</h2>
+        <ExpandableCard
+          title="Histórico de pesagens"
+          subtitle={`${history.length} ${history.length === 1 ? 'registro' : 'registros'}`}
+        >
           <ul className="divide-y divide-border">
             {[...history].reverse().map((item) => (
               <li key={item.id} className="py-2">
-                <p>{formatDate(item.date)} · {formatNumber(item.weightKg)} kg</p>
+                <p className="tabular-nums">{formatDate(item.date)} · {formatNumber(item.weightKg)} kg</p>
                 {item.notes && <p className="text-sm text-muted">{item.notes}</p>}
                 <div className="flex gap-3">
-                  <button className="text-primary" onClick={() => setEntry(item)}>Editar</button>
-                  <button className="text-danger" onClick={() => void remove(item)}>Excluir</button>
+                  <button type="button" className="text-primary" onClick={() => setEntry(item)}>Editar</button>
+                  <button type="button" className="text-danger" onClick={() => void remove(item)}>Excluir</button>
                 </div>
               </li>
             ))}
           </ul>
-        </Card>
+        </ExpandableCard>
       )}
     </div>
   )

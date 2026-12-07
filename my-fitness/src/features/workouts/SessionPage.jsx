@@ -11,6 +11,9 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import Button from '../../components/ui/Button.jsx';
 import Card from '../../components/ui/Card.jsx';
 import Input from '../../components/ui/Input.jsx';
+import { CardSkeleton } from '../../components/ui/Skeleton.jsx';
+import SuccessCheck from '../../components/ui/SuccessCheck.jsx';
+import { useToast } from '../../components/ui/toastContext.js';
 import { summarizeSet, trackingFields } from './tracking.js';
 import { db } from '../../db/database.js';
 import RestTimer from './RestTimer.jsx';
@@ -179,9 +182,13 @@ export default function SessionPage() {
   const [editingSetId, setEditingSetId] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [statusFeedback, setStatusFeedback] = useState('');
+  const [successTick, setSuccessTick] = useState(0);
+  const [restTrigger, setRestTrigger] = useState(null);
+  const [showRestCard, setShowRestCard] = useState(false);
   const [confirmAction, setConfirmAction] = useState(null); // 'finish' | 'cancel' | null
   const [submitting, setSubmitting] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
+  const { showToast } = useToast();
   const summaryRef = useRef(null);
   const focusSummary = useRef(false);
   const isCompleted = session?.status === 'completed';
@@ -203,9 +210,7 @@ export default function SessionPage() {
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Voltar para Treinos
         </Link>
-        <Card>
-          <p className="text-sm text-muted">Carregando sessão...</p>
-        </Card>
+        <CardSkeleton rows={4} label="Carregando sessão..." />
       </div>
     );
   }
@@ -269,7 +274,9 @@ export default function SessionPage() {
     try {
       await finishWorkoutSession(session.id);
       setConfirmAction(null);
+      setShowRestCard(false);
       setStatusFeedback('Treino concluído. Confira o resumo da sessão.');
+      showToast({ message: 'Treino finalizado com sucesso!', tone: 'success' });
     } catch (err) {
       focusSummary.current = false;
       setErrorMessage(err?.message || 'Não foi possível finalizar a sessão.');
@@ -355,14 +362,18 @@ export default function SessionPage() {
       {statusFeedback && (
         <div
           role="status"
-          className="rounded-2xl border border-success/50 bg-success/10 px-3 py-2 text-xs text-success"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-success/50 bg-success/10 px-3 py-2 text-xs text-success"
         >
-          {statusFeedback}
+          <span>{statusFeedback}</span>
+          {successTick > 0 && <SuccessCheck key={successTick} compact label="Feito" />}
         </div>
       )}
 
       {isCompleted && sets && (
         <div ref={summaryRef} tabIndex={-1} className="grid gap-3" aria-label="Resumo do treino concluído">
+          <div className="flex justify-start">
+            <SuccessCheck label="Treino concluído!" />
+          </div>
           <WorkoutSummaryCard
             title="Resumo do treino"
             summary={summarizeWorkout([session], sets)}
@@ -474,17 +485,30 @@ export default function SessionPage() {
                       extraRowsByExercise,
                     );
                     if (nextExerciseIdx === null) {
+                      setSuccessTick((t) => t + 1);
                       setStatusFeedback(`Série ${setNumber} salva no dispositivo ✓`);
+                      const restSecs = currentExercise.restSeconds ?? 90;
+                      setRestTrigger((prev) => ({ id: (prev?.id ?? 0) + 1, seconds: restSecs }));
+                      setShowRestCard(true);
+                      showToast({ message: `Série ${setNumber} concluída · Descanso ${restSecs}s`, tone: 'success' });
                     } else if (nextExerciseIdx >= 0) {
+                      setSuccessTick((t) => t + 1);
                       setCurrentIndex(nextExerciseIdx);
+                      const restSecs = currentExercise.restSeconds ?? 90;
+                      setRestTrigger((prev) => ({ id: (prev?.id ?? 0) + 1, seconds: restSecs }));
+                      setShowRestCard(true);
                       setStatusFeedback(
                         `${currentExercise.name} concluído ✓ Próximo: ${exercises[nextExerciseIdx].name}`,
                       );
+                      showToast({ message: `Próximo: ${exercises[nextExerciseIdx].name}`, tone: 'success' });
                     } else {
+                      setSuccessTick((t) => t + 1);
+                      setShowRestCard(false);
                       setConfirmAction('finish');
                       setStatusFeedback(
                         'Todos os exercícios concluídos ✓ Confirme abaixo para finalizar o treino.',
                       );
+                      showToast({ message: 'Todos os exercícios concluídos!', tone: 'success' });
                     }
                   }}
                 />
@@ -534,10 +558,26 @@ export default function SessionPage() {
 
       {isActive && (
         <>
-          <RestTimer
-            sessionId={session.id}
-            defaultSeconds={currentExercise?.restSeconds ?? 90}
-          />
+          <div className="royal-expand-body" data-open={showRestCard ? 'true' : 'false'}>
+            <div className="royal-expand-inner">
+              <RestTimer
+                key={restTrigger?.id ?? 'idle'}
+                sessionId={session.id}
+                defaultSeconds={currentExercise?.restSeconds ?? 90}
+                autoStartSeconds={restTrigger?.seconds ?? null}
+                onSkip={() => setShowRestCard(false)}
+              />
+            </div>
+          </div>
+          {!showRestCard && (
+            <Button
+              tone="secondary"
+              className="rounded-full text-xs"
+              onClick={() => setShowRestCard(true)}
+            >
+              Abrir cronômetro de descanso ({currentExercise?.restSeconds ?? 90}s)
+            </Button>
+          )}
 
           <Card className="grid gap-3">
             {confirmAction === 'finish' ? (

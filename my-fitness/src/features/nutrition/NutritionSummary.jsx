@@ -1,5 +1,6 @@
 import { Droplets } from 'lucide-react'
 import Card from '../../components/ui/Card.jsx'
+import SuccessCheck from '../../components/ui/SuccessCheck.jsx'
 import { GOAL_OBJECTIVES } from '../../utils/tmb.js'
 import { formatNumber } from '../../utils/validation.js'
 
@@ -15,16 +16,24 @@ export default function NutritionSummary({ title, totals, goals }) {
   const progress = hasGoal ? Math.min(100, (totals.calories / calorieGoal) * 100) : 0
   const objectiveLabel = goals?.goalType ? GOAL_OBJECTIVES[goals.goalType]?.label : null
   const waterGoalMl = goals?.waterGoalMl
+  const caloriesMet = hasGoal && totals.calories >= calorieGoal
+  const configuredMacros = macros.filter(([, , goalKey]) => goals?.[goalKey] > 0)
+  const macrosMet = configuredMacros.length > 0 && configuredMacros.every(([, totalKey, goalKey]) => totals[totalKey] >= goals[goalKey])
 
   return (
     <Card className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-semibold">{title}</h2>
-        {objectiveLabel && (
-          <span className="rounded-full border border-primary/40 bg-primary-soft px-2.5 py-0.5 text-xs font-medium text-primary">
-            {objectiveLabel}
-          </span>
-        )}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {(caloriesMet || macrosMet) && (
+            <SuccessCheck compact label={macrosMet ? 'Macros atingidos' : 'Meta atingida'} />
+          )}
+          {objectiveLabel && (
+            <span className="rounded-full border border-primary/40 bg-primary-soft px-2.5 py-0.5 text-xs font-medium text-primary">
+              {objectiveLabel}
+            </span>
+          )}
+        </div>
       </div>
       <div className="flex items-center gap-4">
         {hasGoal && (
