@@ -4,9 +4,6 @@ import Button from '../../components/ui/Button.jsx';
 import { haptic } from '../../utils/haptics.js';
 import { calculateRemainingSeconds } from './workoutService.js';
 
-const ARC_RADIUS = 36;
-const ARC_CIRCUMFERENCE = 2 * Math.PI * ARC_RADIUS;
-
 function formatClock(totalSeconds) {
   const mins = Math.floor(totalSeconds / 60);
   const secs = totalSeconds % 60;
@@ -43,7 +40,14 @@ function readStoredTimer(storageKey, fallbackSeconds) {
   }
 }
 
-export default function RestTimer({ sessionId, defaultSeconds, autoStartSeconds = null, onSkip }) {
+export default function RestTimer({
+  sessionId,
+  defaultSeconds,
+  autoStartSeconds = null,
+  exerciseName = '',
+  fullScreen = false,
+  onSkip,
+}) {
   const safeDefault = Number.isInteger(defaultSeconds) && defaultSeconds > 0 ? defaultSeconds : 90;
   const storageKey = sessionId ? `my-fitness:rest-timer:${sessionId}` : null;
   const [timerState, setTimerState] = useState(() => {
@@ -59,12 +63,18 @@ export default function RestTimer({ sessionId, defaultSeconds, autoStartSeconds 
   const isRunning = endTimeMs !== null && remaining > 0;
   const isFinished = endTimeMs !== null && remaining === 0;
 
+  const arcRadius = fullScreen ? 96 : 64;
+  const viewBoxSize = fullScreen ? 220 : 152;
+  const center = viewBoxSize / 2;
+  const strokeWidth = fullScreen ? 10 : 7;
+  const arcCircumference = 2 * Math.PI * arcRadius;
+
   const progress = isRunning
     ? Math.max(0, Math.min(1, remaining / Math.max(1, totalSeconds)))
     : isFinished
       ? 0
       : 1;
-  const dashOffset = ARC_CIRCUMFERENCE * (1 - progress);
+  const dashOffset = arcCircumference * (1 - progress);
   const finishedNotifiedRef = useRef(false);
 
   useEffect(() => {
@@ -112,6 +122,7 @@ export default function RestTimer({ sessionId, defaultSeconds, autoStartSeconds 
 
   function startTimer(seconds) {
     if (!seconds || seconds <= 0) return;
+    haptic('medium');
     persistTimer(Date.now() + seconds * 1000, seconds);
   }
 
@@ -142,102 +153,93 @@ export default function RestTimer({ sessionId, defaultSeconds, autoStartSeconds 
   return (
     <section
       aria-label="Cronômetro de descanso"
-      className="royal-glass grid gap-4 rounded-[28px] p-4"
+      className={`royal-glass flex flex-col justify-between gap-6 rounded-[30px] ${
+        fullScreen ? 'h-full p-6' : 'p-5'
+      }`}
       style={{
         backgroundImage:
-          'radial-gradient(ellipse at 90% 10%, color-mix(in srgb, var(--color-ambient-purple, #5F308B) 28%, transparent) 0%, transparent 55%)',
+          'radial-gradient(ellipse at 50% 15%, color-mix(in srgb, var(--color-ambient-purple, #5F308B) 42%, transparent) 0%, transparent 62%)',
       }}
     >
-      <div className="flex items-center justify-between gap-4">
-        <div className="grid gap-1">
-          <div className="flex items-center gap-2">
-            <Timer className="h-4 w-4 text-primary" aria-hidden="true" />
-            <h2 className="text-[13px] font-semibold uppercase tracking-wider text-muted">
-              Descanso
-            </h2>
-          </div>
-          <p className="text-sm font-medium text-text" aria-live="polite">
-            {isFinished
-              ? 'Descanso concluído'
-              : isRunning
-                ? 'Em andamento'
-                : 'Escolha um tempo'}
-          </p>
-          <span
-            className={`text-xs font-semibold tabular-nums ${
-              isFinished ? 'text-success' : isRunning ? 'text-primary' : 'text-muted'
-            }`}
-            role="timer"
-          >
-            {isFinished ? 'Concluído ✓' : formatClock(remaining)}
-          </span>
+      <div className="grid justify-items-center gap-1 text-center">
+        <div className="inline-flex items-center gap-2 rounded-full border border-primary/35 bg-primary/10 px-3 py-1">
+          <Timer className="h-4 w-4 text-primary" aria-hidden="true" />
+          <h2 className="text-xs font-semibold uppercase tracking-widest text-primary">
+            Descanso
+          </h2>
         </div>
+        {exerciseName && (
+          <p className="mt-1 text-base font-semibold text-text">{exerciseName}</p>
+        )}
+        <p className="text-sm text-muted" aria-live="polite">
+          {isFinished
+            ? 'Descanso concluído ✓'
+            : isRunning
+              ? 'Recupere o fôlego para a próxima série'
+              : 'Escolha um tempo'}
+        </p>
+      </div>
 
-        <div className="relative flex h-[84px] w-[84px] shrink-0 items-center justify-center rounded-full bg-surface/75">
+      <div className="flex flex-1 items-center justify-center py-2">
+        <div
+          className={`relative flex shrink-0 items-center justify-center rounded-full bg-surface/70 shadow-2xl ${
+            fullScreen ? 'h-[248px] w-[248px]' : 'h-[164px] w-[164px]'
+          }`}
+        >
           <svg
-            viewBox="0 0 88 88"
+            viewBox={`0 0 ${viewBoxSize} ${viewBoxSize}`}
             className="h-full w-full -rotate-90"
             aria-hidden="true"
           >
             <circle
-              cx="44"
-              cy="44"
-              r={ARC_RADIUS}
+              cx={center}
+              cy={center}
+              r={arcRadius}
               fill="none"
-              stroke="rgba(255, 255, 255, 0.14)"
-              strokeWidth="5"
+              stroke="rgba(255, 255, 255, 0.12)"
+              strokeWidth={strokeWidth}
             />
             <circle
-              cx="44"
-              cy="44"
-              r={ARC_RADIUS}
+              cx={center}
+              cy={center}
+              r={arcRadius}
               fill="none"
               stroke={
                 isFinished
                   ? 'var(--color-success, #80D8AD)'
                   : 'var(--color-primary, #E7C77D)'
               }
-              strokeWidth="5"
+              strokeWidth={strokeWidth}
               strokeLinecap="round"
-              strokeDasharray={ARC_CIRCUMFERENCE}
+              strokeDasharray={arcCircumference}
               strokeDashoffset={dashOffset}
               className="transition-[stroke-dashoffset] duration-200 motion-reduce:transition-none"
             />
           </svg>
-          <span
-            aria-hidden="true"
-            className={`absolute text-base font-bold tabular-nums ${
-              isFinished ? 'text-success' : isRunning ? 'text-text' : 'text-muted'
-            }`}
-          >
-            {isFinished ? '00:00' : formatClock(remaining)}
-          </span>
+          <div className="absolute flex flex-col items-center justify-center text-center">
+            <span
+              role="timer"
+              className={`font-bold tracking-tight tabular-nums ${
+                fullScreen ? 'text-5xl' : 'text-3xl'
+              } ${
+                isFinished ? 'text-success' : isRunning ? 'text-text' : 'text-muted'
+              }`}
+            >
+              {isFinished ? '00:00' : formatClock(remaining)}
+            </span>
+            <span className="mt-1 text-xs font-medium text-muted tabular-nums">
+              meta {totalSeconds}s
+            </span>
+          </div>
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        {presets.map((seconds) => {
-          const active = isRunning && totalSeconds === seconds;
-          return (
-            <Button
-              key={seconds}
-              tone="secondary"
-              aria-pressed={active}
-              className={`royal-choice rounded-full px-3.5 text-sm tabular-nums ${
-                active ? 'border-primary text-primary' : ''
-              }`}
-              onClick={() => startTimer(seconds)}
-            >
-              {seconds}s
-            </Button>
-          );
-        })}
-
+      <div className="grid gap-3">
         {endTimeMs !== null && (
-          <>
+          <div className="grid grid-cols-2 gap-2.5">
             <Button
               tone="secondary"
-              className="rounded-full px-3 text-sm tabular-nums"
+              className="min-h-12 rounded-full text-base tabular-nums"
               onClick={() => adjustSeconds(-15)}
               aria-label="Subtrair 15 segundos"
             >
@@ -245,31 +247,53 @@ export default function RestTimer({ sessionId, defaultSeconds, autoStartSeconds 
             </Button>
             <Button
               tone="secondary"
-              className="rounded-full px-3 text-sm tabular-nums"
+              className="min-h-12 rounded-full text-base tabular-nums"
               onClick={() => adjustSeconds(15)}
               aria-label="Adicionar 15 segundos"
             >
               +15s
             </Button>
-            <Button
-              tone="secondary"
-              className="rounded-full px-3.5 text-sm text-primary"
-              onClick={skipTimer}
-              aria-label="Pular descanso"
-            >
-              {isRunning ? (
-                <>
-                  <SkipForward className="h-4 w-4" aria-hidden="true" />
-                  Pular descanso
-                </>
-              ) : (
-                <>
-                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                  Fechar
-                </>
-              )}
-            </Button>
-          </>
+          </div>
+        )}
+
+        <div className="flex flex-wrap justify-center gap-2">
+          {presets.map((seconds) => {
+            const active = isRunning && totalSeconds === seconds;
+            return (
+              <Button
+                key={seconds}
+                tone="secondary"
+                aria-pressed={active}
+                className={`royal-choice rounded-full px-3.5 text-sm tabular-nums ${
+                  active ? 'border-primary text-primary' : ''
+                }`}
+                onClick={() => startTimer(seconds)}
+              >
+                {seconds}s
+              </Button>
+            );
+          })}
+        </div>
+
+        {(endTimeMs !== null || fullScreen) && (
+          <Button
+            tone={isFinished ? 'primary' : 'secondary'}
+            className={`min-h-13 w-full rounded-full text-base ${isFinished ? 'royal-gold' : 'text-primary'}`}
+            onClick={skipTimer}
+            aria-label={isFinished ? 'Continuar treino' : 'Pular descanso'}
+          >
+            {isFinished ? (
+              <>
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                Continuar treino
+              </>
+            ) : (
+              <>
+                <SkipForward className="h-4 w-4" aria-hidden="true" />
+                Pular descanso
+              </>
+            )}
+          </Button>
         )}
       </div>
     </section>

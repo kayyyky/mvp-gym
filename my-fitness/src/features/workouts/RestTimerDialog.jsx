@@ -3,8 +3,8 @@ import { motion } from 'motion/react'
 import RestTimer from './RestTimer.jsx'
 
 /**
- * Popup modal prioritário centralizado (Radix UI Dialog) para o cronômetro de descanso pós-série.
- * Aparece apenas ao concluir uma série/exercício com fade/scale normal (sem subir/descer).
+ * Popup modal prioritário (Radix UI Dialog) preenchendo verticalmente a tela
+ * com barra redonda grande de timer, fade/scale normal (sem subir/descer).
  */
 export default function RestTimerDialog({ open, sessionId, defaultSeconds, autoStartSeconds, timerKey, exerciseName, onClose }) {
   return (
@@ -20,15 +20,15 @@ export default function RestTimerDialog({ open, sessionId, defaultSeconds, autoS
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.18 }}
-            className="fixed inset-0 z-50 bg-[#08050f]/80 backdrop-blur-sm"
+            className="fixed inset-0 z-50 bg-[#08050f]/86 backdrop-blur-md"
           />
         </Dialog.Overlay>
         <Dialog.Content asChild>
           <motion.div
-            initial={{ opacity: 0, scale: 0.94 }}
+            initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 outline-none"
+            className="fixed inset-x-3 top-[calc(0.75rem+var(--safe-top,0px))] bottom-[calc(0.75rem+var(--safe-bottom,0px))] z-50 mx-auto flex max-w-md flex-col outline-none"
           >
             <Dialog.Title className="sr-only">Tempo de descanso</Dialog.Title>
             <Dialog.Description className="sr-only">
@@ -39,6 +39,8 @@ export default function RestTimerDialog({ open, sessionId, defaultSeconds, autoS
               sessionId={sessionId}
               defaultSeconds={defaultSeconds}
               autoStartSeconds={autoStartSeconds}
+              exerciseName={exerciseName}
+              fullScreen
               onSkip={onClose}
             />
           </motion.div>
