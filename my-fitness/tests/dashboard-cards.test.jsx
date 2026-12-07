@@ -14,8 +14,11 @@ describe('DashboardPage — cards separados de Treino e Cardio', () => {
 
     expect(html).toContain('aria-label="Treino e Cardio"')
     expect(html).toContain('grid-cols-2')
+    expect(html).toContain('Alimentação')
     expect(html).toContain('Treino')
     expect(html).toContain('Cardio')
-    expect([...html.matchAll(/royal-glass/g)].length).toBeGreaterThanOrEqual(2)
+    expect(html).toContain('Último peso')
+    expect([...html.matchAll(/royal-glass/g)].length).toBeGreaterThanOrEqual(4)
+    expect(html).not.toContain('radial-gradient')
   })
 })

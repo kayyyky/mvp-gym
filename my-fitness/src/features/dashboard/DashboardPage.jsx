@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Activity, ArrowUpRight, Dumbbell, Play } from 'lucide-react'
+import { Activity, ArrowUpRight, Dumbbell, Play, Scale } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Button from '../../components/ui/Button.jsx'
@@ -49,10 +49,6 @@ export default function DashboardPage() {
           glass
           reveal
           className="flex min-w-0 flex-col justify-between gap-3 border-primary/35 p-3.5"
-          style={{
-            backgroundImage:
-              'radial-gradient(ellipse at 95% 0%, rgba(231, 199, 125, 0.22) 0%, transparent 62%), radial-gradient(ellipse at 0% 100%, rgba(95, 48, 139, 0.34) 0%, transparent 68%)',
-          }}
         >
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
@@ -136,10 +132,6 @@ export default function DashboardPage() {
           glass
           reveal
           className="flex min-w-0 flex-col justify-between gap-3 border-success/30 p-3.5"
-          style={{
-            backgroundImage:
-              'radial-gradient(ellipse at 95% 0%, rgba(128, 216, 173, 0.20) 0%, transparent 62%), radial-gradient(ellipse at 0% 100%, rgba(95, 48, 139, 0.36) 0%, transparent 68%)',
-          }}
         >
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
@@ -191,11 +183,26 @@ export default function DashboardPage() {
           </div>
         </Card>
       </div>
-      <Card>
-        <h2 className="font-semibold">Último peso</h2>
-        <p className="mt-2 text-2xl tabular-nums">{weight ? `${formatNumber(weight.weightKg)} kg` : 'Sem registros'}</p>
-        {weight && <p className="text-sm text-muted">{formatDate(weight.date)}</p>}
-        <Link className={linkClass} to="/evolucao?registrar=1">Registrar peso</Link>
+      <Card glass reveal className="space-y-3 border-white/15">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full border border-primary/35 bg-primary/15 text-primary">
+              <Scale size={17} strokeWidth={1.9} aria-hidden="true" />
+            </span>
+            <div>
+              <h2 className="text-base font-semibold text-text">Último peso</h2>
+              {weight && <p className="text-xs text-muted">{formatDate(weight.date)}</p>}
+            </div>
+          </div>
+          <p className="text-2xl font-bold text-text tabular-nums">{weight ? `${formatNumber(weight.weightKg)} kg` : '—'}</p>
+        </div>
+        {!weight && <p className="text-xs text-muted">Sem registros</p>}
+        <div className="border-t border-white/10 pt-2">
+          <Link className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-primary" to="/evolucao?registrar=1">
+            Registrar peso
+            <ArrowUpRight size={14} aria-hidden="true" />
+          </Link>
+        </div>
       </Card>
     </div>
   )

@@ -1,4 +1,4 @@
-import { Droplets } from 'lucide-react'
+import { Droplets, Utensils } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { AnimatedProgressBar, AnimatedProgressRing } from '../../components/ui/AnimatedProgress.jsx'
 import Card from '../../components/ui/Card.jsx'
@@ -41,9 +41,14 @@ export default function NutritionSummary({ title, totals, goals }) {
   }, [caloriesMet, macrosMet, calorieGoal, showSuccess])
 
   return (
-    <Card className="space-y-4">
+    <Card glass reveal className="space-y-4 border-primary/25">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-semibold">{title}</h2>
+        <div className="flex items-center gap-2.5">
+          <span className="grid size-9 shrink-0 place-items-center rounded-full border border-primary/40 bg-primary/15 text-primary">
+            <Utensils size={17} strokeWidth={1.9} aria-hidden="true" />
+          </span>
+          <h2 className="text-base font-semibold text-text">{title}</h2>
+        </div>
         {objectiveLabel && (
           <span className="rounded-full border border-primary/40 bg-primary-soft px-2.5 py-0.5 text-xs font-medium text-primary">
             {objectiveLabel}
