@@ -247,29 +247,8 @@ export default function RestTimer({
         </div>
       </div>
 
-      <div className="grid gap-3">
-        {endTimeMs !== null && (
-          <div className="grid grid-cols-2 gap-2.5">
-            <Button
-              tone="secondary"
-              className="min-h-12 rounded-full text-base tabular-nums"
-              onClick={() => adjustSeconds(-15)}
-              aria-label="Subtrair 15 segundos"
-            >
-              -15s
-            </Button>
-            <Button
-              tone="secondary"
-              className="min-h-12 rounded-full text-base tabular-nums"
-              onClick={() => adjustSeconds(15)}
-              aria-label="Adicionar 15 segundos"
-            >
-              +15s
-            </Button>
-          </div>
-        )}
-
-        <div className="flex flex-wrap justify-center gap-2">
+      <div className="grid gap-3.5">
+        <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Tempos rápidos de descanso">
           {presets.map((seconds) => {
             const active = isRunning && totalSeconds === seconds;
             return (
@@ -277,7 +256,7 @@ export default function RestTimer({
                 key={seconds}
                 tone="secondary"
                 aria-pressed={active}
-                className={`royal-choice rounded-full px-3.5 text-sm tabular-nums ${
+                className={`royal-choice min-w-[68px] rounded-full px-3.5 text-sm tabular-nums ${
                   active ? 'border-primary text-primary' : ''
                 }`}
                 onClick={() => startTimer(seconds)}
@@ -289,24 +268,46 @@ export default function RestTimer({
         </div>
 
         {(endTimeMs !== null || fullScreen) && (
-          <Button
-            tone={isFinished ? 'primary' : 'secondary'}
-            className={`min-h-13 w-full rounded-full text-base ${isFinished ? 'royal-gold' : 'text-primary'}`}
-            onClick={skipTimer}
-            aria-label={isFinished ? 'Continuar treino' : 'Pular descanso'}
-          >
-            {isFinished ? (
-              <>
-                <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                Continuar treino
-              </>
-            ) : (
-              <>
-                <SkipForward className="h-4 w-4" aria-hidden="true" />
-                Pular descanso
-              </>
-            )}
-          </Button>
+          <div className="grid grid-cols-[auto_1fr_auto] items-center gap-2">
+            <Button
+              tone="secondary"
+              className="min-h-12 min-w-[64px] rounded-full px-3 text-sm font-semibold tabular-nums"
+              onClick={() => adjustSeconds(-15)}
+              aria-label="Subtrair 15 segundos"
+            >
+              -15s
+            </Button>
+
+            <Button
+              tone={isFinished ? 'primary' : 'secondary'}
+              className={`min-h-12 w-full rounded-full px-3 text-sm font-semibold whitespace-nowrap ${
+                isFinished ? 'royal-gold' : 'text-primary'
+              }`}
+              onClick={skipTimer}
+              aria-label={isFinished ? 'Continuar treino' : 'Pular descanso'}
+            >
+              {isFinished ? (
+                <>
+                  <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  Continuar treino
+                </>
+              ) : (
+                <>
+                  <SkipForward className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  Pular descanso
+                </>
+              )}
+            </Button>
+
+            <Button
+              tone="secondary"
+              className="min-h-12 min-w-[64px] rounded-full px-3 text-sm font-semibold tabular-nums"
+              onClick={() => adjustSeconds(15)}
+              aria-label="Adicionar 15 segundos"
+            >
+              +15s
+            </Button>
+          </div>
         )}
       </div>
     </section>

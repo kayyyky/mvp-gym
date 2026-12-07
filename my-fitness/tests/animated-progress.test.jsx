@@ -45,12 +45,23 @@ describe('Animated Progress — barras, círculos e timer', () => {
     expect(html).toContain('75%')
   })
 
-  it('renderiza anel e barra de progresso animados no RestTimer', () => {
+  it('renderiza anel, barra de progresso e ordem dos controles no RestTimer', () => {
     const html = renderToStaticMarkup(<RestTimer sessionId="sessao-anim" defaultSeconds={90} fullScreen />)
 
     expect(html).toContain('var(--color-primary, #E7C77D)')
     expect(html).toContain('aria-label="Progresso do descanso"')
     expect(html).toContain('role="progressbar"')
     expect(html).toContain('stroke-dasharray')
+
+    const idxTimer = html.indexOf('role="timer"')
+    const idxPresets = html.indexOf('60s')
+    const idxMinus = html.indexOf('-15s')
+    const idxSkip = html.indexOf('Pular descanso')
+    const idxPlus = html.indexOf('+15s')
+    expect(idxTimer).toBeGreaterThan(-1)
+    expect(idxPresets).toBeGreaterThan(idxTimer)
+    expect(idxMinus).toBeGreaterThan(idxPresets)
+    expect(idxSkip).toBeGreaterThan(idxMinus)
+    expect(idxPlus).toBeGreaterThan(idxSkip)
   })
 })
