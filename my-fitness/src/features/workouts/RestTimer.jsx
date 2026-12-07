@@ -1,5 +1,6 @@
 import { RotateCcw, SkipForward, Timer } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { AnimatedProgressBar, AnimatedProgressRing } from '../../components/ui/AnimatedProgress.jsx';
 import Button from '../../components/ui/Button.jsx';
 import { haptic } from '../../utils/haptics.js';
 import { calculateRemainingSeconds } from './workoutService.js';
@@ -59,22 +60,26 @@ export default function RestTimer({
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   const { endTimeMs, totalSeconds } = timerState;
+  const remainingMs = endTimeMs ? Math.max(0, endTimeMs - nowMs) : 0;
   const remaining = endTimeMs ? calculateRemainingSeconds(endTimeMs, nowMs) : 0;
   const isRunning = endTimeMs !== null && remaining > 0;
   const isFinished = endTimeMs !== null && remaining === 0;
 
   const arcRadius = fullScreen ? 96 : 64;
   const viewBoxSize = fullScreen ? 220 : 152;
-  const center = viewBoxSize / 2;
   const strokeWidth = fullScreen ? 10 : 7;
-  const arcCircumference = 2 * Math.PI * arcRadius;
 
-  const progress = isRunning
-    ? Math.max(0, Math.min(1, remaining / Math.max(1, totalSeconds)))
+  const totalMs = Math.max(1000, totalSeconds * 1000);
+  const smoothProgress = isRunning
+    ? Math.max(0, Math.min(1, remainingMs / totalMs))
     : isFinished
       ? 0
       : 1;
-  const dashOffset = arcCircumference * (1 - progress);
+  const elapsedProgress = isRunning
+    ? Math.max(0, Math.min(100, (1 - smoothProgress) * 100))
+    : isFinished
+      ? 100
+      : 0;
   const finishedNotifiedRef = useRef(false);
 
   useEffect(() => {
@@ -95,11 +100,18 @@ export default function RestTimer({
   }, [autoStartSeconds, endTimeMs, totalSeconds, storageKey]);
 
   useEffect(() => {
-    if (!isRunning) return undefined;
-    const interval = setInterval(() => {
-      setNowMs(Date.now());
-    }, 250);
-    return () => clearInterval(interval);
+    if (!isRunning || typeof window === 'undefined') return undefined;
+    let frameId = 0;
+    let lastTick = 0;
+    const tick = (ts) => {
+      if (ts - lastTick >= 50) {
+        lastTick = ts;
+        setNowMs(Date.now());
+      }
+      frameId = window.requestAnimationFrame(tick);
+    };
+    frameId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frameId);
   }, [isRunning]);
 
   function persistTimer(nextEndTime, nextTotalSeconds) {
@@ -180,43 +192,26 @@ export default function RestTimer({
         </p>
       </div>
 
-      <div className="flex flex-1 items-center justify-center py-2">
-        <div
-          className={`relative flex shrink-0 items-center justify-center rounded-full bg-surface/70 shadow-2xl ${
+      <div className="flex flex-1 flex-col items-center justify-center gap-5 py-2">
+        <AnimatedProgressRing
+          value={smoothProgress * 100}
+          max={100}
+          viewBoxSize={viewBoxSize}
+          radius={arcRadius}
+          strokeWidth={strokeWidth}
+          strokeColor={
+            isFinished
+              ? 'var(--color-success, #80D8AD)'
+              : 'var(--color-primary, #E7C77D)'
+          }
+          trackColor="rgba(255, 255, 255, 0.12)"
+          animateFromEmpty={false}
+          transition={{ duration: 0.22, ease: 'easeOut' }}
+          className={`rounded-full bg-surface/70 shadow-2xl ${
             fullScreen ? 'h-[248px] w-[248px]' : 'h-[164px] w-[164px]'
           }`}
         >
-          <svg
-            viewBox={`0 0 ${viewBoxSize} ${viewBoxSize}`}
-            className="h-full w-full -rotate-90"
-            aria-hidden="true"
-          >
-            <circle
-              cx={center}
-              cy={center}
-              r={arcRadius}
-              fill="none"
-              stroke="rgba(255, 255, 255, 0.12)"
-              strokeWidth={strokeWidth}
-            />
-            <circle
-              cx={center}
-              cy={center}
-              r={arcRadius}
-              fill="none"
-              stroke={
-                isFinished
-                  ? 'var(--color-success, #80D8AD)'
-                  : 'var(--color-primary, #E7C77D)'
-              }
-              strokeWidth={strokeWidth}
-              strokeLinecap="round"
-              strokeDasharray={arcCircumference}
-              strokeDashoffset={dashOffset}
-              className="transition-[stroke-dashoffset] duration-200 motion-reduce:transition-none"
-            />
-          </svg>
-          <div className="absolute flex flex-col items-center justify-center text-center">
+          <div className="relative z-10 flex flex-col items-center justify-center text-center">
             <span
               role="timer"
               className={`font-bold tracking-tight tabular-nums ${
@@ -231,6 +226,24 @@ export default function RestTimer({
               meta {totalSeconds}s
             </span>
           </div>
+        </AnimatedProgressRing>
+
+        <div className="w-full max-w-[248px] space-y-1.5">
+          <div className="flex items-center justify-between text-[11px] font-medium text-muted tabular-nums">
+            <span>{isFinished ? 'Descanso completo' : isRunning ? 'Progresso do descanso' : 'Pronto'}</span>
+            <span className={isFinished ? 'text-success' : 'text-primary'}>
+              {Math.round(elapsedProgress)}%
+            </span>
+          </div>
+          <AnimatedProgressBar
+            value={elapsedProgress}
+            max={100}
+            tone={isFinished ? 'success' : 'primary'}
+            heightClass="h-2"
+            label="Progresso do descanso"
+            animateFromZero={false}
+            transition={{ duration: 0.22, ease: 'easeOut' }}
+          />
         </div>
       </div>
 

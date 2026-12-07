@@ -14,6 +14,7 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { AnimatedProgressBar } from '../../components/ui/AnimatedProgress.jsx';
 import Button from '../../components/ui/Button.jsx';
 import Card from '../../components/ui/Card.jsx';
 import Input from '../../components/ui/Input.jsx';
@@ -333,32 +334,57 @@ export default function WorkoutsPage() {
         </div>
       )}
 
-      {activeSession && (
-        <Card className="grid gap-3 border-primary/50">
-          <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wider text-primary">
-              <span aria-hidden="true">●</span> Treino em andamento
-            </span>
-            <span className="text-xs text-muted tabular-nums">
-              {formatLocalDatePtBr(activeSession.date)}
-            </span>
-          </div>
-          <div>
-            <p className="text-base font-semibold text-text">{activeSession.routineName}</p>
-            <p className="text-sm text-muted tabular-nums">
-              Iniciado às {formatTimePtBr(activeSession.startedAt)} ·{' '}
-              {(activeSession.exercises || []).length} exercícios
-            </p>
-          </div>
-          <Link
-            to={`/treinos/sessao/${activeSession.id}`}
-            className="royal-gold inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-4 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            <Play className="h-4 w-4" aria-hidden="true" />
-            Retomar sessão
-          </Link>
-        </Card>
-      )}
+      {activeSession && (() => {
+        const activeExercises = activeSession.exercises || [];
+        const activePlannedSets = activeExercises.reduce((sum, ex) => sum + (ex.targetSets || 1), 0);
+        const activeCompletedSets = (setsBySession.get(activeSession.id) || []).filter((s) => s.completed).length;
+        const activePercent = activePlannedSets > 0
+          ? Math.min(100, Math.round((activeCompletedSets / activePlannedSets) * 100))
+          : 0;
+        return (
+          <Card className="grid gap-3 border-primary/50">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wider text-primary">
+                <span aria-hidden="true">●</span> Treino em andamento
+              </span>
+              <span className="text-xs text-muted tabular-nums">
+                {formatLocalDatePtBr(activeSession.date)}
+              </span>
+            </div>
+            <div>
+              <p className="text-base font-semibold text-text">{activeSession.routineName}</p>
+              <p className="text-sm text-muted tabular-nums">
+                Iniciado às {formatTimePtBr(activeSession.startedAt)} ·{' '}
+                {activeExercises.length} exercícios
+              </p>
+            </div>
+            {activePlannedSets > 0 && (
+              <div className="grid gap-1.5">
+                <div className="flex items-center justify-between text-xs text-muted tabular-nums">
+                  <span>{activeCompletedSets}/{activePlannedSets} séries concluídas</span>
+                  <span className={activePercent >= 100 ? 'font-semibold text-success' : 'font-semibold text-primary'}>
+                    {activePercent}%
+                  </span>
+                </div>
+                <AnimatedProgressBar
+                  value={activeCompletedSets}
+                  max={activePlannedSets}
+                  tone={activePercent >= 100 ? 'success' : 'primary'}
+                  heightClass="h-1.5"
+                  label="Progresso da sessão em andamento"
+                />
+              </div>
+            )}
+            <Link
+              to={`/treinos/sessao/${activeSession.id}`}
+              className="royal-gold inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-4 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <Play className="h-4 w-4" aria-hidden="true" />
+              Retomar sessão
+            </Link>
+          </Card>
+        );
+      })()}
 
       <section className="grid gap-3" aria-labelledby="routines-heading">
         <div className="flex items-center justify-between gap-2">

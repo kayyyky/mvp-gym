@@ -1,4 +1,5 @@
 import { db } from '../../db/database.js'
+import { SETTINGS_ID } from '../../db/seed.js'
 import { localDate } from '../../utils/date.js'
 
 export const PROGRESS_PERIODS = {
@@ -101,13 +102,32 @@ export function computeProgressAnalytics({
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([date, value]) => ({ date, value }))
 
+  const allCompletedSessions = sessions.filter((session) => session.status === 'completed')
+  const allCompletedSessionIds = new Set(allCompletedSessions.map((session) => session.id))
+  let allTimePrLoadKg = null
+  let allTimePeakStrengthKg = null
+  for (const set of sets) {
+    if (!set.completed || !allCompletedSessionIds.has(set.sessionId)) continue
+    const load = set.weightKg
+    if (!Number.isFinite(load) || load <= 0) continue
+    if (allTimePrLoadKg === null || load > allTimePrLoadKg) allTimePrLoadKg = load
+    const reps = Number.isFinite(set.reps) && set.reps > 0 ? set.reps : 1
+    const est1Rm = estimateOneRepMax(load, reps)
+    if (est1Rm !== null && (allTimePeakStrengthKg === null || est1Rm > allTimePeakStrengthKg)) {
+      allTimePeakStrengthKg = est1Rm
+    }
+  }
+
   return {
     period,
     cutoff,
     sessionCount: completedSessions.length,
+    allTimeSessionCount: allCompletedSessions.length,
     prLoadKg,
+    allTimePrLoadKg,
     prExerciseName,
     peakStrengthKg,
+    allTimePeakStrengthKg,
     totalVolumeKg: Math.round(totalVolumeKg),
     weightDeltaKg,
     latestWeightKg: periodWeights.at(-1)?.weightKg ?? null,
@@ -118,12 +138,13 @@ export function computeProgressAnalytics({
 }
 
 export function readProgressSnapshot(database = db) {
-  return database.transaction('r', [database.weightEntries, database.workoutSessions, database.workoutSets], async () => {
-    const [weights, sessions, sets] = await Promise.all([
+  return database.transaction('r', [database.weightEntries, database.workoutSessions, database.workoutSets, database.settings], async () => {
+    const [weights, sessions, sets, settings] = await Promise.all([
       database.weightEntries.orderBy('date').toArray(),
       database.workoutSessions.toArray(),
       database.workoutSets.toArray(),
+      database.settings.get(SETTINGS_ID),
     ])
-    return { weights, sessions, sets }
+    return { weights, sessions, sets, settings }
   })
 }

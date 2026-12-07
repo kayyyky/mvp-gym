@@ -1,14 +1,15 @@
 import { Droplets } from 'lucide-react'
 import { useEffect, useRef } from 'react'
+import { AnimatedProgressBar, AnimatedProgressRing } from '../../components/ui/AnimatedProgress.jsx'
 import Card from '../../components/ui/Card.jsx'
 import { useToast } from '../../components/ui/toastContext.js'
 import { GOAL_OBJECTIVES } from '../../utils/tmb.js'
 import { formatNumber } from '../../utils/validation.js'
 
 const macros = [
-  ['Proteínas', 'proteinG', 'proteinGoal'],
-  ['Carboidratos', 'carbsG', 'carbsGoal'],
-  ['Gorduras', 'fatG', 'fatGoal'],
+  ['Proteínas', 'proteinG', 'proteinGoal', 'primary'],
+  ['Carboidratos', 'carbsG', 'carbsGoal', 'purple'],
+  ['Gorduras', 'fatG', 'fatGoal', 'warning'],
 ]
 
 export default function NutritionSummary({ title, totals, goals }) {
@@ -51,26 +52,52 @@ export default function NutritionSummary({ title, totals, goals }) {
       </div>
       <div className="flex items-center gap-4">
         {hasGoal && (
-          <div className="relative grid size-16 shrink-0 place-items-center text-xs font-semibold tabular-nums text-primary">
-            <progress className="sr-only" aria-label="Progresso da meta calórica" value={Math.min(totals.calories, calorieGoal)} max={calorieGoal} />
-            <svg className="absolute inset-0 size-full -rotate-90" aria-hidden="true" viewBox="0 0 64 64" fill="none">
-              <circle cx="32" cy="32" r="27" stroke="var(--color-border)" strokeWidth="4" />
-              {progress > 0 && <circle cx="32" cy="32" r="27" stroke="currentColor" strokeWidth="4" pathLength="100" strokeDasharray={`${progress} 100`} strokeLinecap="round" />}
-            </svg>
-            <span aria-hidden="true">{Math.round(progress)}%</span>
-          </div>
+          <AnimatedProgressRing
+            value={totals.calories}
+            max={calorieGoal}
+            viewBoxSize={64}
+            radius={27}
+            strokeWidth={4.5}
+            tone={totals.calories > calorieGoal ? 'warning' : caloriesMet ? 'success' : 'primary'}
+            nativeProgressLabel="Progresso da meta calórica"
+            className={`size-16 text-xs font-semibold tabular-nums ${
+              totals.calories > calorieGoal
+                ? 'text-warning'
+                : caloriesMet
+                  ? 'text-success'
+                  : 'text-primary'
+            }`}
+          >
+            <span className="relative z-10" aria-hidden="true">{Math.round(progress)}%</span>
+          </AnimatedProgressRing>
         )}
         <p className="tabular-nums"><strong className="block text-3xl leading-none text-text">{formatNumber(totals.calories)}</strong><span className="text-sm text-muted">{hasGoal ? `de ${formatNumber(calorieGoal)} kcal` : 'kcal'}</span></p>
       </div>
       {hasGoal && totals.calories > calorieGoal && <p className="text-sm text-warning">{formatNumber(totals.calories - calorieGoal)} kcal acima da meta</p>}
-      <dl className="grid grid-cols-3 gap-2 border-t border-border pt-3 text-sm">
-        {macros.map(([label, totalKey, goalKey]) => (
-          <div key={totalKey} className="min-w-0 wrap-break-word">
-            <dt className="text-muted">{label}</dt>
-            <dd className="tabular-nums">{formatNumber(totals[totalKey])}{goals?.[goalKey] > 0 && ` / ${formatNumber(goals[goalKey])}`} g</dd>
-            {totals.incomplete[totalKey] && <dd className="text-xs text-warning">Total parcial</dd>}
-          </div>
-        ))}
+      <dl className="grid grid-cols-3 gap-2.5 border-t border-border pt-3 text-sm">
+        {macros.map(([label, totalKey, goalKey, defaultTone]) => {
+          const macroGoal = goals?.[goalKey]
+          const hasMacroGoal = macroGoal > 0
+          const macroMet = hasMacroGoal && totals[totalKey] >= macroGoal
+          return (
+            <div key={totalKey} className="min-w-0 space-y-1.5 wrap-break-word">
+              <div>
+                <dt className="text-muted">{label}</dt>
+                <dd className="tabular-nums">{formatNumber(totals[totalKey])}{hasMacroGoal && ` / ${formatNumber(macroGoal)}`} g</dd>
+              </div>
+              {hasMacroGoal && (
+                <AnimatedProgressBar
+                  value={totals[totalKey]}
+                  max={macroGoal}
+                  tone={macroMet ? 'success' : defaultTone}
+                  heightClass="h-1.5"
+                  label={`Progresso de ${label.toLowerCase()}`}
+                />
+              )}
+              {totals.incomplete[totalKey] && <dd className="text-xs text-warning">Total parcial</dd>}
+            </div>
+          )
+        })}
       </dl>
       {waterGoalMl > 0 && (
         <p className="flex items-center gap-1.5 border-t border-border pt-3 text-sm text-muted tabular-nums">

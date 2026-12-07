@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { AnimatedProgressBar } from '../../components/ui/AnimatedProgress.jsx';
 import Button from '../../components/ui/Button.jsx';
 import Card from '../../components/ui/Card.jsx';
 import ExpandableCard from '../../components/ui/ExpandableCard.jsx';
@@ -247,6 +248,14 @@ export default function SessionPage() {
   const exerciseId = currentExercise?.sessionExerciseId;
   const progress = getSetProgress(plannedSets, exerciseSets, extraRowsByExercise[exerciseId]);
   const completedSets = exerciseSets.filter((set) => set.completed);
+  const totalPlannedSets = exercises.reduce(
+    (sum, ex) => sum + Math.max(ex.targetSets || 1, extraRowsByExercise[ex.sessionExerciseId] || 0),
+    0,
+  );
+  const totalCompletedSets = (sets || []).filter((s) => s.completed).length;
+  const workoutPercent = totalPlannedSets > 0
+    ? Math.min(100, Math.round((totalCompletedSets / totalPlannedSets) * 100))
+    : 0;
   const editingSet = completedSets.find((set) => set.id === editingSetId);
   const setNumber = editingSet?.setNumber ?? (isActive ? progress.next : null);
   const savedSet = setNumber === null ? undefined : progress.byNumber.get(setNumber);
@@ -389,6 +398,22 @@ export default function SessionPage() {
         </Card>
       ) : (
         <>
+          <div className="royal-card grid gap-2 rounded-card px-4 py-3">
+            <div className="flex items-center justify-between gap-2 text-xs font-medium tabular-nums">
+              <span className="text-muted">Progresso do treino</span>
+              <span className={workoutPercent >= 100 ? 'font-semibold text-success' : 'font-semibold text-primary'}>
+                {totalCompletedSets}/{totalPlannedSets} séries · {workoutPercent}%
+              </span>
+            </div>
+            <AnimatedProgressBar
+              value={totalCompletedSets}
+              max={Math.max(1, totalPlannedSets)}
+              tone={workoutPercent >= 100 ? 'success' : 'primary'}
+              heightClass="h-2"
+              label="Progresso geral do treino"
+            />
+          </div>
+
           <div className="flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Exercícios da sessão">
             {exercises.map((ex, idx) => {
               const exCompletedCount = (sets || []).filter(
@@ -438,7 +463,21 @@ export default function SessionPage() {
                 </p>
               </div>
 
-              <p className="text-sm font-semibold text-primary tabular-nums" aria-live="polite">{progress.completed}/{progress.limit} séries concluídas</p>
+              <div className="grid gap-1.5">
+                <div className="flex items-center justify-between gap-2 text-sm tabular-nums">
+                  <p className="font-semibold text-primary" aria-live="polite">{progress.completed}/{progress.limit} séries concluídas</p>
+                  <span className={`text-xs font-semibold ${progress.completed >= progress.limit ? 'text-success' : 'text-muted'}`}>
+                    {Math.min(100, Math.round((progress.completed / Math.max(1, progress.limit)) * 100))}%
+                  </span>
+                </div>
+                <AnimatedProgressBar
+                  value={progress.completed}
+                  max={Math.max(1, progress.limit)}
+                  tone={progress.completed >= progress.limit ? 'success' : 'primary'}
+                  heightClass="h-1.5"
+                  label={`Progresso de séries em ${currentExercise.name}`}
+                />
+              </div>
               {sets && setNumber !== null && (
                 <SetRow
                   key={`${exerciseId}-${setNumber}`}
@@ -567,14 +606,24 @@ export default function SessionPage() {
                       setCurrentIndex(idx);
                       setEditingSetId('');
                     }}
-                    className={`flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left transition-colors ${
+                    className={`grid w-full gap-1.5 rounded-xl px-2.5 py-2 text-left transition-colors ${
                       idx === safeIndex ? 'bg-primary/15 text-text' : 'text-muted hover:bg-surface-elevated hover:text-text'
                     }`}
                   >
-                    <span className="truncate font-medium">{idx + 1}. {ex.name}</span>
-                    <span className={`shrink-0 tabular-nums ${done >= ex.targetSets ? 'font-semibold text-success' : ''}`}>
-                      {done}/{ex.targetSets} {done >= ex.targetSets ? '✓' : ''}
-                    </span>
+                    <div className="flex w-full items-center justify-between gap-2">
+                      <span className="truncate font-medium">{idx + 1}. {ex.name}</span>
+                      <span className={`shrink-0 tabular-nums ${done >= ex.targetSets ? 'font-semibold text-success' : ''}`}>
+                        {done}/{ex.targetSets} {done >= ex.targetSets ? '✓' : ''}
+                      </span>
+                    </div>
+                    <AnimatedProgressBar
+                      value={done}
+                      max={Math.max(1, ex.targetSets || 1)}
+                      tone={done >= (ex.targetSets || 1) ? 'success' : 'primary'}
+                      heightClass="h-1"
+                      showGlow={false}
+                      label={`Progresso de ${ex.name}`}
+                    />
                   </button>
                 </li>
               );

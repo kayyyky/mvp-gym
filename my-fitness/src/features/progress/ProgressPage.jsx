@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Dumbbell, Flame, Pencil, Scale, Trash2, Trophy } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { AnimatedProgressBar, AnimatedProgressRing } from '../../components/ui/AnimatedProgress.jsx'
 import Button from '../../components/ui/Button.jsx'
 import Card from '../../components/ui/Card.jsx'
 import ExpandableCard from '../../components/ui/ExpandableCard.jsx'
@@ -85,6 +86,27 @@ export default function ProgressPage() {
   }
 
   const latest = history.at(-1)
+  const firstWeight = history[0]
+  const weightGoal = snapshot?.settings?.weightGoal
+  const hasWeightGoal = Number.isFinite(weightGoal) && weightGoal > 0 && latest != null
+  let weightGoalPercent = 0
+  if (hasWeightGoal) {
+    const remaining = Math.abs(weightGoal - latest.weightKg)
+    if (remaining === 0) {
+      weightGoalPercent = 100
+    } else if (firstWeight && firstWeight.weightKg !== weightGoal) {
+      const total = Math.abs(weightGoal - firstWeight.weightKg)
+      const movedRightDirection = (weightGoal - firstWeight.weightKg) * (latest.weightKg - firstWeight.weightKg) >= 0
+      const reachedBeyond = (weightGoal - firstWeight.weightKg) * (latest.weightKg - weightGoal) >= 0
+      weightGoalPercent = reachedBeyond
+        ? 100
+        : movedRightDirection
+          ? Math.max(0, Math.min(100, ((total - remaining) / total) * 100))
+          : 0
+    } else {
+      weightGoalPercent = Math.max(0, Math.min(100, (1 - remaining / Math.max(weightGoal, latest.weightKg)) * 100))
+    }
+  }
   const activeChart = CHART_MODES[chartMode]
   const chartData = chartMode === 'weight'
     ? analytics.weightSeries
@@ -119,7 +141,7 @@ export default function ProgressPage() {
       ) : (
         <>
           <div className="grid grid-cols-2 gap-2.5" aria-label="Resumo de métricas">
-            <Card className="grid gap-1 p-3.5">
+            <Card className="grid gap-1.5 p-3.5">
               <span className="flex items-center gap-1.5 text-xs text-muted">
                 <Dumbbell size={14} className="text-primary" aria-hidden="true" />
                 Sessões
@@ -130,9 +152,18 @@ export default function ProgressPage() {
               <span className="text-[11px] text-muted">
                 {analytics.sessionCount === 1 ? 'treino concluído' : 'treinos concluídos'}
               </span>
+              {analytics.allTimeSessionCount > 0 && (
+                <AnimatedProgressBar
+                  value={analytics.sessionCount}
+                  max={analytics.allTimeSessionCount}
+                  tone="primary"
+                  heightClass="h-1.5"
+                  label="Proporção de sessões no período"
+                />
+              )}
             </Card>
 
-            <Card className="grid gap-1 p-3.5">
+            <Card className="grid gap-1.5 p-3.5">
               <span className="flex items-center gap-1.5 text-xs text-muted">
                 <Trophy size={14} className="text-primary" aria-hidden="true" />
                 Recorde carga
@@ -143,9 +174,18 @@ export default function ProgressPage() {
               <span className="truncate text-[11px] text-muted">
                 {analytics.prExerciseName ?? 'Sem cargas registradas'}
               </span>
+              {analytics.allTimePrLoadKg > 0 && (
+                <AnimatedProgressBar
+                  value={analytics.prLoadKg ?? 0}
+                  max={analytics.allTimePrLoadKg}
+                  tone={analytics.prLoadKg >= analytics.allTimePrLoadKg ? 'success' : 'primary'}
+                  heightClass="h-1.5"
+                  label="Recorde de carga no período"
+                />
+              )}
             </Card>
 
-            <Card className="grid gap-1 p-3.5">
+            <Card className="grid gap-1.5 p-3.5">
               <span className="flex items-center gap-1.5 text-xs text-muted">
                 <Scale size={14} className="text-primary" aria-hidden="true" />
                 Variação peso
@@ -168,7 +208,7 @@ export default function ProgressPage() {
               </span>
             </Card>
 
-            <Card className="grid gap-1 p-3.5">
+            <Card className="grid gap-1.5 p-3.5">
               <span className="flex items-center gap-1.5 text-xs text-muted">
                 <Flame size={14} className="text-primary" aria-hidden="true" />
                 Força (1RM)
@@ -179,6 +219,15 @@ export default function ProgressPage() {
               <span className="text-[11px] text-muted tabular-nums">
                 Vol.: {formatNumber(analytics.totalVolumeKg)} kg
               </span>
+              {analytics.allTimePeakStrengthKg > 0 && (
+                <AnimatedProgressBar
+                  value={analytics.peakStrengthKg ?? 0}
+                  max={analytics.allTimePeakStrengthKg}
+                  tone={analytics.peakStrengthKg >= analytics.allTimePeakStrengthKg ? 'success' : 'purple'}
+                  heightClass="h-1.5"
+                  label="Força estimada no período"
+                />
+              )}
             </Card>
           </div>
 
@@ -219,8 +268,31 @@ export default function ProgressPage() {
       )}
 
       <Card className="space-y-3">
-        <h2 className="font-semibold">Último peso</h2>
-        <p className="text-2xl tabular-nums">{latest ? `${formatNumber(latest.weightKg)} kg` : 'Sem registros'}</p>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h2 className="font-semibold">Último peso</h2>
+            <p className="mt-1 text-2xl tabular-nums">{latest ? `${formatNumber(latest.weightKg)} kg` : 'Sem registros'}</p>
+            {hasWeightGoal && (
+              <p className="text-xs text-muted tabular-nums">
+                Meta: {formatNumber(weightGoal)} kg · faltam {formatNumber(Math.abs(weightGoal - latest.weightKg))} kg
+              </p>
+            )}
+          </div>
+          {hasWeightGoal && (
+            <AnimatedProgressRing
+              value={weightGoalPercent}
+              max={100}
+              viewBoxSize={64}
+              radius={27}
+              strokeWidth={4.5}
+              tone={weightGoalPercent >= 100 ? 'success' : 'primary'}
+              nativeProgressLabel="Progresso da meta de peso"
+              className={`size-16 text-xs font-semibold tabular-nums ${weightGoalPercent >= 100 ? 'text-success' : 'text-primary'}`}
+            >
+              <span className="relative z-10" aria-hidden="true">{Math.round(weightGoalPercent)}%</span>
+            </AnimatedProgressRing>
+          )}
+        </div>
         {entry ? (
           <form key={entry.id ?? 'new'} onSubmit={submit} className="grid gap-3">
             <Input type="date" name="date" label="Data" defaultValue={entry.date ?? localDate()} required />
