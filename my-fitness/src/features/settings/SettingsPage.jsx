@@ -1,18 +1,18 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Calculator, Droplets, Flame } from 'lucide-react'
-import { lazy, Suspense, useState } from 'react'
+import { useState } from 'react'
 import { version as appVersion } from '../../../package.json'
 import Button from '../../components/ui/Button.jsx'
 import Card from '../../components/ui/Card.jsx'
 import Input from '../../components/ui/Input.jsx'
+import { CardSkeleton } from '../../components/ui/Skeleton.jsx'
 import { db } from '../../db/database.js'
 import { SETTINGS_ID } from '../../db/seed.js'
 import { ACTIVITY_LEVELS, calculateNutritionTargets, GOAL_OBJECTIVES, SEX_OPTIONS } from '../../utils/tmb.js'
 import { formatNumber } from '../../utils/validation.js'
+import BackupPanel from './BackupPanel.jsx'
 import { goalLabels, saveSettings } from './settingsService.js'
 import { readTransparencyPreference, setTransparencyPreference } from './transparencyPreference.js'
-
-const BackupPanel = lazy(() => import('./BackupPanel.jsx'))
 
 const selectClass = 'w-full rounded-control border border-control-edge bg-surface-elevated px-3 py-2 text-text'
 
@@ -230,7 +230,7 @@ function SettingsGoalsForm({ current, onMessage }) {
 }
 
 export default function SettingsPage() {
-  const current = useLiveQuery(() => db.settings.get(SETTINGS_ID))
+  const current = useLiveQuery(async () => (await db.settings.get(SETTINGS_ID)) ?? {})
   const [message, setMessage] = useState(null)
   const [reduceTransparency, setReduceTransparency] = useState(readTransparencyPreference)
 
@@ -239,7 +239,11 @@ export default function SettingsPage() {
       <h1 className="text-2xl font-semibold tracking-tight">Ajustes</h1>
       <Card className="space-y-3">
         <h2 className="font-semibold">Metas pessoais e TMB</h2>
-        {current && <SettingsGoalsForm key={current.updatedAt} current={current} onMessage={setMessage} />}
+        {current ? (
+          <SettingsGoalsForm key={current.updatedAt ?? 'default'} current={current} onMessage={setMessage} />
+        ) : (
+          <CardSkeleton rows={4} label="Carregando metas..." />
+        )}
         {message && <p role={message.error ? 'alert' : 'status'} className={message.error ? 'text-danger' : 'text-success'}>{message.text}</p>}
       </Card>
       <Card className="space-y-2">
@@ -252,7 +256,7 @@ export default function SettingsPage() {
           }} />
         </label>
       </Card>
-      <Suspense fallback={<p role="status">Carregando backup…</p>}><BackupPanel /></Suspense>
+      <BackupPanel />
       <p className="text-sm text-muted">MVP · versão {appVersion}</p>
     </div>
   )

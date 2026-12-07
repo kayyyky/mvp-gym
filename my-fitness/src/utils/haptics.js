@@ -7,20 +7,23 @@ const VIBRATE_PATTERNS = {
 
 let iosSwitchLabel = null
 let globalInitialized = false
+let triggeringIosSwitch = false
 
 function triggerIosSwitchHaptic() {
-  if (typeof document === 'undefined' || !document.body) return
+  if (typeof document === 'undefined' || !document.body || triggeringIosSwitch) return
+  triggeringIosSwitch = true
   try {
     if (!iosSwitchLabel || !iosSwitchLabel.isConnected) {
       const label = document.createElement('label')
       label.setAttribute('aria-hidden', 'true')
       label.style.position = 'fixed'
+      label.style.top = '0'
+      label.style.left = '0'
       label.style.width = '1px'
       label.style.height = '1px'
       label.style.opacity = '0'
       label.style.pointerEvents = 'none'
       label.style.overflow = 'hidden'
-      label.style.left = '-9999px'
 
       const input = document.createElement('input')
       input.type = 'checkbox'
@@ -33,6 +36,8 @@ function triggerIosSwitchHaptic() {
     iosSwitchLabel.click()
   } catch {
     // Ignore restricted DOM environments
+  } finally {
+    triggeringIosSwitch = false
   }
 }
 
@@ -63,15 +68,16 @@ export function haptic(style = 'light') {
 const INTERACTIVE_SELECTOR = 'button:not(:disabled), a[href], select:not(:disabled), input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled), [role="tab"], [role="switch"], [role="button"]'
 
 /**
- * Registra delegação global para disparar feedback tátil leve em qualquer botão, aba ou controle interativo.
+ * Registra delegação global (fase bubble) para disparar feedback tátil leve em controles interativos.
  */
 export function initGlobalHaptics() {
   if (typeof document === 'undefined' || globalInitialized) return
   globalInitialized = true
 
   document.addEventListener('click', (event) => {
+    if (triggeringIosSwitch) return
     const target = event.target instanceof Element ? event.target.closest(INTERACTIVE_SELECTOR) : null
     if (!target || target === iosSwitchLabel || iosSwitchLabel?.contains(target)) return
     haptic('light')
-  }, { passive: true, capture: true })
+  }, { passive: true })
 }

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { AppRouter } from './app/AppRouter.jsx'
 import PwaStatus from './app/PwaStatus.jsx'
 import Button from './components/ui/Button.jsx'
+import ErrorBoundary from './components/ui/ErrorBoundary.jsx'
 import { CardSkeleton } from './components/ui/Skeleton.jsx'
 import { ToastProvider } from './components/ui/ToastProvider.jsx'
 import { initializeSettings } from './db/seed.js'
@@ -37,10 +38,12 @@ export default function App() {
   }
   return (
     <MotionConfig reducedMotion="user">
-      <ToastProvider>
-        <AppRouter />
-        <PwaStatus />
-      </ToastProvider>
+      <ErrorBoundary>
+        <ToastProvider>
+          <AppRouter />
+          <PwaStatus />
+        </ToastProvider>
+      </ErrorBoundary>
     </MotionConfig>
   )
 }

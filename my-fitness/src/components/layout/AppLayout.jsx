@@ -15,7 +15,7 @@ export default function AppLayout() {
   const headerOpacity = useTransform(scrollY, [0, 140], [1, 0.78])
 
   useEffect(() => {
-    window.scrollTo?.({ top: 0, behavior: 'instant' })
+    window.scrollTo?.(0, 0)
   }, [pathname])
 
   return (
