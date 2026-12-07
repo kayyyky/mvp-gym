@@ -1,3 +1,4 @@
+import { MotionConfig } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { AppRouter } from './app/AppRouter.jsx'
 import PwaStatus from './app/PwaStatus.jsx'
@@ -35,9 +36,11 @@ export default function App() {
     )
   }
   return (
-    <ToastProvider>
-      <AppRouter />
-      <PwaStatus />
-    </ToastProvider>
+    <MotionConfig reducedMotion="user">
+      <ToastProvider>
+        <AppRouter />
+        <PwaStatus />
+      </ToastProvider>
+    </MotionConfig>
   )
 }

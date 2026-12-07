@@ -1,77 +1,127 @@
-import { Undo2, X } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Toaster, toast } from 'sonner'
 import { ToastContext } from './toastContext.js'
 
 export function ToastProvider({ children }) {
-  const [toast, setToast] = useState(null)
-  const timerRef = useRef(null)
+  const [successPopup, setSuccessPopup] = useState(null)
+  const successTimerRef = useRef(null)
 
   const dismissToast = useCallback(() => {
-    if (timerRef.current) {
-      window.clearTimeout(timerRef.current)
-      timerRef.current = null
-    }
-    setToast(null)
+    toast.dismiss()
   }, [])
 
   const showToast = useCallback((options) => {
-    if (timerRef.current) {
-      window.clearTimeout(timerRef.current)
-      timerRef.current = null
-    }
     const payload = typeof options === 'string' ? { message: options } : options
-    const id = Date.now()
-    setToast({ id, tone: 'default', undoLabel: 'Desfazer', ...payload })
-    const duration = payload.durationMs ?? (payload.onUndo ? 5500 : 3500)
-    if (duration > 0) {
-      timerRef.current = window.setTimeout(() => {
-        setToast((current) => (current?.id === id ? null : current))
-      }, duration)
+    const duration = payload.durationMs ?? (payload.onUndo ? 5500 : 3200)
+    const toastOptions = {
+      duration,
+      action: payload.onUndo
+        ? {
+            label: payload.undoLabel ?? 'Desfazer',
+            onClick: () => {
+              void payload.onUndo()
+            },
+          }
+        : undefined,
     }
+    if (payload.tone === 'success') toast.success(payload.message, toastOptions)
+    else if (payload.tone === 'danger') toast.error(payload.message, toastOptions)
+    else toast(payload.message, toastOptions)
+  }, [])
+
+  const showSuccess = useCallback((options) => {
+    if (successTimerRef.current) {
+      window.clearTimeout(successTimerRef.current)
+      successTimerRef.current = null
+    }
+    const payload = typeof options === 'string' ? { title: options } : options
+    const id = Date.now()
+    setSuccessPopup({ id, title: payload.title ?? 'Concluído!', subtitle: payload.subtitle ?? '' })
+    successTimerRef.current = window.setTimeout(() => {
+      setSuccessPopup((current) => (current?.id === id ? null : current))
+    }, payload.durationMs ?? 1750)
   }, [])
 
   useEffect(() => () => {
-    if (timerRef.current) window.clearTimeout(timerRef.current)
+    if (successTimerRef.current) window.clearTimeout(successTimerRef.current)
   }, [])
 
-  async function handleUndo() {
-    const callback = toast?.onUndo
-    dismissToast()
-    if (callback) await callback()
-  }
-
   return (
-    <ToastContext.Provider value={{ showToast, dismissToast }}>
+    <ToastContext.Provider value={{ showToast, dismissToast, showSuccess }}>
       {children}
-      {toast && (
-        <div
-          role={toast.tone === 'danger' ? 'alert' : 'status'}
-          aria-live="polite"
-          className="royal-glass royal-success-pop fixed inset-x-4 bottom-[calc(var(--bottom-nav-height)_+_var(--bottom-nav-inset)_+_var(--safe-bottom)_+_0.75rem)] z-50 mx-auto flex max-w-md items-center justify-between gap-2.5 rounded-2xl px-3.5 py-2.5 shadow-lg"
-        >
-          <p className={`min-w-0 flex-1 text-sm font-medium ${toast.tone === 'danger' ? 'text-danger' : toast.tone === 'success' ? 'text-success' : 'text-text'}`}>
-            {toast.message}
-          </p>
-          {toast.onUndo && (
-            <button
-              type="button"
-              onClick={() => void handleUndo()}
-              className="royal-pressable inline-flex min-h-10 shrink-0 items-center gap-1 rounded-full border border-primary/50 bg-primary/15 px-3 text-xs font-semibold text-primary"
-            >
-              <Undo2 size={14} aria-hidden="true" />
-              {toast.undoLabel}
-            </button>
-          )}
-          <button
-            type="button"
-            aria-label="Fechar notificação"
-            onClick={dismissToast}
-            className="royal-pressable grid size-9 shrink-0 place-items-center rounded-full text-muted hover:text-text"
+
+      <Toaster
+        position="bottom-center"
+        theme="dark"
+        offset={{ bottom: 'calc(var(--bottom-nav-height) + var(--bottom-nav-inset) + var(--safe-bottom) + 0.75rem)' }}
+        mobileOffset={{ bottom: 'calc(var(--bottom-nav-height) + var(--bottom-nav-inset) + var(--safe-bottom) + 0.75rem)' }}
+        toastOptions={{
+          style: {
+            background: 'rgba(44, 27, 65, 0.88)',
+            backdropFilter: 'blur(20px) saturate(140%)',
+            WebkitBackdropFilter: 'blur(20px) saturate(140%)',
+            border: '1px solid rgba(255, 255, 255, 0.18)',
+            color: '#f9f7fc',
+            borderRadius: '18px',
+          },
+          actionButtonStyle: {
+            background: 'rgba(231, 199, 125, 0.2)',
+            color: '#e7c77d',
+            border: '1px solid rgba(231, 199, 125, 0.5)',
+            borderRadius: '999px',
+            fontWeight: 600,
+          },
+        }}
+      />
+
+      <AnimatePresence>
+        {successPopup && (
+          <motion.div
+            key={successPopup.id}
+            role="status"
+            aria-live="polite"
+            initial={{ y: 120, opacity: 0, scale: 0.92 }}
+            animate={{ y: 0, opacity: 1, scale: 1 }}
+            exit={{ y: 120, opacity: 0, scale: 0.94 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 28, mass: 0.85 }}
+            className="pointer-events-none fixed inset-x-4 bottom-[calc(var(--bottom-nav-height)_+_var(--bottom-nav-inset)_+_var(--safe-bottom)_+_1rem)] z-[70] mx-auto flex max-w-xs items-center gap-3 rounded-3xl border border-success/55 px-4 py-3.5 shadow-2xl"
+            style={{
+              background: 'rgba(28, 19, 44, 0.92)',
+              backdropFilter: 'blur(22px) saturate(150%)',
+              WebkitBackdropFilter: 'blur(22px) saturate(150%)',
+              boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.22), 0 14px 36px rgba(8,5,15,0.55)',
+            }}
           >
-            <X size={16} aria-hidden="true" />
-          </button>
-        </div>
-      )}
+            <motion.span
+              initial={{ scale: 0.5, rotate: -15 }}
+              animate={{ scale: 1, rotate: 0 }}
+              transition={{ type: 'spring', stiffness: 460, damping: 20, delay: 0.06 }}
+              className="grid size-11 shrink-0 place-items-center rounded-full border border-success/60 bg-success/20 text-success"
+              aria-hidden="true"
+            >
+              <svg viewBox="0 0 24 24" className="size-6" fill="none">
+                <motion.path
+                  d="M5 12.5L9.8 17.2L19 7.5"
+                  stroke="currentColor"
+                  strokeWidth="2.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  initial={{ pathLength: 0 }}
+                  animate={{ pathLength: 1 }}
+                  transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
+                />
+              </svg>
+            </motion.span>
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-text">{successPopup.title}</p>
+              {successPopup.subtitle && (
+                <p className="truncate text-xs text-muted">{successPopup.subtitle}</p>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </ToastContext.Provider>
   )
 }

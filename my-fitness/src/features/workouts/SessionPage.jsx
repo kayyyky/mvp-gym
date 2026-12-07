@@ -10,13 +10,14 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Button from '../../components/ui/Button.jsx';
 import Card from '../../components/ui/Card.jsx';
+import ExpandableCard from '../../components/ui/ExpandableCard.jsx';
 import Input from '../../components/ui/Input.jsx';
 import { CardSkeleton } from '../../components/ui/Skeleton.jsx';
-import SuccessCheck from '../../components/ui/SuccessCheck.jsx';
 import { useToast } from '../../components/ui/toastContext.js';
 import { summarizeSet, trackingFields } from './tracking.js';
 import { db } from '../../db/database.js';
-import RestTimer from './RestTimer.jsx';
+import { useInitialSkeleton } from '../../utils/useInitialSkeleton.js';
+import RestTimerDialog from './RestTimerDialog.jsx';
 import WorkoutSummaryCard from './WorkoutSummaryCard.jsx';
 import { findNextIncompleteExerciseIndex, getSetProgress, parseTargetReps, readWorkoutDay, summarizeWorkout } from './workoutSummary.js';
 import {
@@ -182,13 +183,13 @@ export default function SessionPage() {
   const [editingSetId, setEditingSetId] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [statusFeedback, setStatusFeedback] = useState('');
-  const [successTick, setSuccessTick] = useState(0);
   const [restTrigger, setRestTrigger] = useState(null);
-  const [showRestCard, setShowRestCard] = useState(false);
+  const [showRestModal, setShowRestModal] = useState(false);
   const [confirmAction, setConfirmAction] = useState(null); // 'finish' | 'cancel' | null
   const [submitting, setSubmitting] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
-  const { showToast } = useToast();
+  const { showToast, showSuccess } = useToast();
+  const showSkeleton = useInitialSkeleton(session !== undefined);
   const summaryRef = useRef(null);
   const focusSummary = useRef(false);
   const isCompleted = session?.status === 'completed';
@@ -200,7 +201,7 @@ export default function SessionPage() {
     focusSummary.current = false;
   }, [isCompleted, setsLoaded]);
 
-  if (session === undefined) {
+  if (showSkeleton) {
     return (
       <div className="grid gap-4">
         <Link
@@ -274,9 +275,9 @@ export default function SessionPage() {
     try {
       await finishWorkoutSession(session.id);
       setConfirmAction(null);
-      setShowRestCard(false);
+      setShowRestModal(false);
       setStatusFeedback('Treino concluído. Confira o resumo da sessão.');
-      showToast({ message: 'Treino finalizado com sucesso!', tone: 'success' });
+      showSuccess({ title: 'Treino concluído!', subtitle: `${session.routineName} salvo no histórico` });
     } catch (err) {
       focusSummary.current = false;
       setErrorMessage(err?.message || 'Não foi possível finalizar a sessão.');
@@ -362,18 +363,14 @@ export default function SessionPage() {
       {statusFeedback && (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-success/50 bg-success/10 px-3 py-2 text-xs text-success"
+          className="rounded-2xl border border-success/50 bg-success/10 px-3 py-2 text-xs text-success"
         >
-          <span>{statusFeedback}</span>
-          {successTick > 0 && <SuccessCheck key={successTick} compact label="Feito" />}
+          {statusFeedback}
         </div>
       )}
 
       {isCompleted && sets && (
         <div ref={summaryRef} tabIndex={-1} className="grid gap-3" aria-label="Resumo do treino concluído">
-          <div className="flex justify-start">
-            <SuccessCheck label="Treino concluído!" />
-          </div>
           <WorkoutSummaryCard
             title="Resumo do treino"
             summary={summarizeWorkout([session], sets)}
@@ -485,30 +482,28 @@ export default function SessionPage() {
                       extraRowsByExercise,
                     );
                     if (nextExerciseIdx === null) {
-                      setSuccessTick((t) => t + 1);
                       setStatusFeedback(`Série ${setNumber} salva no dispositivo ✓`);
                       const restSecs = currentExercise.restSeconds ?? 90;
-                      setRestTrigger((prev) => ({ id: (prev?.id ?? 0) + 1, seconds: restSecs }));
-                      setShowRestCard(true);
-                      showToast({ message: `Série ${setNumber} concluída · Descanso ${restSecs}s`, tone: 'success' });
+                      setRestTrigger((prev) => ({ id: (prev?.id ?? 0) + 1, seconds: restSecs, exerciseName: currentExercise.name }));
+                      setShowRestModal(true);
+                      showSuccess({ title: `Série ${setNumber} concluída!`, subtitle: currentExercise.name });
                     } else if (nextExerciseIdx >= 0) {
-                      setSuccessTick((t) => t + 1);
                       setCurrentIndex(nextExerciseIdx);
                       const restSecs = currentExercise.restSeconds ?? 90;
-                      setRestTrigger((prev) => ({ id: (prev?.id ?? 0) + 1, seconds: restSecs }));
-                      setShowRestCard(true);
+                      setRestTrigger((prev) => ({ id: (prev?.id ?? 0) + 1, seconds: restSecs, exerciseName: currentExercise.name }));
+                      setShowRestModal(true);
                       setStatusFeedback(
                         `${currentExercise.name} concluído ✓ Próximo: ${exercises[nextExerciseIdx].name}`,
                       );
-                      showToast({ message: `Próximo: ${exercises[nextExerciseIdx].name}`, tone: 'success' });
+                      showSuccess({ title: `${currentExercise.name} concluído!`, subtitle: `Próximo: ${exercises[nextExerciseIdx].name}` });
                     } else {
-                      setSuccessTick((t) => t + 1);
-                      setShowRestCard(false);
+                      setShowRestModal(false);
                       setConfirmAction('finish');
                       setStatusFeedback(
                         'Todos os exercícios concluídos ✓ Confirme abaixo para finalizar o treino.',
                       );
-                      showToast({ message: 'Todos os exercícios concluídos!', tone: 'success' });
+                      showSuccess({ title: 'Todos os exercícios concluídos!', subtitle: 'Você já pode finalizar o treino' });
+                      showToast({ message: 'Treino pronto para finalizar!', tone: 'success' });
                     }
                   }}
                 />
@@ -556,28 +551,49 @@ export default function SessionPage() {
         </>
       )}
 
+      {exercises.length > 0 && (
+        <ExpandableCard
+          title="Visão geral do treino"
+          subtitle={`${exercises.length} ${exercises.length === 1 ? 'exercício' : 'exercícios'} na sessão`}
+        >
+          <ul className="grid gap-1.5 text-xs">
+            {exercises.map((ex, idx) => {
+              const done = (sets || []).filter((s) => s.sessionExerciseId === ex.sessionExerciseId && s.completed).length;
+              return (
+                <li key={ex.sessionExerciseId}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCurrentIndex(idx);
+                      setEditingSetId('');
+                    }}
+                    className={`flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left transition-colors ${
+                      idx === safeIndex ? 'bg-primary/15 text-text' : 'text-muted hover:bg-surface-elevated hover:text-text'
+                    }`}
+                  >
+                    <span className="truncate font-medium">{idx + 1}. {ex.name}</span>
+                    <span className={`shrink-0 tabular-nums ${done >= ex.targetSets ? 'font-semibold text-success' : ''}`}>
+                      {done}/{ex.targetSets} {done >= ex.targetSets ? '✓' : ''}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </ExpandableCard>
+      )}
+
       {isActive && (
         <>
-          <div className="royal-expand-body" data-open={showRestCard ? 'true' : 'false'}>
-            <div className="royal-expand-inner">
-              <RestTimer
-                key={restTrigger?.id ?? 'idle'}
-                sessionId={session.id}
-                defaultSeconds={currentExercise?.restSeconds ?? 90}
-                autoStartSeconds={restTrigger?.seconds ?? null}
-                onSkip={() => setShowRestCard(false)}
-              />
-            </div>
-          </div>
-          {!showRestCard && (
-            <Button
-              tone="secondary"
-              className="rounded-full text-xs"
-              onClick={() => setShowRestCard(true)}
-            >
-              Abrir cronômetro de descanso ({currentExercise?.restSeconds ?? 90}s)
-            </Button>
-          )}
+          <RestTimerDialog
+            open={showRestModal}
+            timerKey={restTrigger?.id ?? 'idle'}
+            sessionId={session.id}
+            defaultSeconds={restTrigger?.seconds ?? currentExercise?.restSeconds ?? 90}
+            autoStartSeconds={restTrigger?.seconds ?? null}
+            exerciseName={restTrigger?.exerciseName ?? currentExercise?.name}
+            onClose={() => setShowRestModal(false)}
+          />
 
           <Card className="grid gap-3">
             {confirmAction === 'finish' ? (

@@ -1,48 +1,20 @@
-import { useRef, useState } from 'react'
+import { motion, useAnimation } from 'motion/react'
+import { useState } from 'react'
 
 /**
- * Linha com suporte a gesto de arrastar para a esquerda (Swipe Actions) para revelar botões rápidos.
+ * Linha interativa com gesto Swipe-Left (Motion drag) compatível com iOS Touch e desktop drag.
  */
 export default function SwipeActionRow({ actions = [], className = '', children }) {
-  const [offsetX, setOffsetX] = useState(0)
   const [open, setOpen] = useState(false)
-  const [dragging, setDragging] = useState(false)
-  const startRef = useRef(null)
-  const maxReveal = Math.max(88, actions.length * 80)
+  const controls = useAnimation()
+  const maxReveal = Math.max(92, actions.length * 84)
 
-  function onTouchStart(event) {
-    const touch = event.touches[0]
-    startRef.current = { x: touch.clientX, y: touch.clientY, baseOffset: open ? -maxReveal : 0, locked: null }
-  }
-
-  function onTouchMove(event) {
-    const start = startRef.current
-    if (!start) return
-    const touch = event.touches[0]
-    const dx = touch.clientX - start.x
-    const dy = touch.clientY - start.y
-    if (start.locked === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
-      start.locked = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'
-      if (start.locked === 'x') setDragging(true)
-    }
-    if (start.locked !== 'x') return
-    const next = Math.max(-maxReveal, Math.min(0, start.baseOffset + dx))
-    setOffsetX(next)
-  }
-
-  function onTouchEnd() {
-    const start = startRef.current
-    startRef.current = null
-    setDragging(false)
-    if (!start || start.locked !== 'x') return
-    const shouldOpen = offsetX < -maxReveal * 0.42
+  function snapTo(shouldOpen) {
     setOpen(shouldOpen)
-    setOffsetX(shouldOpen ? -maxReveal : 0)
-  }
-
-  function close() {
-    setOpen(false)
-    setOffsetX(0)
+    void controls.start({
+      x: shouldOpen ? -maxReveal : 0,
+      transition: { type: 'spring', stiffness: 420, damping: 34 },
+    })
   }
 
   return (
@@ -53,15 +25,16 @@ export default function SwipeActionRow({ actions = [], className = '', children 
           aria-hidden={!open}
         >
           {actions.map((action) => (
-            <button
+            <motion.button
               key={action.label}
               type="button"
+              whileTap={{ scale: 0.93 }}
               tabIndex={open ? 0 : -1}
               onClick={() => {
-                close()
+                snapTo(false)
                 action.onClick?.()
               }}
-              className={`royal-pressable flex min-w-[72px] flex-col items-center justify-center gap-1 rounded-2xl px-2.5 text-xs font-semibold ${
+              className={`flex min-w-[74px] flex-col items-center justify-center gap-1 rounded-2xl px-2.5 text-xs font-semibold ${
                 action.tone === 'danger'
                   ? 'border border-danger/60 bg-danger/20 text-danger'
                   : 'border border-primary/50 bg-primary/20 text-primary'
@@ -69,22 +42,37 @@ export default function SwipeActionRow({ actions = [], className = '', children 
             >
               {action.icon}
               <span>{action.label}</span>
-            </button>
+            </motion.button>
           ))}
         </div>
       )}
-      <div
-        onTouchStart={onTouchStart}
-        onTouchMove={onTouchMove}
-        onTouchEnd={onTouchEnd}
-        onClick={() => { if (open) close() }}
-        style={{
-          transform: `translateX(${offsetX}px)`,
-          transition: dragging ? 'none' : 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1)',
+
+      <motion.div
+        drag="x"
+        dragDirectionLock
+        dragConstraints={{ left: -maxReveal, right: 0 }}
+        dragElastic={0.1}
+        animate={controls}
+        onDragEnd={(_, info) => {
+          const shouldOpen = open
+            ? info.offset.x < 32 && info.velocity.x < 250
+            : info.offset.x < -36 || info.velocity.x < -280
+          snapTo(shouldOpen)
         }}
+        onClick={() => {
+          if (open) snapTo(false)
+        }}
+        className="relative cursor-grab active:cursor-grabbing"
+        style={{ touchAction: 'pan-y' }}
       >
         {children}
-      </div>
+        {actions.length > 0 && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 right-1.5 h-8 w-1 -translate-y-1/2 rounded-full bg-white/15"
+          />
+        )}
+      </motion.div>
     </div>
   )
 }

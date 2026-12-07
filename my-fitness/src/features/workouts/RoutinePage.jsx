@@ -1,13 +1,14 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   Archive,
   ArchiveRestore,
   ArrowDown,
   ArrowLeft,
   ArrowUp,
+  ChevronDown,
   Plus,
   Trash2,
-  X,
 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -18,6 +19,7 @@ import { CardSkeleton } from '../../components/ui/Skeleton.jsx';
 import SwipeActionRow from '../../components/ui/SwipeActionRow.jsx';
 import { useToast } from '../../components/ui/toastContext.js';
 import { db } from '../../db/database.js';
+import { useInitialSkeleton } from '../../utils/useInitialSkeleton.js';
 import ExercisePicker from './ExercisePicker.jsx';
 import { getCatalogExercise } from './exerciseCatalog.js';
 import { TRACKING_MODES, trackingFields } from './tracking.js';
@@ -69,6 +71,7 @@ function RoutineForm({ isNew, routineId, existingRoutine, allExercises, weekday 
   const [saving, setSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [expandedItemId, setExpandedItemId] = useState(() => (isNew ? null : existingRoutine?.exercises?.[0]?.id ?? null));
   const { showToast } = useToast();
 
   const exerciseMap = new Map();
@@ -93,6 +96,7 @@ function RoutineForm({ isNew, routineId, existingRoutine, allExercises, weekday 
       }
     })
     setItems((previous) => [...previous, ...added])
+    if (added.length > 0) setExpandedItemId(added[0].id)
     setShowPicker(false)
   }
   function updateItem(itemId, field, value) {
@@ -383,6 +387,7 @@ function RoutineForm({ isNew, routineId, existingRoutine, allExercises, weekday 
               {items.map((item, index) => {
                 const catalogEx = getCatalogExercise(item.exerciseId) ?? exerciseMap.get(item.exerciseId);
                 const fields = trackingFields(item.trackingMode);
+                const isItemExpanded = expandedItemId === item.id;
                 return (
                   <SwipeActionRow
                     key={item.id}
@@ -397,26 +402,37 @@ function RoutineForm({ isNew, routineId, existingRoutine, allExercises, weekday 
                   >
                   <Card className="grid gap-3">
                     <div className="flex items-start justify-between gap-2">
-                      <div className="flex min-w-0 items-start gap-2.5">
+                      <motion.button
+                        type="button"
+                        whileTap={{ scale: 0.985 }}
+                        aria-expanded={isItemExpanded}
+                        onClick={() => setExpandedItemId(isItemExpanded ? null : item.id)}
+                        className="flex min-w-0 flex-1 items-start gap-2.5 text-left"
+                      >
                         <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-primary/40 bg-primary/15 text-xs font-semibold text-primary tabular-nums">
                           {index + 1}
                         </span>
-                        <div className="min-w-0">
+                        <div className="min-w-0 flex-1">
                           <p className="font-semibold text-text">
                             {catalogEx?.name || 'Exercício'}
                           </p>
-                          {(catalogEx?.muscleGroup || catalogEx?.equipment) && (
-                            <p className="text-xs text-muted">
-                              {[catalogEx.muscleGroup, catalogEx.equipment]
-                                .filter(Boolean)
-                                .join(' · ')}
-                            </p>
-                          )}
+                          <p className="text-xs text-muted tabular-nums">
+                            {item.targetSets}×{item.targetReps || '—'} · {item.restSeconds || '90'}s
+                            {catalogEx?.muscleGroup ? ` · ${catalogEx.muscleGroup}` : ''}
+                          </p>
                           {catalogEx?.archived && (
                             <span className="text-xs text-warning">Arquivado no catálogo</span>
                           )}
                         </div>
-                      </div>
+                        <motion.span
+                          animate={{ rotate: isItemExpanded ? 180 : 0 }}
+                          transition={{ duration: 0.22 }}
+                          className={`mt-1 shrink-0 ${isItemExpanded ? 'text-primary' : 'text-muted'}`}
+                          aria-hidden="true"
+                        >
+                          <ChevronDown className="h-4 w-4" />
+                        </motion.span>
+                      </motion.button>
                       <div className="flex gap-1">
                         <Button
                           tone="secondary"
@@ -436,93 +452,99 @@ function RoutineForm({ isNew, routineId, existingRoutine, allExercises, weekday 
                         >
                           <ArrowDown className="h-4 w-4" aria-hidden="true" />
                         </Button>
-                        <Button
-                          tone="danger"
-                          className="rounded-full px-2.5"
-                          onClick={() => removeItem(item.id)}
-                          aria-label="Remover exercício da ficha"
-                        >
-                          <X className="h-4 w-4" aria-hidden="true" />
-                        </Button>
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2.5">
-                      <Input
-                        label="Séries"
-                        inputMode="numeric"
-                        className="tabular-nums"
-                        value={item.targetSets}
-                        onChange={(e) => updateItem(item.id, 'targetSets', e.target.value)}
-                        required
-                      />
-                      <label className="col-span-2 grid gap-1 text-sm font-medium">
-                        Modo de registro
-                        <select
-                          className="min-h-[44px] rounded-[16px] border border-border bg-surface-elevated px-3 text-base text-text focus-visible:outline-2 focus-visible:outline-primary"
-                          value={item.trackingMode}
-                          onChange={(event) => updateItem(item.id, 'trackingMode', event.target.value)}
+                    <AnimatePresence initial={false}>
+                      {isItemExpanded && (
+                        <motion.div
+                          key="item-fields"
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                          className="overflow-hidden"
                         >
-                          {Object.entries(TRACKING_MODES).map(([value, label]) => (
-                            <option key={value} value={value}>
-                              {label}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      {fields.reps && (
-                        <Input
-                          label="Reps (meta)"
-                          placeholder="Ex.: 8-10"
-                          className="tabular-nums"
-                          value={item.targetReps}
-                          onChange={(event) => updateItem(item.id, 'targetReps', event.target.value)}
-                          required
-                        />
+                          <div className="grid grid-cols-2 gap-2.5 border-t border-border pt-3">
+                            <Input
+                              label="Séries"
+                              inputMode="numeric"
+                              className="tabular-nums"
+                              value={item.targetSets}
+                              onChange={(e) => updateItem(item.id, 'targetSets', e.target.value)}
+                              required
+                            />
+                            <label className="col-span-2 grid gap-1 text-sm font-medium">
+                              Modo de registro
+                              <select
+                                className="min-h-[44px] rounded-[16px] border border-border bg-surface-elevated px-3 text-base text-text focus-visible:outline-2 focus-visible:outline-primary"
+                                value={item.trackingMode}
+                                onChange={(event) => updateItem(item.id, 'trackingMode', event.target.value)}
+                              >
+                                {Object.entries(TRACKING_MODES).map(([value, label]) => (
+                                  <option key={value} value={value}>
+                                    {label}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                            {fields.reps && (
+                              <Input
+                                label="Reps (meta)"
+                                placeholder="Ex.: 8-10"
+                                className="tabular-nums"
+                                value={item.targetReps}
+                                onChange={(event) => updateItem(item.id, 'targetReps', event.target.value)}
+                                required
+                              />
+                            )}
+                            {fields.duration && (
+                              <Input
+                                label="Duração (s)"
+                                inputMode="numeric"
+                                className="tabular-nums"
+                                value={item.targetDurationSeconds}
+                                onChange={(event) =>
+                                  updateItem(item.id, 'targetDurationSeconds', event.target.value)
+                                }
+                                required
+                              />
+                            )}
+                            {fields.distance && (
+                              <Input
+                                label="Distância (m)"
+                                inputMode="decimal"
+                                className="tabular-nums"
+                                value={item.targetDistanceMeters}
+                                onChange={(event) =>
+                                  updateItem(item.id, 'targetDistanceMeters', event.target.value)
+                                }
+                                required
+                              />
+                            )}
+                            <Input
+                              label="Carga ref (kg)"
+                              inputMode="decimal"
+                              placeholder="Opcional (0 = corporal)"
+                              className="tabular-nums"
+                              value={item.referenceWeightKg}
+                              onChange={(e) =>
+                                updateItem(item.id, 'referenceWeightKg', e.target.value)
+                              }
+                            />
+                            <Input
+                              label="Descanso (s)"
+                              inputMode="numeric"
+                              placeholder="Ex.: 90"
+                              className="tabular-nums"
+                              value={item.restSeconds}
+                              onChange={(e) => updateItem(item.id, 'restSeconds', e.target.value)}
+                            />
+                          </div>
+                        </motion.div>
                       )}
-                      {fields.duration && (
-                        <Input
-                          label="Duração (s)"
-                          inputMode="numeric"
-                          className="tabular-nums"
-                          value={item.targetDurationSeconds}
-                          onChange={(event) =>
-                            updateItem(item.id, 'targetDurationSeconds', event.target.value)
-                          }
-                          required
-                        />
-                      )}
-                      {fields.distance && (
-                        <Input
-                          label="Distância (m)"
-                          inputMode="decimal"
-                          className="tabular-nums"
-                          value={item.targetDistanceMeters}
-                          onChange={(event) =>
-                            updateItem(item.id, 'targetDistanceMeters', event.target.value)
-                          }
-                          required
-                        />
-                      )}
-                      <Input
-                        label="Carga ref (kg)"
-                        inputMode="decimal"
-                        placeholder="Opcional (0 = corporal)"
-                        className="tabular-nums"
-                        value={item.referenceWeightKg}
-                        onChange={(e) =>
-                          updateItem(item.id, 'referenceWeightKg', e.target.value)
-                        }
-                      />
-                      <Input
-                        label="Descanso (s)"
-                        inputMode="numeric"
-                        placeholder="Ex.: 90"
-                        className="tabular-nums"
-                        value={item.restSeconds}
-                        onChange={(e) => updateItem(item.id, 'restSeconds', e.target.value)}
-                      />
-                    </div>
+                    </AnimatePresence>
+                    <p className="text-[11px] text-muted">Toque para editar · ← Deslize para excluir</p>
                   </Card>
                   </SwipeActionRow>
                 );
@@ -589,8 +611,9 @@ export default function RoutinePage() {
   );
   const weeklyDay = isNew && Number.isInteger(day) && day >= 1 && day <= 7 ? day : existingRoutine?.weekday;
   const allExercises = useLiveQuery(() => db.exercises.toArray(), []);
+  const showSkeleton = useInitialSkeleton(isNew || existingRoutine !== undefined);
 
-  if (!isNew && existingRoutine === undefined) {
+  if (!isNew && showSkeleton) {
     return (
       <div className="grid gap-4">
         <Link

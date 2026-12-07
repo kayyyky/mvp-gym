@@ -1,6 +1,7 @@
 import { Droplets } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 import Card from '../../components/ui/Card.jsx'
-import SuccessCheck from '../../components/ui/SuccessCheck.jsx'
+import { useToast } from '../../components/ui/toastContext.js'
 import { GOAL_OBJECTIVES } from '../../utils/tmb.js'
 import { formatNumber } from '../../utils/validation.js'
 
@@ -11,29 +12,42 @@ const macros = [
 ]
 
 export default function NutritionSummary({ title, totals, goals }) {
+  const { showSuccess } = useToast()
   const calorieGoal = goals?.calorieGoal
   const hasGoal = calorieGoal > 0
   const progress = hasGoal ? Math.min(100, (totals.calories / calorieGoal) * 100) : 0
   const objectiveLabel = goals?.goalType ? GOAL_OBJECTIVES[goals.goalType]?.label : null
   const waterGoalMl = goals?.waterGoalMl
-  const caloriesMet = hasGoal && totals.calories >= calorieGoal
+
   const configuredMacros = macros.filter(([, , goalKey]) => goals?.[goalKey] > 0)
   const macrosMet = configuredMacros.length > 0 && configuredMacros.every(([, totalKey, goalKey]) => totals[totalKey] >= goals[goalKey])
+  const caloriesMet = hasGoal && totals.calories >= calorieGoal
+
+  const prevMetRef = useRef({ calories: caloriesMet, macros: macrosMet, initialized: false })
+
+  useEffect(() => {
+    const prev = prevMetRef.current
+    if (!prev.initialized) {
+      prevMetRef.current = { calories: caloriesMet, macros: macrosMet, initialized: true }
+      return
+    }
+    if (macrosMet && !prev.macros) {
+      showSuccess({ title: 'Macros completos!', subtitle: 'Todas as metas de macronutrientes atingidas' })
+    } else if (caloriesMet && !prev.calories) {
+      showSuccess({ title: 'Meta calórica atingida!', subtitle: `${formatNumber(calorieGoal)} kcal concluídas hoje` })
+    }
+    prevMetRef.current = { calories: caloriesMet, macros: macrosMet, initialized: true }
+  }, [caloriesMet, macrosMet, calorieGoal, showSuccess])
 
   return (
     <Card className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-semibold">{title}</h2>
-        <div className="flex flex-wrap items-center gap-1.5">
-          {(caloriesMet || macrosMet) && (
-            <SuccessCheck compact label={macrosMet ? 'Macros atingidos' : 'Meta atingida'} />
-          )}
-          {objectiveLabel && (
-            <span className="rounded-full border border-primary/40 bg-primary-soft px-2.5 py-0.5 text-xs font-medium text-primary">
-              {objectiveLabel}
-            </span>
-          )}
-        </div>
+        {objectiveLabel && (
+          <span className="rounded-full border border-primary/40 bg-primary-soft px-2.5 py-0.5 text-xs font-medium text-primary">
+            {objectiveLabel}
+          </span>
+        )}
       </div>
       <div className="flex items-center gap-4">
         {hasGoal && (

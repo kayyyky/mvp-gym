@@ -1,18 +1,21 @@
-import { useEffect, useRef } from 'react'
-import { observeScrollReveal } from '../../utils/scrollReveal.js'
+import { motion } from 'motion/react'
+
+const isBrowser = typeof window !== 'undefined'
 
 export default function Card({ className = '', glass = false, reveal = !glass, ...props }) {
-  const ref = useRef(null)
+  const baseClass = `${glass ? 'royal-glass' : 'royal-card'} rounded-card p-4 ${className}`
 
-  useEffect(() => {
-    if (!reveal) return undefined
-    return observeScrollReveal(ref.current)
-  }, [reveal])
+  if (!reveal || !isBrowser) {
+    return <section className={baseClass} {...props} />
+  }
 
   return (
-    <section
-      ref={ref}
-      className={`${glass ? 'royal-glass' : 'royal-card'} ${reveal ? 'royal-reveal' : ''} rounded-card p-4 ${className}`}
+    <motion.section
+      initial={{ opacity: 0, y: 26, scale: 0.98 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+      className={baseClass}
       {...props}
     />
   )

@@ -9,6 +9,7 @@ import Input from '../../components/ui/Input.jsx'
 import { CardSkeleton } from '../../components/ui/Skeleton.jsx'
 import { useToast } from '../../components/ui/toastContext.js'
 import { formatDate, localDate } from '../../utils/date.js'
+import { useInitialSkeleton } from '../../utils/useInitialSkeleton.js'
 import { formatNumber } from '../../utils/validation.js'
 import { computeProgressAnalytics, PROGRESS_PERIODS, readProgressSnapshot } from './progressAnalytics.js'
 import { deleteWeightEntry, saveWeightEntry } from './weightService.js'
@@ -31,6 +32,7 @@ export default function ProgressPage() {
   const { showToast } = useToast()
 
   const snapshot = useLiveQuery(() => readProgressSnapshot(), [])
+  const showSkeleton = useInitialSkeleton(snapshot !== undefined)
   const history = snapshot?.weights ?? []
   const analytics = computeProgressAnalytics({
     weights: history,
@@ -112,7 +114,7 @@ export default function ProgressPage() {
         ))}
       </div>
 
-      {snapshot === undefined ? (
+      {showSkeleton ? (
         <CardSkeleton rows={4} label="Carregando métricas de evolução…" />
       ) : (
         <>

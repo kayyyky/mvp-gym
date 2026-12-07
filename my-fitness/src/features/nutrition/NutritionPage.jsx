@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Button from '../../components/ui/Button.jsx'
 import Card from '../../components/ui/Card.jsx'
 import Input from '../../components/ui/Input.jsx'
+import { useToast } from '../../components/ui/toastContext.js'
 import { db } from '../../db/database.js'
 import { SETTINGS_ID } from '../../db/seed.js'
 import { localDate, shiftDate } from '../../utils/date.js'
@@ -11,7 +12,7 @@ import { sumNutrition } from '../../utils/nutrition.js'
 import { formatNumber } from '../../utils/validation.js'
 import FoodEntryForm from './FoodEntryForm.jsx'
 import NutritionSummary from './NutritionSummary.jsx'
-import { copyFoodEntry, deleteFoodEntry, listFoodEntries, meals, units } from './nutritionService.js'
+import { copyFoodEntry, deleteFoodEntry, listFoodEntries, meals, saveFoodEntry, units } from './nutritionService.js'
 
 export default function NutritionPage() {
   const [date, setDate] = useState(() => localDate())
@@ -19,6 +20,7 @@ export default function NutritionPage() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
+  const { showToast } = useToast()
   const entries = useLiveQuery(() => listFoodEntries(date), [date], [])
   const goals = useLiveQuery(() => db.settings.get(SETTINGS_ID))
 
@@ -73,8 +75,24 @@ export default function NutritionPage() {
                     <div className="flex flex-wrap gap-x-3">
                       <button className="text-primary" onClick={() => setEditor({ mealType, entry })}>Editar</button>
                       <button className="text-primary" onClick={() => setEditor({ mealType, entry, copy: true })}>Copiar</button>
-                      <button className="text-danger" disabled={busy} onClick={() => {
-                        if (window.confirm(`Excluir ${entry.name}?`)) void mutate(() => deleteFoodEntry(entry.id), 'Alimento excluído.')
+                      <button type="button" className="text-danger" disabled={busy} onClick={() => {
+                        void mutate(async () => {
+                          await deleteFoodEntry(entry.id)
+                          showToast({
+                            message: `"${entry.name}" excluído.`,
+                            onUndo: () => saveFoodEntry({
+                              date: entry.date,
+                              mealType: entry.mealType,
+                              name: entry.name,
+                              quantity: entry.quantity,
+                              unit: entry.unit,
+                              calories: entry.calories,
+                              proteinG: entry.proteinG,
+                              carbsG: entry.carbsG,
+                              fatG: entry.fatG,
+                            }),
+                          })
+                        }, 'Alimento excluído.')
                       }}>Excluir</button>
                     </div>
                   </li>
