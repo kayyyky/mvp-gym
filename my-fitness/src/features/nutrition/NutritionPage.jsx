@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { ChevronLeft, ChevronRight, Copy, Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import Button from '../../components/ui/Button.jsx'
-import Card from '../../components/ui/Card.jsx'
+import ExpandableCard from '../../components/ui/ExpandableCard.jsx'
 import Input from '../../components/ui/Input.jsx'
 import SwipeActionRow from '../../components/ui/SwipeActionRow.jsx'
 import { useToast } from '../../components/ui/toastContext.js'
@@ -17,6 +17,7 @@ import { copyFoodEntry, deleteFoodEntry, listFoodEntries, meals, saveFoodEntry, 
 
 export default function NutritionPage() {
   const [date, setDate] = useState(() => localDate())
+  const [expandedMeals, setExpandedMeals] = useState({})
   const [editor, setEditor] = useState(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -28,6 +29,7 @@ export default function NutritionPage() {
   function changeDate(nextDate) {
     if (!nextDate) return
     setDate(nextDate)
+    setExpandedMeals({})
     setEditor(null)
     setError('')
     setNotice('')
@@ -61,13 +63,29 @@ export default function NutritionPage() {
       {notice && <p role="status" className="text-sm text-success">{notice}</p>}
       {Object.entries(meals).map(([mealType, label]) => {
         const mealEntries = entries.filter((entry) => entry.mealType === mealType)
+        const mealTotals = sumNutrition(mealEntries)
+        const isOpen = Boolean(expandedMeals[mealType]) || editor?.mealType === mealType
+        const subtitle = mealEntries.length === 0
+          ? 'Nenhum alimento registrado'
+          : `${mealEntries.length} ${mealEntries.length === 1 ? 'alimento' : 'alimentos'} · P ${formatNumber(mealTotals.proteinG)}g · C ${formatNumber(mealTotals.carbsG)}g · G ${formatNumber(mealTotals.fatG)}g`
+
         return (
-          <Card key={mealType} className="space-y-3">
-            <div className="flex items-baseline justify-between gap-2">
-              <h2 className="font-semibold">{label}</h2>
-              <span className="text-sm text-muted tabular-nums">{formatNumber(sumNutrition(mealEntries).calories)} kcal</span>
-            </div>
-            {mealEntries.length > 0 && (
+          <ExpandableCard
+            key={mealType}
+            title={label}
+            subtitle={subtitle}
+            badge={
+              <span className="rounded-full border border-border/80 bg-surface-elevated px-2.5 py-0.5 text-xs font-medium text-primary tabular-nums">
+                {formatNumber(mealTotals.calories)} kcal
+              </span>
+            }
+            open={isOpen}
+            onToggle={(next) => {
+              setExpandedMeals((prev) => ({ ...prev, [mealType]: next }))
+              if (!next && editor?.mealType === mealType) setEditor(null)
+            }}
+          >
+            {mealEntries.length > 0 ? (
               <div className="grid gap-2">
                 <ul className="grid gap-2">
                   {mealEntries.map((entry) => (
@@ -125,6 +143,8 @@ export default function NutritionPage() {
                 </ul>
                 <p className="text-[11px] text-muted">← Deslize um item para editar, copiar ou excluir</p>
               </div>
+            ) : (
+              <p className="text-sm text-muted">Nenhum alimento registrado nesta refeição.</p>
             )}
             {editor?.mealType === mealType ? (
               editor.copy ? (
@@ -141,7 +161,7 @@ export default function NutritionPage() {
                 </form>
               ) : <FoodEntryForm key={editor.entry?.id ?? 'new'} entry={editor.entry} date={date} mealType={mealType} onClose={() => setEditor(null)} />
             ) : <Button tone="secondary" onClick={() => setEditor({ mealType })}>Adicionar alimento</Button>}
-          </Card>
+          </ExpandableCard>
         )
       })}
     </div>
