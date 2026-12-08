@@ -14,6 +14,11 @@ it('persiste e reaplica o tema escolhido (Roxo / Claro) e atualiza theme-color',
   vi.stubGlobal('document', { documentElement, querySelector: () => meta })
   vi.stubGlobal('localStorage', { getItem: (key) => values.get(key), setItem: (key, value) => values.set(key, value) })
 
+  setThemePreference('preto')
+  expect(readThemePreference()).toBe('preto')
+  expect(documentElement.dataset.theme).toBe('preto')
+  expect(metaContent).toBe('#050507')
+
   setThemePreference('claro')
   expect(readThemePreference()).toBe('claro')
   expect(documentElement.dataset.theme).toBe('claro')

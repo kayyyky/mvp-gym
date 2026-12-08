@@ -11,6 +11,13 @@ export const APP_THEMES = [
       'radial-gradient(circle at 30% 28%, #f5e4b5 0%, #5f308b 38%, #21152f 74%, #10091b 100%)',
   },
   {
+    id: 'preto',
+    name: 'Preto',
+    themeColor: '#050507',
+    sphereGradient:
+      'radial-gradient(circle at 30% 26%, #e7c77d 0%, #312340 26%, #121218 58%, #000000 100%)',
+  },
+  {
     id: 'claro',
     name: 'Claro',
     themeColor: '#faf8ff',

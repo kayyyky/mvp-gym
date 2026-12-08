@@ -18,6 +18,7 @@ describe('SettingsPage e ErrorBoundary', () => {
     expect(html).toContain('Temas')
     expect(html).toContain('aria-label="Temas do aplicativo"')
     expect(html).toContain('Roxo')
+    expect(html).toContain('Preto')
     expect(html).toContain('Claro')
     expect(html).toContain('Reduzir transparência')
     expect(html).toContain('Backup local')
