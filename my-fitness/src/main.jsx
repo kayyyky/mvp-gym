@@ -2,9 +2,11 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
+import { loadThemePreference } from './features/settings/themePreference.js'
 import { loadTransparencyPreference } from './features/settings/transparencyPreference.js'
 import { initGlobalHaptics } from './utils/haptics.js'
 
+loadThemePreference()
 loadTransparencyPreference()
 initGlobalHaptics()
 

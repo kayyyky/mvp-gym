@@ -33,11 +33,37 @@
 
 :root {
   color-scheme: dark;
+  --bg-mid: #11091d;
+  --bg-ambient-low: rgba(46, 24, 74, 0.85);
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --bottom-nav-height: 4.5rem;
   --bottom-nav-inset: 0.75rem;
   --touch-min: 2.75rem;
+}
+
+:root[data-theme='claro'] {
+  color-scheme: light;
+  --color-bg: #f0ffff;
+  --color-bg-deep: #a9a9a9;
+  --color-ambient-purple: #dcdcdc;
+  --color-surface: #808080;
+  --color-surface-elevated: #969696;
+  --color-border: rgba(0, 0, 0, 0.16);
+  --color-control-edge: rgba(0, 0, 0, 0.3);
+  --color-glass: rgba(44, 27, 65, 0.58);
+  --color-glass-edge: rgba(255, 255, 255, 0.18);
+  --color-glass-opaque: #969696;
+  --color-primary: #e7c77d;
+  --color-primary-hover: #f5e4b5;
+  --color-primary-soft: rgba(231, 199, 125, 0.22);
+  --color-on-primary: #171020;
+  --color-text: #000000;
+  --color-muted: #708090;
+  --color-success: #80d8ad;
+  --color-danger: #ff929d;
+  --bg-mid: #d9e6e6;
+  --bg-ambient-low: color-mix(in srgb, var(--color-ambient-purple) 70%, transparent);
 }
 
 @layer base {
@@ -68,8 +94,8 @@
     pointer-events: none;
     background:
       radial-gradient(ellipse 90% 55% at 92% 8%, color-mix(in srgb, var(--color-ambient-purple) 52%, transparent), transparent 65%),
-      radial-gradient(ellipse 85% 55% at 4% 58%, rgba(46, 24, 74, 0.85), transparent 68%),
-      linear-gradient(180deg, var(--color-bg) 0%, #11091d 55%, var(--color-bg-deep) 100%);
+      radial-gradient(ellipse 85% 55% at 4% 58%, var(--bg-ambient-low), transparent 68%),
+      linear-gradient(180deg, var(--color-bg) 0%, var(--bg-mid) 55%, var(--color-bg-deep) 100%);
   }
 
   #root {

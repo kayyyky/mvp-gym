@@ -21,7 +21,7 @@ export default function AmbientParallax() {
       aria-hidden="true"
       className="pointer-events-none fixed -inset-x-[10vw] -inset-y-[12vh] z-0 overflow-hidden"
     >
-      {/* Camada 1 — luz violeta superior direita (move mais rápido para cima) */}
+      {/* Camada 1 — luz ambiente superior direita (move mais rápido para cima) */}
       <motion.div
         style={{ y: topOrbY }}
         className="absolute top-[4%] right-[-4%] h-80 w-80 rounded-full opacity-55 blur-3xl will-change-transform"
@@ -30,12 +30,12 @@ export default function AmbientParallax() {
         <div
           className="h-full w-full rounded-full"
           style={{
-            background: 'radial-gradient(circle, rgba(126, 63, 184, 0.72) 0%, rgba(95, 48, 139, 0.25) 45%, transparent 72%)',
+            background: 'radial-gradient(circle, color-mix(in srgb, var(--color-ambient-purple) 78%, transparent) 0%, color-mix(in srgb, var(--color-ambient-purple) 30%, transparent) 45%, transparent 72%)',
           }}
         />
       </motion.div>
 
-      {/* Camada 2 — profundidade roxa intermediária à esquerda (move para baixo criando paralaxe cruzada) */}
+      {/* Camada 2 — profundidade intermediária à esquerda (move para baixo criando paralaxe cruzada) */}
       <motion.div
         style={{ y: midOrbY }}
         className="absolute top-[38%] left-[-6%] h-96 w-96 rounded-full opacity-50 blur-3xl will-change-transform"
@@ -44,7 +44,7 @@ export default function AmbientParallax() {
         <div
           className="h-full w-full rounded-full"
           style={{
-            background: 'radial-gradient(circle, rgba(95, 48, 139, 0.65) 0%, rgba(43, 22, 73, 0.3) 50%, transparent 74%)',
+            background: 'radial-gradient(circle, color-mix(in srgb, var(--color-ambient-purple) 65%, transparent) 0%, color-mix(in srgb, var(--color-surface) 35%, transparent) 50%, transparent 74%)',
           }}
         />
       </motion.div>
@@ -58,7 +58,7 @@ export default function AmbientParallax() {
         <div
           className="h-full w-full rounded-full"
           style={{
-            background: 'radial-gradient(circle, rgba(231, 199, 125, 0.45) 0%, rgba(95, 48, 139, 0.15) 50%, transparent 72%)',
+            background: 'radial-gradient(circle, color-mix(in srgb, var(--color-primary) 45%, transparent) 0%, color-mix(in srgb, var(--color-ambient-purple) 18%, transparent) 50%, transparent 72%)',
           }}
         />
       </motion.div>

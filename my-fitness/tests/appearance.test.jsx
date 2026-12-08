@@ -1,9 +1,32 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, expect, it, vi } from 'vitest'
 import NutritionSummary from '../src/features/nutrition/NutritionSummary.jsx'
+import { loadThemePreference, readThemePreference, setThemePreference } from '../src/features/settings/themePreference.js'
 import { loadTransparencyPreference, readTransparencyPreference, setTransparencyPreference } from '../src/features/settings/transparencyPreference.js'
 
 afterEach(() => vi.unstubAllGlobals())
+
+it('persiste e reaplica o tema escolhido (Roxo / Claro) e atualiza theme-color', () => {
+  const documentElement = { dataset: {} }
+  const values = new Map()
+  let metaContent = '#10091b'
+  const meta = { setAttribute: (_name, value) => { metaContent = value } }
+  vi.stubGlobal('document', { documentElement, querySelector: () => meta })
+  vi.stubGlobal('localStorage', { getItem: (key) => values.get(key), setItem: (key, value) => values.set(key, value) })
+
+  setThemePreference('claro')
+  expect(readThemePreference()).toBe('claro')
+  expect(documentElement.dataset.theme).toBe('claro')
+  expect(metaContent).toBe('#F0FFFF')
+
+  delete documentElement.dataset.theme
+  expect(loadThemePreference()).toBe('claro')
+  expect(readThemePreference()).toBe('claro')
+
+  setThemePreference('invalido')
+  expect(readThemePreference()).toBe('roxo')
+  expect(metaContent).toBe('#10091b')
+})
 
 it('reaplica a preferência de transparência ao iniciar', () => {
   const documentElement = { dataset: {} }

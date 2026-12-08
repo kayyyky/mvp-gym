@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Calculator, Droplets, Flame } from 'lucide-react'
+import { Calculator, Check, Droplets, Flame, Palette } from 'lucide-react'
+import { motion } from 'motion/react'
 import { useState } from 'react'
 import { version as appVersion } from '../../../package.json'
 import Button from '../../components/ui/Button.jsx'
@@ -8,10 +9,12 @@ import Input from '../../components/ui/Input.jsx'
 import { CardSkeleton } from '../../components/ui/Skeleton.jsx'
 import { db } from '../../db/database.js'
 import { SETTINGS_ID } from '../../db/seed.js'
+import { haptic } from '../../utils/haptics.js'
 import { ACTIVITY_LEVELS, calculateNutritionTargets, GOAL_OBJECTIVES, SEX_OPTIONS } from '../../utils/tmb.js'
 import { formatNumber } from '../../utils/validation.js'
 import BackupPanel from './BackupPanel.jsx'
 import { goalLabels, saveSettings } from './settingsService.js'
+import { APP_THEMES, readThemePreference, setThemePreference } from './themePreference.js'
 import { readTransparencyPreference, setTransparencyPreference } from './transparencyPreference.js'
 
 const selectClass = 'w-full rounded-control border border-control-edge bg-surface-elevated px-3 py-2 text-text'
@@ -232,7 +235,13 @@ function SettingsGoalsForm({ current, onMessage }) {
 export default function SettingsPage() {
   const current = useLiveQuery(async () => (await db.settings.get(SETTINGS_ID)) ?? {})
   const [message, setMessage] = useState(null)
+  const [theme, setTheme] = useState(readThemePreference)
   const [reduceTransparency, setReduceTransparency] = useState(readTransparencyPreference)
+
+  function handleSelectTheme(nextThemeId) {
+    haptic('medium')
+    setTheme(setThemePreference(nextThemeId))
+  }
 
   return (
     <div className="space-y-3">
@@ -246,9 +255,51 @@ export default function SettingsPage() {
         )}
         {message && <p role={message.error ? 'alert' : 'status'} className={message.error ? 'text-danger' : 'text-success'}>{message.text}</p>}
       </Card>
-      <Card className="space-y-2">
+      <Card className="space-y-4">
         <h2 className="font-semibold">Aparência</h2>
-        <label className="flex min-h-11 items-center justify-between gap-3 rounded-control text-text">
+        <div className="space-y-2">
+          <div className="flex items-center gap-2">
+            <Palette size={17} strokeWidth={1.85} className="text-primary" aria-hidden="true" />
+            <h3 className="text-sm font-semibold text-text">Temas</h3>
+          </div>
+          <div className="grid gap-2" role="radiogroup" aria-label="Temas do aplicativo">
+            {APP_THEMES.map((option) => {
+              const active = theme === option.id
+              return (
+                <motion.button
+                  key={option.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => handleSelectTheme(option.id)}
+                  className={`royal-pressable flex min-h-13 w-full items-center gap-3 rounded-2xl border px-3.5 py-2.5 text-left transition-colors ${
+                    active
+                      ? 'border-primary/70 bg-primary-soft'
+                      : 'border-border bg-surface-elevated/80 hover:border-primary/40'
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`size-9 shrink-0 rounded-full border-2 shadow-md ${
+                      active ? 'border-primary ring-2 ring-primary/35' : 'border-white/25'
+                    }`}
+                    style={{ background: option.sphereGradient }}
+                  />
+                  <span className="flex-1 text-sm font-semibold text-text">
+                    {option.name}
+                  </span>
+                  {active && (
+                    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary text-on-primary">
+                      <Check size={14} strokeWidth={2.5} aria-hidden="true" />
+                    </span>
+                  )}
+                </motion.button>
+              )
+            })}
+          </div>
+        </div>
+        <label className="flex min-h-11 items-center justify-between gap-3 border-t border-border pt-3 text-text">
           <span>Reduzir transparência</span>
           <input type="checkbox" role="switch" className="size-5 shrink-0 accent-primary" checked={reduceTransparency} onChange={(event) => {
             setTransparencyPreference(event.target.checked)
