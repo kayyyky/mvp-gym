@@ -13,16 +13,23 @@ export const APP_THEMES = [
   {
     id: 'claro',
     name: 'Claro',
-    themeColor: '#F0FFFF',
+    themeColor: '#faf8ff',
     sphereGradient:
-      'radial-gradient(circle at 30% 28%, #ffffff 0%, #F0FFFF 36%, #DCDCDC 68%, #A9A9A9 100%)',
+      'radial-gradient(circle at 28% 26%, #ffffff 0%, #f6f1ff 42%, #cbb0ee 74%, #e7c77d 100%)',
   },
 ]
 
 const VALID_THEME_IDS = new Set(APP_THEMES.map((theme) => theme.id))
+const listeners = new Set()
 
 function normalizeTheme(themeId) {
   return VALID_THEME_IDS.has(themeId) ? themeId : DEFAULT_THEME
+}
+
+function notifyListeners() {
+  for (const listener of listeners) {
+    listener()
+  }
 }
 
 function applyThemeToDocument(themeId) {
@@ -36,6 +43,11 @@ function applyThemeToDocument(themeId) {
   }
 }
 
+export function subscribeTheme(listener) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
 export function readThemePreference() {
   if (typeof document === 'undefined') return DEFAULT_THEME
   return normalizeTheme(document.documentElement.dataset.theme)
@@ -46,9 +58,11 @@ export function loadThemePreference() {
     const saved = localStorage.getItem(THEME_STORAGE_KEY)
     const themeId = normalizeTheme(saved)
     applyThemeToDocument(themeId)
+    notifyListeners()
     return themeId
   } catch {
     applyThemeToDocument(DEFAULT_THEME)
+    notifyListeners()
     return DEFAULT_THEME
   }
 }
@@ -61,5 +75,6 @@ export function setThemePreference(themeId) {
   } catch {
     // The preference still applies for the current visit.
   }
+  notifyListeners()
   return safeId
 }

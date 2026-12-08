@@ -1,7 +1,8 @@
 import { Settings } from 'lucide-react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
-import { useEffect } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { DEFAULT_THEME, readThemePreference, subscribeTheme } from '../../features/settings/themePreference.js'
 import AmbientParallax from './AmbientParallax.jsx'
 import BottomNav from './BottomNav.jsx'
 
@@ -9,6 +10,8 @@ const baseUrl = import.meta.env.BASE_URL
 
 export default function AppLayout() {
   const { pathname } = useLocation()
+  const theme = useSyncExternalStore(subscribeTheme, readThemePreference, () => DEFAULT_THEME)
+  const isLight = theme === 'claro'
   const prefersReduced = useReducedMotion()
   const { scrollY } = useScroll()
   const headerY = useTransform(scrollY, [0, 140], [0, 18])
@@ -28,7 +31,7 @@ export default function AppLayout() {
         >
           <div className="flex min-w-0 items-center gap-2.5">
             <img
-              src={`${baseUrl}assets/brand/mvp-symbol.png`}
+              src={`${baseUrl}assets/brand/${isLight ? 'mvp-symbol-light.png' : 'mvp-symbol.png'}`}
               alt=""
               aria-hidden="true"
               width="28"
@@ -37,7 +40,7 @@ export default function AppLayout() {
               className="h-7 w-7 shrink-0 object-contain"
             />
             <img
-              src={`${baseUrl}assets/brand/logo-mvp.png`}
+              src={`${baseUrl}assets/brand/${isLight ? 'logo-mvp-light.png' : 'logo-mvp.png'}`}
               alt="MVP"
               width="56"
               height="28"

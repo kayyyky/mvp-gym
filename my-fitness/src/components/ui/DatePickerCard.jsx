@@ -26,7 +26,7 @@ export default function DatePickerCard({
 
   return (
     <div
-      className={`royal-glass flex items-center gap-2 rounded-card border-white/15 px-3.5 py-2.5 ${className}`}
+      className={`royal-glass flex items-center gap-2 rounded-card px-3.5 py-2.5 ${className}`}
     >
       {onPrev && (
         <button

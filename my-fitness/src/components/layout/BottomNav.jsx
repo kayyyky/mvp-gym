@@ -56,9 +56,7 @@ export default function BottomNav() {
       transition={{ type: 'spring', stiffness: 380, damping: 32 }}
       className="royal-glass royal-floating-nav"
       style={{
-        boxShadow: scrolled
-          ? 'inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 14px 36px rgba(8, 5, 15, 0.56)'
-          : 'inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 10px 28px rgba(8, 5, 15, 0.42)',
+        boxShadow: scrolled ? 'var(--nav-shadow-scrolled)' : 'var(--nav-shadow)',
       }}
     >
       <ul className="grid grid-cols-4 items-center gap-1">
@@ -76,10 +74,10 @@ export default function BottomNav() {
                     layoutId="floating-nav-pill"
                     transition={{ type: 'spring', stiffness: 460, damping: 34 }}
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 rounded-full border border-primary/50"
+                    className="pointer-events-none absolute inset-0 rounded-full border border-primary/45"
                     style={{
-                      background: 'color-mix(in srgb, var(--color-ambient-purple) 45%, var(--color-surface))',
-                      boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 2px 10px rgba(8, 5, 15, 0.28)',
+                      background: 'var(--nav-pill-bg)',
+                      boxShadow: 'var(--nav-pill-shadow)',
                     }}
                   />
                 )}

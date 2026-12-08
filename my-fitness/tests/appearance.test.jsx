@@ -17,7 +17,7 @@ it('persiste e reaplica o tema escolhido (Roxo / Claro) e atualiza theme-color',
   setThemePreference('claro')
   expect(readThemePreference()).toBe('claro')
   expect(documentElement.dataset.theme).toBe('claro')
-  expect(metaContent).toBe('#F0FFFF')
+  expect(metaContent).toBe('#faf8ff')
 
   delete documentElement.dataset.theme
   expect(loadThemePreference()).toBe('claro')

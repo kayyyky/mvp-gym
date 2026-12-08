@@ -33,8 +33,17 @@
 
 :root {
   color-scheme: dark;
+  --color-gold: #e7c77d;
+  --color-gold-light: #f5e4b5;
+  --color-gold-deep: #c8a45d;
   --bg-mid: #11091d;
   --bg-ambient-low: rgba(46, 24, 74, 0.85);
+  --glass-shadow: inset 0 1px 0 rgb(255 255 255 / 22%), 0 8px 24px rgb(0 0 0 / 26%);
+  --card-shadow: inset 0 1px 0 rgb(255 255 255 / 5%), 0 8px 22px rgb(8 5 15 / 16%);
+  --nav-shadow: inset 0 1px 0 rgb(255 255 255 / 22%), 0 10px 28px rgb(8 5 15 / 42%);
+  --nav-shadow-scrolled: inset 0 1px 0 rgb(255 255 255 / 26%), 0 14px 36px rgb(8 5 15 / 56%);
+  --nav-pill-bg: color-mix(in srgb, var(--color-ambient-purple) 45%, var(--color-surface));
+  --nav-pill-shadow: inset 0 1px 0 rgb(255 255 255 / 16%), 0 2px 10px rgb(8 5 15 / 28%);
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --bottom-nav-height: 4.5rem;
@@ -44,26 +53,36 @@
 
 :root[data-theme='claro'] {
   color-scheme: light;
-  --color-bg: #f0ffff;
-  --color-bg-deep: #a9a9a9;
-  --color-ambient-purple: #dcdcdc;
-  --color-surface: #808080;
-  --color-surface-elevated: #969696;
-  --color-border: rgba(0, 0, 0, 0.16);
-  --color-control-edge: rgba(0, 0, 0, 0.3);
-  --color-glass: rgba(44, 27, 65, 0.58);
-  --color-glass-edge: rgba(255, 255, 255, 0.18);
-  --color-glass-opaque: #969696;
-  --color-primary: #e7c77d;
-  --color-primary-hover: #f5e4b5;
-  --color-primary-soft: rgba(231, 199, 125, 0.22);
-  --color-on-primary: #171020;
-  --color-text: #000000;
-  --color-muted: #708090;
-  --color-success: #80d8ad;
-  --color-danger: #ff929d;
-  --bg-mid: #d9e6e6;
-  --bg-ambient-low: color-mix(in srgb, var(--color-ambient-purple) 70%, transparent);
+  --color-bg: #faf8ff;
+  --color-bg-deep: #ebe4f6;
+  --color-ambient-purple: #b892e8;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #f3eefb;
+  --color-border: rgba(95, 48, 139, 0.14);
+  --color-control-edge: rgba(95, 48, 139, 0.28);
+  --color-glass: rgba(255, 255, 255, 0.74);
+  --color-glass-edge: rgba(95, 48, 139, 0.16);
+  --color-glass-opaque: #ffffff;
+  --color-primary: #6a35a2;
+  --color-primary-hover: #522584;
+  --color-primary-soft: rgba(106, 53, 162, 0.11);
+  --color-on-primary: #ffffff;
+  --color-text: #171020;
+  --color-muted: #625474;
+  --color-success: #158958;
+  --color-warning: #b45309;
+  --color-danger: #c82842;
+  --color-ring-start: #f5de9a;
+  --color-ring-mid: #cfa03b;
+  --color-ring-end: #9d6f18;
+  --bg-mid: #f4f0fb;
+  --bg-ambient-low: rgba(169, 134, 224, 0.28);
+  --glass-shadow: inset 0 1px 0 rgb(255 255 255 / 92%), 0 10px 28px rgb(45 22 74 / 8%);
+  --card-shadow: inset 0 1px 0 rgb(255 255 255 / 85%), 0 8px 24px rgb(45 22 74 / 6%);
+  --nav-shadow: inset 0 1px 0 rgb(255 255 255 / 95%), 0 10px 28px rgb(45 22 74 / 12%);
+  --nav-shadow-scrolled: inset 0 1px 0 rgb(255 255 255 / 95%), 0 14px 36px rgb(45 22 74 / 16%);
+  --nav-pill-bg: rgba(106, 53, 162, 0.12);
+  --nav-pill-shadow: inset 0 1px 0 rgb(255 255 255 / 80%), 0 2px 10px rgb(95 48 139 / 12%);
 }
 
 @layer base {
@@ -138,7 +157,7 @@
   .royal-glass {
     background: var(--color-glass-opaque);
     border: 1px solid var(--color-glass-edge);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 22%), 0 8px 24px rgb(0 0 0 / 26%);
+    box-shadow: var(--glass-shadow);
   }
 
   @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
@@ -166,7 +185,7 @@
   .royal-card {
     background-color: var(--color-surface);
     border: 1px solid var(--color-border);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 5%), 0 8px 22px rgb(8 5 15 / 16%);
+    box-shadow: var(--card-shadow);
   }
 
   .royal-tab {
@@ -211,10 +230,10 @@
   }
 
   .royal-gold {
-    color: var(--color-on-primary);
-    background: linear-gradient(160deg, var(--color-primary-hover), var(--color-primary) 64%, #c8a45d);
-    border: 1px solid var(--color-primary-hover);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), 0 4px 12px rgb(8 5 15 / 20%);
+    color: #171020;
+    background: linear-gradient(160deg, var(--color-gold-light), var(--color-gold) 64%, var(--color-gold-deep));
+    border: 1px solid var(--color-gold-light);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), 0 4px 12px rgb(45 22 74 / 16%);
     transition: transform 140ms ease, filter 140ms ease;
   }
 
@@ -273,9 +292,16 @@
   .royal-choice[aria-pressed='true'],
   .royal-tab[aria-current='page'] {
     color: var(--color-primary);
-    border-color: rgb(231 199 125 / 48%);
-    background: color-mix(in srgb, var(--color-ambient-purple) 40%, var(--color-surface));
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 10%);
+    border-color: color-mix(in srgb, var(--color-primary) 48%, transparent);
+    background: color-mix(in srgb, var(--color-ambient-purple) 36%, var(--color-surface));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 14%);
+  }
+
+  :root[data-theme='claro'] .royal-choice[aria-pressed='true'],
+  :root[data-theme='claro'] .royal-tab[aria-current='page'] {
+    background: var(--color-primary-soft);
+    border-color: color-mix(in srgb, var(--color-primary) 42%, transparent);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 80%);
   }
 
   .royal-reveal[data-reveal='hidden'] {

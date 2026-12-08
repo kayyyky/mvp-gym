@@ -282,7 +282,7 @@ export default function SettingsPage() {
                   <span
                     aria-hidden="true"
                     className={`size-9 shrink-0 rounded-full border-2 shadow-md ${
-                      active ? 'border-primary ring-2 ring-primary/35' : 'border-white/25'
+                      active ? 'border-primary ring-2 ring-primary/35' : 'border-border'
                     }`}
                     style={{ background: option.sphereGradient }}
                   />

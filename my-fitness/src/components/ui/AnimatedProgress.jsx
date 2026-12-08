@@ -22,9 +22,13 @@ const BAR_TONES = {
 
 const RING_GRADIENTS = {
   primary: {
-    stops: ['#FAF0CC', 'var(--color-primary, #E7C77D)', '#B88933'],
+    stops: [
+      'var(--color-ring-start, #FAF0CC)',
+      'var(--color-ring-mid, var(--color-primary, #E7C77D))',
+      'var(--color-ring-end, #B88933)',
+    ],
     track: 'rgba(231, 199, 125, 0.24)',
-    glowColor: 'var(--color-primary, #E7C77D)',
+    glowColor: 'var(--color-ring-mid, var(--color-primary, #E7C77D))',
   },
   success: {
     stops: ['#C7F9E0', 'var(--color-success, #80D8AD)', '#34A874'],
@@ -75,7 +79,7 @@ export function AnimatedProgressBar({
       aria-valuemin={0}
       aria-valuemax={Math.round(safeMax)}
       aria-valuenow={Math.min(Math.round(safeValue), Math.round(safeMax))}
-      className={`relative w-full overflow-hidden rounded-full border border-white/10 bg-surface-elevated/90 ${heightClass} ${className}`}
+      className={`relative w-full overflow-hidden rounded-full border border-border bg-surface-elevated/90 ${heightClass} ${className}`}
     >
       <motion.div
         initial={animateFromZero ? { width: '0%' } : false}

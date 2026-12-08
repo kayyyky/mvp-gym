@@ -119,7 +119,7 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="border-t border-white/10 pt-2">
+          <div className="border-t border-border pt-2">
             <Link
               className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-primary"
               to="/treinos"
@@ -174,7 +174,7 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="border-t border-white/10 pt-2">
+          <div className="border-t border-border pt-2">
             <Link
               className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-success"
               to={`/treinos/cardio?data=${date}`}
@@ -185,7 +185,7 @@ export default function DashboardPage() {
           </div>
         </Card>
       </div>
-      <Card glass reveal className="space-y-3 border-white/15">
+      <Card glass reveal className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <span className="grid size-9 shrink-0 place-items-center rounded-full border border-primary/35 bg-primary/15 text-primary">
@@ -199,7 +199,7 @@ export default function DashboardPage() {
           <p className="text-2xl font-bold text-text tabular-nums">{weight ? `${formatNumber(weight.weightKg)} kg` : '—'}</p>
         </div>
         {!weight && <p className="text-xs text-muted">Sem registros</p>}
-        <div className="border-t border-white/10 pt-2">
+        <div className="border-t border-border pt-2">
           <Link className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-primary" to="/evolucao?registrar=1">
             Registrar peso
             <ArrowUpRight size={14} aria-hidden="true" />
